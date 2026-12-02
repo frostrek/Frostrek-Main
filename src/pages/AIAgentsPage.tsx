@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
@@ -433,6 +434,15 @@ export default function AIAgentsPage() {
                 description="Scope AI agents for business workflows with Frostrek AI, including knowledge sources, system integrations, human handoff and testing."
                 path="/solutions/ai-agents"
             />
+            <Helmet>
+                <link
+                    rel="preload"
+                    href="/fonts/lexend-agent-hero-400.woff2"
+                    as="font"
+                    type="font/woff2"
+                    crossOrigin="anonymous"
+                />
+            </Helmet>
             <CuteBackground />
 
             {/* ═══════ SECTION 1 — HERO ═══════ */}
@@ -454,8 +464,7 @@ export default function AIAgentsPage() {
 
                         <SplitTextReveal
                             as="h1"
-                            className="hero-el font-serif text-4xl md:text-6xl lg:text-7xl text-[#2D6A4F] leading-[1.1] tracking-[-0.02em] mb-8"
-                            type="chars" stagger={0.02} once={false} delay={0.2}
+                            className="hero-el ai-agents-hero-title text-4xl md:text-6xl lg:text-7xl text-[#2D6A4F] leading-[1.1] tracking-[-0.02em] mb-8" type="chars" stagger={0.02} once={false} delay={0.2}
                         >
                             AI Agents — Intelligent, Autonomous, Built for Your Business
                         </SplitTextReveal>
@@ -473,13 +482,13 @@ export default function AIAgentsPage() {
                             transition={{ delay: 0.8, duration: 0.6 }}
                             className="hero-el w-full sm:w-auto"
                         >
-                            <Link
-                                to="/contact"
-                                className="group relative w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-lg transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5"
+                            <a
+                                href="/contact"
+                                className="group relative w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-lg transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
                             >
                                 Build Your Agent
                                 <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                            </Link>
+                            </a>
                         </motion.div>
                     </div>
                 </div>
