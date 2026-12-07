@@ -476,6 +476,10 @@ export default function AIAgentsPage() {
                             We design autonomous AI agents capable of reasoning, planning, and executing complex workflows. Built for enterprise teams, our agents automate customer support, qualify sales leads, and streamline internal operations. Connected securely to your APIs, they resolve queries instantly without human intervention.
                         </p>
 
+                        <p className="text-sm md:text-base text-gray-600 leading-relaxed mb-10 max-w-3xl">
+                            Frostrek AI is headquartered in Gurugram, India. We build AI agents for customer support with CRM integration. With agreed access, an agent can look up customer records, log support interactions and hand requests to your team when human review is needed.
+                        </p>
+
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}

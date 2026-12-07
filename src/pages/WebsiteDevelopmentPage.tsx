@@ -811,6 +811,22 @@ const WebsiteDevelopmentPage = () => {
                         </div>
                     </div>
 
+                    {/* Shopify Storefronts and B2B Ordering Websites (SVC-01) */}
+                    <div className="mt-10 p-8 sm:p-10 rounded-3xl bg-[#FAFCFB] border border-[#2D6A4F]/15 shadow-xs space-y-4">
+                        <h3 className="font-serif text-2xl sm:text-3xl font-bold text-gray-900">
+                            Shopify Storefronts and B2B Ordering Websites
+                        </h3>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            <strong className="text-gray-900">Retail Shopify storefront.</strong> A retail storefront lets individual shoppers browse your catalogue, add products to their cart and pay online. It suits businesses that sell directly to consumers at publicly listed prices.
+                        </p>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            <strong className="text-gray-900">B2B ordering website.</strong> A B2B ordering website helps retailers, dealers and distributors buy from you. Depending on your sales process, buyers may sign in to see trade prices, order in bulk, request a quote or reorder products they buy regularly.
+                        </p>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            <strong className="text-gray-900">Need both?</strong> Shopify can support retail and wholesale in one store or in separate stores. Frostrek AI reviews your buyer accounts, pricing rules, order process and integrations before recommending a Shopify setup or a custom-built ordering website.
+                        </p>
+                    </div>
+
                     {/* Surat Textile Businesses Section (LOC-02) */}
                     <div className="mt-10 p-8 sm:p-10 rounded-3xl bg-[#FAFCFB] border border-[#2D6A4F]/20 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                         <div className="max-w-2xl">

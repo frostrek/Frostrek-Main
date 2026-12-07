@@ -515,14 +515,14 @@ export default function AIConsultingPage() {
 
                         {/* Primary & Secondary CTAs */}
                         <div className="consulting-hero-el flex flex-col sm:flex-row gap-3.5 w-full sm:w-auto items-center justify-center">
-                            <Link
-                                to="/contact"
+                            <a
+                                href="/contact"
                                 aria-label="Discuss Your AI Project"
-                                className="group relative w-full sm:w-auto flex items-center justify-center gap-2.5 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-base transition-all hover:bg-[#1B4332] shadow-[0_8px_25px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_35px_rgba(45,106,79,0.3)] hover:-translate-y-0.5"
+                                className="group relative w-full sm:w-auto flex items-center justify-center gap-2.5 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-base transition-all hover:bg-[#1B4332] shadow-[0_8px_25px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_35px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
                             >
                                 Discuss Your AI Project
                                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                            </Link>
+                            </a>
 
                             <Link
                                 to="/solutions/ai-agents"

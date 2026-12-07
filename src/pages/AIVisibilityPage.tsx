@@ -398,14 +398,14 @@ export default function AIVisibilityPage() {
                             className="hero-el flex flex-col sm:flex-row gap-3.5 w-full sm:w-auto items-center justify-center"
                         >
                             {/* Order 4: Exact Approved Primary CTA */}
-                            <Link
-                                to="/audit"
+                            <a
+                                href="/audit"
                                 aria-label="Request a Free SEO & AI Visibility Audit"
-                                className="group relative w-full sm:w-auto flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[#2D6A4F] text-white rounded-full font-medium text-sm sm:text-base transition-all hover:bg-[#1B4332] shadow-[0_8px_25px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_35px_rgba(45,106,79,0.3)] hover:-translate-y-0.5"
+                                className="group relative w-full sm:w-auto flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[#2D6A4F] text-white rounded-full font-medium text-sm sm:text-base transition-all hover:bg-[#1B4332] shadow-[0_8px_25px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_35px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
                             >
                                 Request a Free SEO & AI Visibility Audit
                                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                            </Link>
+                            </a>
 
                             {/* Order 5: Exact Approved Secondary CTA */}
                             <Link
@@ -732,6 +732,77 @@ export default function AIVisibilityPage() {
                                 </p>
                             </div>
                         ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* ────────────────────── SECTION 5.5 ── SHOPIFY SEO AUDIT (SVC-02) ────────────────────── */}
+            <section
+                id="shopify-seo-audit"
+                aria-label="Shopify SEO Audit, Implementation and Verification"
+                className="py-16 relative z-10"
+            >
+                <div className="container mx-auto px-4 md:px-6 max-w-6xl">
+                    <div className="bg-white rounded-3xl p-8 sm:p-10 md:p-12 border border-[#2D6A4F]/15 shadow-sm">
+                        <div className="max-w-3xl mb-8">
+                            <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-[#2D6A4F] font-bold mb-4">
+                                Shopify SEO Audit, Implementation and Verification
+                            </h2>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                Frostrek AI helps Shopify merchants audit priority pages, implement agreed technical SEO fixes and verify those changes after release. We agree on the pages, store access and release responsibilities before work begins.
+                            </p>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <div className="p-6 rounded-2xl bg-[#F9FCFA] border border-[#2D6A4F]/15">
+                                <h3 className="font-serif text-lg font-bold text-gray-900 mb-2">Audit</h3>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    Start with one collection page and three product pages. Review indexability, canonical URLs, redirects, internal links and relevant product structured data.
+                                </p>
+                            </div>
+                            <div className="p-6 rounded-2xl bg-[#F9FCFA] border border-[#2D6A4F]/15">
+                                <h3 className="font-serif text-lg font-bold text-gray-900 mb-2">Implement</h3>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    Prioritise findings and apply the agreed fixes with approved store access.
+                                </p>
+                            </div>
+                            <div className="p-6 rounded-2xl bg-[#F9FCFA] border border-[#2D6A4F]/15">
+                                <h3 className="font-serif text-lg font-bold text-gray-900 mb-2">Verify</h3>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    Recheck the affected URLs after release and share what passed and what remains open.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="mb-10">
+                            <a
+                                href="/audit"
+                                aria-label="Request a Preliminary Shopify SEO Review"
+                                className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[#2D6A4F] text-white rounded-full font-medium text-sm sm:text-base transition-all hover:bg-[#1B4332] shadow-[0_8px_25px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_35px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
+                            >
+                                Request a Preliminary Shopify SEO Review
+                                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                            </a>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-8 border-t border-gray-100">
+                            <div className="p-6 rounded-2xl bg-[#FAFCFB] border border-gray-200/80">
+                                <h3 className="font-serif text-base sm:text-lg font-bold text-gray-900 mb-2">
+                                    Who implements the Shopify fixes?
+                                </h3>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    Frostrek can implement agreed fixes when the required store access is approved. If your team manages releases, we provide the fix list and agree who will deploy and verify each change.
+                                </p>
+                            </div>
+                            <div className="p-6 rounded-2xl bg-[#FAFCFB] border border-gray-200/80">
+                                <h3 className="font-serif text-base sm:text-lg font-bold text-gray-900 mb-2">
+                                    What does the free review cover?
+                                </h3>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    It identifies initial opportunities and helps agree the next step. The selected-page audit, implementation and post-release checks are scoped separately.
+                                </p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>

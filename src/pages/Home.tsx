@@ -202,7 +202,7 @@ const Home = () => {
             <dt>Where is Frostrek AI located?</dt>
             <dd>Frostrek AI is headquartered in Gurugram, India, with global offices in Austin, Texas (USA) and London (UK).</dd>
             <dt>What services does Frostrek AI provide?</dt>
-            <dd>We build enterprise AI agents, conversational AI platforms, and provide custom LLM fine-tuning and workflow automation solutions.</dd>
+            <dd>We build <Link to="/solutions/ai-agents">enterprise AI agents</Link>, conversational AI platforms, and provide custom LLM fine-tuning and workflow automation solutions.</dd>
           </dl>
         </div>
 
