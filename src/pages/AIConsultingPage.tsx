@@ -739,6 +739,41 @@ export default function AIConsultingPage() {
                 </div>
             </section>
 
+            {/* ══════════════ SECTION 4.5: ILLUSTRATIVE B2B ENQUIRY PILOT ══════════════ */}
+            <section
+                aria-label="Illustrative Pilot: Routing B2B Enquiries for Human Review"
+                className="py-16 md:py-20 bg-[#FAFCFB] relative z-10 border-t border-b border-gray-100"
+            >
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl">
+                    <div className="rounded-3xl bg-white border border-[#2D6A4F]/15 shadow-sm p-7 sm:p-10">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold mb-4">
+                            Illustrative example using synthetic data. Not a client result or a claim about a live deployment.
+                        </div>
+                        <h2 className="font-serif text-2xl sm:text-3xl text-[#2D6A4F] font-bold mb-6">
+                            Illustrative Pilot: Routing B2B Enquiries for Human Review
+                        </h2>
+
+                        <div className="space-y-4 text-sm sm:text-base text-gray-700 leading-relaxed">
+                            <p>
+                                <strong className="text-[#2D6A4F]">Example:</strong> A supplier receives enquiries with incomplete product details. Before building an AI workflow, we would map how the team checks each request, identify the information it can use, and decide which steps need human approval.
+                            </p>
+                            <p>
+                                <strong className="text-[#2D6A4F]">Pilot boundary:</strong> Start with one enquiry channel and one agreed product-information source. Use synthetic enquiries to test category suggestions, missing-information checks and draft summaries for a reviewer. The pilot would not send quotations, promise stock or delivery, or update a customer system without separately agreed permissions.
+                            </p>
+                            <p>
+                                <strong className="text-[#2D6A4F]">Readiness check:</strong> Confirm who owns the enquiry process, which product information is approved, what data may be retained, and whether a CRM sandbox and suitable API access are available. If CRM access is unavailable, test the review output separately and keep integration out of the pilot acceptance claim.
+                            </p>
+                            <p>
+                                <strong className="text-[#2D6A4F]">What the decision package contains:</strong> A workflow map, access and dependency checklist, bounded pilot specification, test cases and an acceptance record. These are agreed outputs for the example, not a new universal deliverables promise.
+                            </p>
+                            <p>
+                                <strong className="text-[#2D6A4F]">Go, refine or stop:</strong> Review whether the workflow uses the approved information, flags missing or conflicting details, routes exceptions to a person and respects access restrictions. Compare reviewer effort and completion quality with the existing process only after collecting a baseline. Agree numerical thresholds before any real pilot; this example claims no measured saving or accuracy result.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             {/* ══════════════ SECTION 5: IMPLEMENTATION SCENARIOS ══════════════ */}
             <section aria-label="Common AI implementation scenarios" className="py-20 bg-brand-light-bg relative z-10">
                 <div className="container mx-auto px-4 md:px-6 max-w-6xl">

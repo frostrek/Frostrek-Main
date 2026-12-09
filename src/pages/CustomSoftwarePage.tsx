@@ -682,12 +682,12 @@ export default function CustomSoftwarePage() {
                             </div>
 
                             <div className="pt-4 border-t border-gray-100 mt-2">
-                                <Link
-                                    to="/solutions/manufacturing-intelligence"
-                                    className="text-xs sm:text-sm font-semibold text-[#166534] hover:underline inline-flex items-center gap-1.5"
+                                <a
+                                    href="/solutions/manufacturing-intelligence"
+                                    className="text-xs sm:text-sm font-semibold text-[#166534] hover:underline inline-flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-[#166534] focus:ring-offset-2 rounded"
                                 >
                                     Explore Manufacturing Intelligence <ArrowRight className="w-3.5 h-3.5" />
-                                </Link>
+                                </a>
                             </div>
                         </div>
 

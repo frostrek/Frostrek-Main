@@ -605,14 +605,14 @@ const WebsiteDevelopmentPage = () => {
                             transition={{ delay: 0.8, duration: 0.6 }}
                             className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto"
                         >
-                            <Link
-                                to="/contact"
+                            <a
+                                href="/contact"
                                 id="webdev-hero-cta-primary"
                                 className="group relative w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-base sm:text-lg transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
                             >
                                 Discuss Your Website Project
                                 <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                            </Link>
+                            </a>
                         </motion.div>
                     </div>
                 </div>
@@ -837,12 +837,12 @@ const WebsiteDevelopmentPage = () => {
                                 Frostrek AI accepts remote website enquiries from textile businesses in Surat. Tell us how your buyers browse products, request quotes or place repeat orders. We can discuss whether a product catalogue website or a B2B ordering site fits how you sell.
                             </p>
                         </div>
-                        <Link
-                            to="/contact"
-                            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm shrink-0"
+                        <a
+                            href="/contact"
+                            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm shrink-0 focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
                         >
                             Discuss Your Website Project <ArrowRight className="w-4 h-4" />
-                        </Link>
+                        </a>
                     </div>
                 </div>
             </section>
@@ -958,14 +958,14 @@ const WebsiteDevelopmentPage = () => {
 
                                 {/* Action Links */}
                                 <div className="flex flex-wrap items-center gap-3">
-                                    <Link
-                                        to="/products/vedashi-ecommerce"
+                                    <a
+                                        href="/products/vedashi-ecommerce"
                                         id="project-vedashi-case-study"
                                         className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-medium whitespace-nowrap hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
                                     >
                                         Explore the Vedashi Herbals project
                                         <ArrowRight className="w-4 h-4" />
-                                    </Link>
+                                    </a>
                                     <a
                                         href="https://vedashiherbals.com/"
                                         target="_blank"
@@ -1358,14 +1358,14 @@ const WebsiteDevelopmentPage = () => {
                             ref={ctaButtonsRef}
                             className="flex flex-col sm:flex-row items-center justify-center gap-4"
                         >
-                            <Link
-                                to="/contact"
+                            <a
+                                href="/contact"
                                 id="webdev-closing-cta-primary"
                                 className="cta-btn group relative flex items-center justify-center gap-3 px-10 py-5 bg-[#2D6A4F] text-white rounded-full text-base sm:text-lg font-medium transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
                             >
                                 Discuss Your Website Project
                                 <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                            </Link>
+                            </a>
                         </div>
                     </div>
                 </div>
