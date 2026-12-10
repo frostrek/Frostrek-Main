@@ -499,8 +499,8 @@ const LLMEvaluationRLHFPage = () => {
         provider: {
             '@type': 'Organization',
             name: 'Frostrek AI',
-            url: 'https://www.frostrek.ai',
-            logo: 'https://www.frostrek.ai/logonew.png',
+            url: 'https://www.frostrek.com',
+            logo: 'https://www.frostrek.com/logonew.png',
             address: {
                 '@type': 'PostalAddress',
                 streetAddress: '4th Floor, Unit No. 455, JMD Empire, Sector 62',
@@ -511,7 +511,7 @@ const LLMEvaluationRLHFPage = () => {
             },
             contactPoint: {
                 '@type': 'ContactPoint',
-                url: 'https://www.frostrek.ai/contact',
+                url: 'https://www.frostrek.com/contact',
                 contactType: 'sales',
             },
         },
@@ -528,7 +528,7 @@ const LLMEvaluationRLHFPage = () => {
             'Direct Preference Optimization Data',
         ],
         areaServed: ['IN', 'US', 'GB', 'AE', 'SG'],
-        url: 'https://www.frostrek.ai/solutions/llm-evaluation-rlhf',
+        url: 'https://www.frostrek.com/solutions/llm-evaluation-rlhf',
     });
 
     const breadcrumbSchema = JSON.stringify({
@@ -539,19 +539,19 @@ const LLMEvaluationRLHFPage = () => {
                 '@type': 'ListItem',
                 position: 1,
                 name: 'Home',
-                item: 'https://www.frostrek.ai/',
+                item: 'https://www.frostrek.com/',
             },
             {
                 '@type': 'ListItem',
                 position: 2,
                 name: 'Solutions',
-                item: 'https://www.frostrek.ai/#solutions',
+                item: 'https://www.frostrek.com/#solutions',
             },
             {
                 '@type': 'ListItem',
                 position: 3,
                 name: 'LLM Evaluation & RLHF',
-                item: 'https://www.frostrek.ai/solutions/llm-evaluation-rlhf',
+                item: 'https://www.frostrek.com/solutions/llm-evaluation-rlhf',
             },
         ],
     });

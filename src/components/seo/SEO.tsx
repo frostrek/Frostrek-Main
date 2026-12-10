@@ -28,11 +28,11 @@ export default function SEO({
   canonicalUrl,
   excludeIsoCredentials: _excludeIsoCredentials = false
 }: SEOProps) {
-  const url = canonicalUrl || `https://www.frostrek.ai${path}`;
+  const url = canonicalUrl || `https://www.frostrek.com${path}`;
   // Ensure the image URL is absolute because social crawlers require it
-  let ogImage = image || "https://www.frostrek.ai/og-image-v2.png";
+  let ogImage = image || "https://www.frostrek.com/og-image-v2.png";
   if (ogImage.startsWith('/')) {
-    ogImage = `https://www.frostrek.ai${ogImage}`;
+    ogImage = `https://www.frostrek.com${ogImage}`;
   }
 
   // Auto-generate BreadcrumbList schema
@@ -44,7 +44,7 @@ export default function SEO({
       "@type": "ListItem",
       "position": 1,
       "name": "Home",
-      "item": "https://www.frostrek.ai/"
+      "item": "https://www.frostrek.com/"
     }
   ];
 
@@ -66,7 +66,7 @@ export default function SEO({
       "@type": "ListItem",
       "position": position++,
       "name": itemName,
-      "item": `https://www.frostrek.ai${currentPath}`
+      "item": `https://www.frostrek.com${currentPath}`
     });
   });
 
@@ -220,11 +220,11 @@ export default function SEO({
       <script id="schema-org" type="application/ld+json">{JSON.stringify({
         "@context": "https://schema.org",
         "@type": "Organization",
-        "@id": "https://www.frostrek.ai/#organization",
+        "@id": "https://www.frostrek.com/#organization",
         "name": "Frostrek AI",
         "alternateName": ["Frostrek", "Frostrek LLP", "Frostrek AI Solutions"],
-        "url": "https://www.frostrek.ai",
-        "logo": "https://www.frostrek.ai/logonew.png",
+        "url": "https://www.frostrek.com",
+        "logo": "https://www.frostrek.com/logonew.png",
         "description": "Frostrek AI delivers AI agents, LLM training, customized applications, workflow automation, and data annotation services for enterprises and frontier AI teams.",
         "foundingDate": "2021",
         "founder": {
@@ -244,7 +244,7 @@ export default function SEO({
           "contactType": "sales",
           "telephone": "+91 6399999955",
           "email": "contact@frostrek.com",
-          "url": "https://www.frostrek.ai/schedule-demo",
+          "url": "https://www.frostrek.com/schedule-demo",
           "areaServed": ["IN", "US", "GB"],
           "availableLanguage": ["English"]
         },

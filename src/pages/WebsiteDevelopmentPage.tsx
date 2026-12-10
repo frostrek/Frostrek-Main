@@ -464,7 +464,7 @@ const WebsiteDevelopmentPage = () => {
                 title="Website Design & Development Services | Frostrek AI"
                 description="Frostrek AI designs and develops personal websites, business websites and online stores. Explore website redesign, Shopify development and ongoing support."
                 keywords="website design and development services, business website design, website redesign services, personal website design services, ecommerce website development, Shopify store development, Shopify website design, Shopify theme customization, AI product website design, 3D-inspired website design, website motion design, website development services, website design company India, custom ecommerce development, corporate website development, Frostrek web development"
-                canonicalUrl="https://www.frostrek.ai/solutions/website-development"
+                canonicalUrl="https://www.frostrek.com/solutions/website-development"
                 path="/solutions/website-development"
                 schema={[
                     JSON.stringify({
@@ -476,8 +476,8 @@ const WebsiteDevelopmentPage = () => {
                         provider: {
                             '@type': 'Organization',
                             name: 'Frostrek AI',
-                            url: 'https://www.frostrek.ai',
-                            logo: 'https://www.frostrek.ai/logonew.png',
+                            url: 'https://www.frostrek.com',
+                            logo: 'https://www.frostrek.com/logonew.png',
                             address: {
                                 '@type': 'PostalAddress',
                                 streetAddress: '4th Floor, Unit No. 455, JMD Empire, Sector 62',
@@ -488,7 +488,7 @@ const WebsiteDevelopmentPage = () => {
                             },
                             contactPoint: {
                                 '@type': 'ContactPoint',
-                                url: 'https://www.frostrek.ai/contact',
+                                url: 'https://www.frostrek.com/contact',
                                 contactType: 'sales',
                             },
                         },
@@ -505,7 +505,7 @@ const WebsiteDevelopmentPage = () => {
                             'Website Maintenance & Search Visibility',
                         ],
                         areaServed: ['IN', 'US', 'GB', 'AE', 'SG'],
-                        url: 'https://www.frostrek.ai/solutions/website-development',
+                        url: 'https://www.frostrek.com/solutions/website-development',
                     }),
                     JSON.stringify({
                         '@context': 'https://schema.org',
@@ -527,19 +527,19 @@ const WebsiteDevelopmentPage = () => {
                                 '@type': 'ListItem',
                                 position: 1,
                                 name: 'Home',
-                                item: 'https://www.frostrek.ai',
+                                item: 'https://www.frostrek.com',
                             },
                             {
                                 '@type': 'ListItem',
                                 position: 2,
                                 name: 'Solutions',
-                                item: 'https://www.frostrek.ai/#solutions',
+                                item: 'https://www.frostrek.com/#solutions',
                             },
                             {
                                 '@type': 'ListItem',
                                 position: 3,
                                 name: 'Website Design & Development',
-                                item: 'https://www.frostrek.ai/solutions/website-development',
+                                item: 'https://www.frostrek.com/solutions/website-development',
                             },
                         ],
                     }),
@@ -547,13 +547,13 @@ const WebsiteDevelopmentPage = () => {
                         '@context': 'https://schema.org',
                         '@type': 'WebPage',
                         name: 'Website Design & Development Services | Frostrek AI',
-                        url: 'https://www.frostrek.ai/solutions/website-development',
+                        url: 'https://www.frostrek.com/solutions/website-development',
                         description:
                             'Frostrek AI designs and develops personal websites, business websites and online stores. Explore website redesign, Shopify development and ongoing support.',
                         isPartOf: {
                             '@type': 'WebSite',
                             name: 'Frostrek AI',
-                            url: 'https://www.frostrek.ai',
+                            url: 'https://www.frostrek.com',
                         },
                         about: [
                             { '@type': 'Thing', name: 'Web Development' },

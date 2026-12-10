@@ -39,13 +39,13 @@ const graphSchema = JSON.stringify({
     '@graph': [
         {
             '@type': 'Organization',
-            '@id': 'https://www.frostrek.ai/#organization',
+            '@id': 'https://www.frostrek.com/#organization',
             name: 'Frostrek AI',
-            url: 'https://www.frostrek.ai/',
+            url: 'https://www.frostrek.com/',
         },
         {
             '@type': 'Service',
-            '@id': 'https://www.frostrek.ai/solutions/managed-ai-workforce#service',
+            '@id': 'https://www.frostrek.com/solutions/managed-ai-workforce#service',
             name: 'Managed AI Workforce & Data Operations',
             serviceType: [
                 'Managed AI Data Teams',
@@ -55,12 +55,12 @@ const graphSchema = JSON.stringify({
             ],
             provider: {
                 '@type': 'Organization',
-                '@id': 'https://www.frostrek.ai/#organization',
+                '@id': 'https://www.frostrek.com/#organization',
                 name: 'Frostrek AI',
             },
             areaServed: ['IN', 'US', 'GB', 'Global'],
             description: 'Managed AI data teams with reviewer onboarding, task delivery, quality checks and reporting. Explore scoped workforce operations with Frostrek AI.',
-            url: 'https://www.frostrek.ai/solutions/managed-ai-workforce'
+            url: 'https://www.frostrek.com/solutions/managed-ai-workforce'
         }
     ]
 });
@@ -491,7 +491,7 @@ export default function ManagedWorkforcePage() {
             {/* Semantic metadata */}
             <meta itemProp="name" content="Managed AI Workforce & Data Operations" />
             <meta itemProp="serviceType" content="Managed AI Data Teams & Human Evaluation Operations" />
-            <meta itemProp="url" content="https://www.frostrek.ai/solutions/managed-ai-workforce" />
+            <meta itemProp="url" content="https://www.frostrek.com/solutions/managed-ai-workforce" />
 
             {/* ══════════════ SECTION 1: HERO ══════════════ */}
             <section

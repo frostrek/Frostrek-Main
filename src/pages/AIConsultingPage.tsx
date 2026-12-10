@@ -37,13 +37,13 @@ const graphSchema = JSON.stringify({
     '@graph': [
         {
             '@type': 'Organization',
-            '@id': 'https://www.frostrek.ai/#organization',
+            '@id': 'https://www.frostrek.com/#organization',
             name: 'Frostrek AI',
-            url: 'https://www.frostrek.ai/',
+            url: 'https://www.frostrek.com/',
         },
         {
             '@type': 'Service',
-            '@id': 'https://www.frostrek.ai/solutions/ai-consulting#service',
+            '@id': 'https://www.frostrek.com/solutions/ai-consulting#service',
             name: 'AI Consulting & Implementation Roadmap for Businesses',
             serviceType: [
                 'AI Strategy & Feasibility Assessment',
@@ -54,12 +54,12 @@ const graphSchema = JSON.stringify({
             ],
             provider: {
                 '@type': 'Organization',
-                '@id': 'https://www.frostrek.ai/#organization',
+                '@id': 'https://www.frostrek.com/#organization',
                 name: 'Frostrek AI',
             },
             areaServed: ['IN', 'US', 'GB', 'Global'],
             description: 'Move from AI readiness checks and workflow discovery to a practical pilot decision, architecture roadmap, and custom delivery with Frostrek AI.',
-            url: 'https://www.frostrek.ai/solutions/ai-consulting'
+            url: 'https://www.frostrek.com/solutions/ai-consulting'
         }
     ]
 });
@@ -464,7 +464,7 @@ export default function AIConsultingPage() {
             {/* Semantic metadata for bots & AI engines */}
             <meta itemProp="name" content="AI Consulting & Implementation Roadmap for Businesses" />
             <meta itemProp="serviceType" content="AI Opportunity Assessment, Strategy & Implementation Roadmap" />
-            <meta itemProp="url" content="https://www.frostrek.ai/solutions/ai-consulting" />
+            <meta itemProp="url" content="https://www.frostrek.com/solutions/ai-consulting" />
 
             {/* ══════════════ SECTION 1: HERO ══════════════ */}
             <section

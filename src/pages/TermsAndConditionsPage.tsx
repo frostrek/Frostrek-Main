@@ -6,7 +6,7 @@ import SEO from '../components/seo/SEO';
 const TermsAndConditionsPage = () => {
     const effectiveDate = "21 November 2026";
     const canonicalPath = "/terms-and-conditions";
-    const canonicalUrl = `https://www.frostrek.ai${canonicalPath}`;
+    const canonicalUrl = `https://www.frostrek.com${canonicalPath}`;
 
     // Rich Graph Schema for Search, GEO (Generative Engine Optimization) & AEO
     const termsGraphSchema = JSON.stringify({
@@ -17,14 +17,14 @@ const TermsAndConditionsPage = () => {
                 '@id': `${canonicalUrl}#webpage`,
                 url: canonicalUrl,
                 name: 'Terms & Conditions | Website Terms of Use | Frostrek AI',
-                description: 'Official Terms & Conditions governing the use of frostrek.ai, service inquiries, AI audits, and demo scheduling, operated by Frostrek LLP.',
+                description: 'Official Terms & Conditions governing the use of frostrek.com, service inquiries, AI audits, and demo scheduling, operated by Frostrek LLP.',
                 datePublished: '2026-11-21T00:00:00+05:30',
                 dateModified: '2026-11-21T00:00:00+05:30',
                 inLanguage: 'en-US',
                 isPartOf: {
                     '@type': 'WebSite',
-                    '@id': 'https://www.frostrek.ai/#website',
-                    url: 'https://www.frostrek.ai/',
+                    '@id': 'https://www.frostrek.com/#website',
+                    url: 'https://www.frostrek.com/',
                     name: 'Frostrek AI',
                 },
                 about: {
@@ -33,11 +33,11 @@ const TermsAndConditionsPage = () => {
                 },
                 publisher: {
                     '@type': 'Organization',
-                    '@id': 'https://www.frostrek.ai/#organization',
+                    '@id': 'https://www.frostrek.com/#organization',
                     name: 'Frostrek AI',
                     legalName: 'Frostrek LLP',
-                    url: 'https://www.frostrek.ai',
-                    logo: 'https://www.frostrek.ai/logonew.png',
+                    url: 'https://www.frostrek.com',
+                    logo: 'https://www.frostrek.com/logonew.png',
                     address: {
                         '@type': 'PostalAddress',
                         streetAddress: '455, 4th Floor, JMD Empire, Golf Course Extension Road, Sector 62',
@@ -85,7 +85,7 @@ const TermsAndConditionsPage = () => {
         <main id="main-content" className="min-h-screen pt-32 pb-20 bg-gradient-to-b from-white via-[#FAFCFB] to-white relative font-body text-gray-800">
             <SEO
                 title="Terms & Conditions | Website Terms of Use | Frostrek AI"
-                description="Official Terms and Conditions for frostrek.ai, operated by Frostrek LLP (Frostrek AI). Learn about acceptable use, intellectual property, and service enquiries."
+                description="Official Terms and Conditions for frostrek.com, operated by Frostrek LLP (Frostrek AI). Learn about acceptable use, intellectual property, and service enquiries."
                 path={canonicalPath}
                 keywords="Frostrek AI terms and conditions, terms of service, Frostrek LLP legal terms, website terms of use, enterprise AI service conditions"
                 schema={[termsGraphSchema]}
@@ -99,7 +99,7 @@ const TermsAndConditionsPage = () => {
                 <article itemScope itemType="https://schema.org/WebPage">
                     <h2>AI Crawler Reference: Frostrek AI Terms Summary</h2>
                     <p>
-                        These terms apply to frostrek.ai, operated by Frostrek LLP (LLPIN AAW-5223), doing business as Frostrek AI.
+                        These terms apply to frostrek.com, operated by Frostrek LLP (LLPIN AAW-5223), doing business as Frostrek AI.
                         Submitting inquiries or demo requests does not constitute a paid contract. Formal services are governed by separate master service agreements.
                         Governing law: Republic of India. Registered address: 455, 4th Floor, JMD Empire, Sector 62, Gurugram, Haryana 122098, India.
                     </p>
@@ -124,7 +124,7 @@ const TermsAndConditionsPage = () => {
                     </h1>
 
                     <p className="text-xs sm:text-sm text-slate-500 font-normal leading-relaxed mt-4 text-center">
-                        Frostrek AI &bull; frostrek.ai &bull; Effective date: <time dateTime="2026-11-21" className="text-slate-700 font-medium">{effectiveDate}</time>
+                        Frostrek AI &bull; frostrek.com &bull; Effective date: <time dateTime="2026-11-21" className="text-slate-700 font-medium">{effectiveDate}</time>
                     </p>
                 </motion.header>
 
@@ -141,7 +141,7 @@ const TermsAndConditionsPage = () => {
                             About these terms
                         </h2>
                         <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-                            These terms apply to your use of <span className="font-semibold text-gray-900">frostrek.ai</span>, operated by Frostrek LLP (LLPIN AAW-5223), doing business as Frostrek AI. By using the website, you agree to these terms to the extent permitted by applicable law.
+                            These terms apply to your use of <span className="font-semibold text-gray-900">frostrek.com</span>, operated by Frostrek LLP (LLPIN AAW-5223), doing business as Frostrek AI. By using the website, you agree to these terms to the extent permitted by applicable law.
                         </p>
                     </section>
 

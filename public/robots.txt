@@ -23,4 +23,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://www.frostrek.ai/sitemap.xml
+Sitemap: https://www.frostrek.com/sitemap.xml

@@ -1,12 +1,12 @@
 import https from 'https';
 
 const pages = [
-  { label: 'Homepage',             url: 'https://www.frostrek.ai/' },
-  { label: 'FAQ',                  url: 'https://www.frostrek.ai/resources/faq' },
-  { label: 'Case Studies',         url: 'https://www.frostrek.ai/resources/case-studies' },
-  { label: 'Blog Post',            url: 'https://www.frostrek.ai/resources/blog/future-of-data-operations-agentic-ai' },
-  { label: 'Blog Index',           url: 'https://www.frostrek.ai/resources/blog' },
-  { label: 'Product (Frosty)',     url: 'https://www.frostrek.ai/products/frosty-ai' },
+  { label: 'Homepage',             url: 'https://www.frostrek.com/' },
+  { label: 'FAQ',                  url: 'https://www.frostrek.com/resources/faq' },
+  { label: 'Case Studies',         url: 'https://www.frostrek.com/resources/case-studies' },
+  { label: 'Blog Post',            url: 'https://www.frostrek.com/resources/blog/future-of-data-operations-agentic-ai' },
+  { label: 'Blog Index',           url: 'https://www.frostrek.com/resources/blog' },
+  { label: 'Product (Frosty)',     url: 'https://www.frostrek.com/products/frosty-ai' },
 ];
 
 function fetchPage(url) {

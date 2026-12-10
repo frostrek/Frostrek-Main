@@ -300,8 +300,8 @@ const FintechWalletsPage = () => {
                         "provider": {
                             "@type": "Organization",
                             "name": "Frostrek AI",
-                            "url": "https://www.frostrek.ai",
-                            "logo": "https://www.frostrek.ai/logonew.png",
+                            "url": "https://www.frostrek.com",
+                            "logo": "https://www.frostrek.com/logonew.png",
                             "address": {
                                 "@type": "PostalAddress",
                                 "streetAddress": "4th Floor, Unit No. 455, JMD Empire, Sector 62",
@@ -312,13 +312,13 @@ const FintechWalletsPage = () => {
                             },
                             "contactPoint": {
                                 "@type": "ContactPoint",
-                                "url": "https://www.frostrek.ai/contact",
+                                "url": "https://www.frostrek.com/contact",
                                 "contactType": "sales"
                             }
                         },
                         "serviceType": ["Digital Wallet Development", "Payment Infrastructure", "Stablecoin Development", "Blockchain Integration", "DeFi Integration", "KYC/AML Compliance", "Smart Contract Development"],
                         "areaServed": ["IN", "US", "GB", "AE", "SG"],
-                        "url": "https://www.frostrek.ai/solutions/fintech-custom-wallets"
+                        "url": "https://www.frostrek.com/solutions/fintech-custom-wallets"
                     }),
                     JSON.stringify({
                         "@context": "https://schema.org",

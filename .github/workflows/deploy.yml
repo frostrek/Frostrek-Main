@@ -54,3 +54,8 @@ jobs:
             page/**
             careers/**
             careers
+            akash/**
+            akash
+            yash/**
+            yash
+            api/config.php

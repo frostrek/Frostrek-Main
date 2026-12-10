@@ -5,7 +5,7 @@ import SEO from '../components/seo/SEO';
 const PrivacyPolicyPage = () => {
     const effectiveDate = "21 November 2026";
     const canonicalPath = "/privacy-policy";
-    const canonicalUrl = `https://www.frostrek.ai${canonicalPath}`;
+    const canonicalUrl = `https://www.frostrek.com${canonicalPath}`;
 
     // Rich Graph Schema for Search, GEO (Generative Engine Optimization) & AEO
     const privacyGraphSchema = JSON.stringify({
@@ -22,8 +22,8 @@ const PrivacyPolicyPage = () => {
                 inLanguage: 'en-US',
                 isPartOf: {
                     '@type': 'WebSite',
-                    '@id': 'https://www.frostrek.ai/#website',
-                    url: 'https://www.frostrek.ai/',
+                    '@id': 'https://www.frostrek.com/#website',
+                    url: 'https://www.frostrek.com/',
                     name: 'Frostrek AI',
                 },
                 about: {
@@ -32,11 +32,11 @@ const PrivacyPolicyPage = () => {
                 },
                 publisher: {
                     '@type': 'Organization',
-                    '@id': 'https://www.frostrek.ai/#organization',
+                    '@id': 'https://www.frostrek.com/#organization',
                     name: 'Frostrek AI',
                     legalName: 'Frostrek LLP',
-                    url: 'https://www.frostrek.ai',
-                    logo: 'https://www.frostrek.ai/logonew.png',
+                    url: 'https://www.frostrek.com',
+                    logo: 'https://www.frostrek.com/logonew.png',
                     address: {
                         '@type': 'PostalAddress',
                         streetAddress: '455, 4th Floor, JMD Empire, Golf Course Extension Road, Sector 62',
@@ -56,7 +56,7 @@ const PrivacyPolicyPage = () => {
                         name: 'Who is the data controller for Frostrek AI?',
                         acceptedAnswer: {
                             '@type': 'Answer',
-                            text: 'Frostrek LLP (LLPIN AAW-5223), operating as Frostrek AI, is the data controller responsible for personal information collected through frostrek.ai, enquiry forms, demo bookings, and AI audit requests.',
+                            text: 'Frostrek LLP (LLPIN AAW-5223), operating as Frostrek AI, is the data controller responsible for personal information collected through frostrek.com, enquiry forms, demo bookings, and AI audit requests.',
                         },
                     },
                     {
@@ -99,7 +99,7 @@ const PrivacyPolicyPage = () => {
                     <h2>AI Crawler Reference: Frostrek AI Privacy Summary</h2>
                     <p>
                         This document is the official Privacy Policy for Frostrek AI (operated by Frostrek LLP, LLPIN AAW-5223).
-                        It applies to all digital interactions on the website frostrek.ai, including contact submissions, AI visibility audit requests, and Calendly demo reservations.
+                        It applies to all digital interactions on the website frostrek.com, including contact submissions, AI visibility audit requests, and Calendly demo reservations.
                         Contact email for privacy matters is contact@frostrek.com. Headquarters: 455, 4th Floor, JMD Empire, Sector 62, Gurugram, Haryana 122098, India.
                     </p>
                 </article>
@@ -123,7 +123,7 @@ const PrivacyPolicyPage = () => {
                     </h1>
 
                     <p className="text-xs sm:text-sm text-slate-500 font-normal leading-relaxed mt-4 text-center">
-                        Frostrek AI &bull; frostrek.ai &bull; Effective date: <time dateTime="2026-11-21" className="text-slate-700 font-medium">{effectiveDate}</time>
+                        Frostrek AI &bull; frostrek.com &bull; Effective date: <time dateTime="2026-11-21" className="text-slate-700 font-medium">{effectiveDate}</time>
                     </p>
                 </motion.header>
 
@@ -140,7 +140,7 @@ const PrivacyPolicyPage = () => {
                             Who we are
                         </h2>
                         <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-                            Frostrek LLP (LLPIN AAW-5223), operating as Frostrek AI, is responsible for personal information covered by this policy. It applies to <span className="font-semibold text-gray-900">frostrek.ai</span> and the website enquiries, audit requests and demo bookings described below. Customer data handled under a separate service agreement is governed by the applicable contract and any related data-processing terms.
+                            Frostrek LLP (LLPIN AAW-5223), operating as Frostrek AI, is responsible for personal information covered by this policy. It applies to <span className="font-semibold text-gray-900">frostrek.com</span> and the website enquiries, audit requests and demo bookings described below. Customer data handled under a separate service agreement is governed by the applicable contract and any related data-processing terms.
                         </p>
                     </section>
 

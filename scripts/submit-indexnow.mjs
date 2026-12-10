@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 
 const SITEMAP_PATH = path.join(process.cwd(), 'public', 'sitemap.xml');
-const HOST = 'www.frostrek.ai';
+const HOST = 'www.frostrek.com';
 const KEY = '0fc03eb756564a26b5befe301eb58f09';
 const KEY_LOCATION = `https://${HOST}/${KEY}.txt`;
 

@@ -36,13 +36,13 @@ const graphSchema = JSON.stringify({
     '@graph': [
         {
             '@type': 'Organization',
-            '@id': 'https://www.frostrek.ai/#organization',
+            '@id': 'https://www.frostrek.com/#organization',
             name: 'Frostrek AI',
-            url: 'https://www.frostrek.ai/',
+            url: 'https://www.frostrek.com/',
         },
         {
             '@type': 'Service',
-            '@id': 'https://www.frostrek.ai/solutions/custom-software-ai-integration#service',
+            '@id': 'https://www.frostrek.com/solutions/custom-software-ai-integration#service',
             name: 'Custom Software Development & AI Integration for Business',
             serviceType: [
                 'Custom Web Applications & Portals',
@@ -53,12 +53,12 @@ const graphSchema = JSON.stringify({
             ],
             provider: {
                 '@type': 'Organization',
-                '@id': 'https://www.frostrek.ai/#organization',
+                '@id': 'https://www.frostrek.com/#organization',
                 name: 'Frostrek AI',
             },
             areaServed: ['IN', 'US', 'GB', 'Global'],
             description: 'Build custom web apps, dashboards and CRM- or ERP-connected workflows with Frostrek AI. From development to AI integration, testing and deployment.',
-            url: 'https://www.frostrek.ai/solutions/custom-software-ai-integration'
+            url: 'https://www.frostrek.com/solutions/custom-software-ai-integration'
         }
     ]
 });
@@ -394,7 +394,7 @@ export default function CustomSoftwarePage() {
             {/* Semantic metadata */}
             <meta itemProp="name" content="Custom Software Development & AI Integration for Business" />
             <meta itemProp="serviceType" content="Custom Software Engineering & AI Systems Integration" />
-            <meta itemProp="url" content="https://www.frostrek.ai/solutions/custom-software-ai-integration" />
+            <meta itemProp="url" content="https://www.frostrek.com/solutions/custom-software-ai-integration" />
 
             {/* ══════════════ SECTION 1: HERO ══════════════ */}
             <section

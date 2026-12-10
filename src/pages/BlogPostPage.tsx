@@ -31,7 +31,7 @@ const BlogPostPage = () => {
         "@type": "Article",
         "headline": post.title,
         "description": post.excerpt,
-        "image": post.image?.startsWith('http') ? post.image : `https://www.frostrek.ai/${post.image}`,
+        "image": post.image?.startsWith('http') ? post.image : `https://www.frostrek.com/${post.image}`,
         "datePublished": new Date(post.date).toISOString(),
         "dateModified": new Date(post.date).toISOString(),
         "author": {
@@ -43,12 +43,12 @@ const BlogPostPage = () => {
             "name": "Frostrek AI",
             "logo": {
                 "@type": "ImageObject",
-                "url": "https://www.frostrek.ai/logonew.png"
+                "url": "https://www.frostrek.com/logonew.png"
             }
         },
         "mainEntityOfPage": {
             "@type": "WebPage",
-            "@id": `https://www.frostrek.ai/resources/blog/${post.slug}`
+            "@id": `https://www.frostrek.com/resources/blog/${post.slug}`
         }
     });
 

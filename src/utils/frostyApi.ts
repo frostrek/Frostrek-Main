@@ -8,7 +8,7 @@ export const FROSTY_API_BASE = (() => {
     if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
         return '/api/frosty';
     }
-    // In production (https://www.frostrek.ai), call the live Frosty Agent API directly
+    // In production (https://www.frostrek.com), call the live Frosty Agent API directly
     return 'https://api.frostyagent.com';
 })();
 
@@ -153,7 +153,7 @@ export async function getBotAppearance(): Promise<{
             body: JSON.stringify({
                 api_key: FROSTY_API_KEY,
                 agent_id: FROSTY_AGENT_ID,
-                host: typeof window !== 'undefined' ? window.location.hostname : 'www.frostrek.ai',
+                host: typeof window !== 'undefined' ? window.location.hostname : 'www.frostrek.com',
             }),
         });
 
@@ -203,7 +203,7 @@ export async function getOrCreateSession(webSessionId?: string, forceRefresh = f
             api_key: FROSTY_API_KEY,
             agent_id: FROSTY_AGENT_ID,
             web_session: webSession,
-            embed_origin: typeof window !== 'undefined' ? window.location.origin : 'https://www.frostrek.ai',
+            embed_origin: typeof window !== 'undefined' ? window.location.origin : 'https://www.frostrek.com',
         }),
     });
 

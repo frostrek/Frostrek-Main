@@ -67,10 +67,10 @@ We enforce a Zero-Trust architecture across all client deployments.
 - **Deployment Options**: Cloud-native (AWS/GCP), Private VPC, or On-Premise deployments available for sensitive workloads.
 
 ## Key Links
-- **Home**: https://www.frostrek.ai/
-- **About Us**: https://www.frostrek.ai/about
-- **Contact & Schedule Demo**: https://www.frostrek.ai/contact
-- **Blog & Resources**: https://www.frostrek.ai/resources/blog
+- **Home**: https://www.frostrek.com/
+- **About Us**: https://www.frostrek.com/about
+- **Contact & Schedule Demo**: https://www.frostrek.com/contact
+- **Blog & Resources**: https://www.frostrek.com/resources/blog
 
 ## Company Info
 - **Name**: Frostrek AI

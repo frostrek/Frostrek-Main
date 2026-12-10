@@ -69,38 +69,38 @@ const AUDIT_DELIVERABLES = [
 const auditWebPageSchema = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    '@id': 'https://www.frostrek.ai/audit#webpage',
+    '@id': 'https://www.frostrek.com/audit#webpage',
     name: 'Free SEO & AI Visibility Audit | Frostrek AI',
     description: "Get an initial review of your website's discoverability and a sample of relevant AI-search questions.",
-    url: 'https://www.frostrek.ai/audit',
+    url: 'https://www.frostrek.com/audit',
     inLanguage: 'en',
     isPartOf: {
         '@type': 'WebSite',
-        '@id': 'https://www.frostrek.ai/#website',
+        '@id': 'https://www.frostrek.com/#website',
         name: 'Frostrek AI',
-        url: 'https://www.frostrek.ai',
+        url: 'https://www.frostrek.com',
     },
     about: {
         '@type': 'Organization',
-        '@id': 'https://www.frostrek.ai/#organization',
+        '@id': 'https://www.frostrek.com/#organization',
     },
     mainEntity: {
         '@type': 'Service',
-        '@id': 'https://www.frostrek.ai/audit#service',
+        '@id': 'https://www.frostrek.com/audit#service',
     },
 });
 
 const auditServiceSchema = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'Service',
-    '@id': 'https://www.frostrek.ai/audit#service',
+    '@id': 'https://www.frostrek.com/audit#service',
     name: 'Free SEO & AI Visibility Audit',
     description: "A preliminary assessment reviewing your website's discoverability, technical search health, and relevant AI-search prompt opportunities.",
     provider: {
         '@type': 'Organization',
-        '@id': 'https://www.frostrek.ai/#organization',
+        '@id': 'https://www.frostrek.com/#organization',
         name: 'Frostrek AI',
-        url: 'https://www.frostrek.ai',
+        url: 'https://www.frostrek.com',
     },
     serviceType: 'SEO, GEO & AEO Preliminary Audit',
     areaServed: ['India', 'United States', 'United Kingdom', 'United Arab Emirates', 'Worldwide'],

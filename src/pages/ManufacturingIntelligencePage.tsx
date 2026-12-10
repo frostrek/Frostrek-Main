@@ -391,8 +391,8 @@ const ManufacturingIntelligencePage = () => {
                         "provider": {
                             "@type": "Organization",
                             "name": "Frostrek AI",
-                            "url": "https://www.frostrek.ai",
-                            "logo": "https://www.frostrek.ai/logonew.png",
+                            "url": "https://www.frostrek.com",
+                            "logo": "https://www.frostrek.com/logonew.png",
                             "address": {
                                 "@type": "PostalAddress",
                                 "streetAddress": "4th Floor, Unit No. 455, JMD Empire, Sector 62",
@@ -404,7 +404,7 @@ const ManufacturingIntelligencePage = () => {
                         },
                         "serviceType": ["Manufacturing Intelligence", "AI Production Scheduling", "ERP/WMS Integration", "SCADA Integration", "Live Factory Dashboard", "Real-Time Visibility"],
                         "areaServed": ["IN", "US", "GB", "AE", "SG"],
-                        "url": "https://www.frostrek.ai/solutions/manufacturing-intelligence"
+                        "url": "https://www.frostrek.com/solutions/manufacturing-intelligence"
                     }),
                     JSON.stringify({
                         "@context": "https://schema.org",

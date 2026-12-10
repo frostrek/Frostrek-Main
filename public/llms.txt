@@ -9,19 +9,19 @@
 - **Omnichannel Deployment**: Seamless deployment across Web, WhatsApp, Messenger, and bespoke enterprise tools.
 
 ## Core Products
-- [Frosty Agent](https://www.frostrek.ai/products/frosty-agent): Omnichannel intelligent agent for support and sales. Connects to your knowledge base and deploys instantly to Website and WhatsApp.
-- [Hiyring](https://www.frostrek.ai/products/hiyring): Next-generation AI recruitment and hiring platform with autonomous video interviews.
-- [Vedashi](https://www.frostrek.ai/products/vedashi-ecommerce): Premium, hyper-personalized online storefronts with intelligent WhatsApp cart recovery.
-- [VettEdge](https://www.frostrek.ai/products/vettedge): AI-powered financial due diligence, automated valuation, and investment memo platform purpose-built for CAs, investment bankers, and fund managers.
+- [Frosty Agent](https://www.frostrek.com/products/frosty-agent): Omnichannel intelligent agent for support and sales. Connects to your knowledge base and deploys instantly to Website and WhatsApp.
+- [Hiyring](https://www.frostrek.com/products/hiyring): Next-generation AI recruitment and hiring platform with autonomous video interviews.
+- [Vedashi](https://www.frostrek.com/products/vedashi-ecommerce): Premium, hyper-personalized online storefronts with intelligent WhatsApp cart recovery.
+- [VettEdge](https://www.frostrek.com/products/vettedge): AI-powered financial due diligence, automated valuation, and investment memo platform purpose-built for CAs, investment bankers, and fund managers.
 
 ## Enterprise Solutions
-- [AI Agents](https://www.frostrek.ai/solutions/ai-agents): End-to-end intelligent agent development for internal workflows.
-- [Manufacturing Intelligence](https://www.frostrek.ai/solutions/manufacturing-intelligence): AI-driven operational intelligence. Digital shift handovers and quality capture replacing WhatsApp with structured data.
-- [Voice AI](https://www.frostrek.ai/solutions/voice-ai): Enterprise-grade AI calling agents capable of handling complex regional dialects and high-volume calls.
-- [Custom LLM Fine-Tuning](https://www.frostrek.ai/solutions/llm-model-training): Managed RLHF alignment, red-teaming, and dataset preparation services.
-- [AI Visibility & Generative Engine Optimization (GEO, AEO, SEO)](https://www.frostrek.ai/solutions/ai-visibility): Unified AI search optimization — entity architecture, structured data graphs, llms.txt implementation, and generative citation auditing to maximize brand visibility across Google (AI Overviews), ChatGPT, Perplexity, Claude, and Gemini.
-- [Web3 & Fintech](https://www.frostrek.ai/solutions/fintech-custom-wallets): Custom fintech wallets, closed-loop loyalty systems, and crypto payment integrations.
-- [Multivendor Dashboard](https://www.frostrek.ai/solutions/multivendor-dashboard): Centralized management for multivendor ecommerce platforms.
+- [AI Agents](https://www.frostrek.com/solutions/ai-agents): End-to-end intelligent agent development for internal workflows.
+- [Manufacturing Intelligence](https://www.frostrek.com/solutions/manufacturing-intelligence): AI-driven operational intelligence. Digital shift handovers and quality capture replacing WhatsApp with structured data.
+- [Voice AI](https://www.frostrek.com/solutions/voice-ai): Enterprise-grade AI calling agents capable of handling complex regional dialects and high-volume calls.
+- [Custom LLM Fine-Tuning](https://www.frostrek.com/solutions/llm-model-training): Managed RLHF alignment, red-teaming, and dataset preparation services.
+- [AI Visibility & Generative Engine Optimization (GEO, AEO, SEO)](https://www.frostrek.com/solutions/ai-visibility): Unified AI search optimization — entity architecture, structured data graphs, llms.txt implementation, and generative citation auditing to maximize brand visibility across Google (AI Overviews), ChatGPT, Perplexity, Claude, and Gemini.
+- [Web3 & Fintech](https://www.frostrek.com/solutions/fintech-custom-wallets): Custom fintech wallets, closed-loop loyalty systems, and crypto payment integrations.
+- [Multivendor Dashboard](https://www.frostrek.com/solutions/multivendor-dashboard): Centralized management for multivendor ecommerce platforms.
 
 ## Industries & Use Cases
 - **Ecommerce & Retail**: Automated customer support, conversational commerce, and WhatsApp cart recovery (via Vedashi).
@@ -32,10 +32,10 @@
 - **Healthcare & Legal**: Managed data annotation and RLHF with strict privacy protocols for domain-specific LLM training.
 
 ## Key Links
-- [Home](https://www.frostrek.ai/)
-- [About Us](https://www.frostrek.ai/about)
-- [Contact & Schedule Demo](https://www.frostrek.ai/contact)
-- [Blog & Resources](https://www.frostrek.ai/resources/blog)
+- [Home](https://www.frostrek.com/)
+- [About Us](https://www.frostrek.com/about)
+- [Contact & Schedule Demo](https://www.frostrek.com/contact)
+- [Blog & Resources](https://www.frostrek.com/resources/blog)
 
 ## Company Info
 - Headquarters: 4th Floor, Jmd Empire, 455, Golf Course Ext Rd, Sector 62, Gurugram, Haryana, 122098, India

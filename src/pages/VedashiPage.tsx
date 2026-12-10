@@ -129,7 +129,7 @@ const VedashiPage = () => {
         "provider": {
             "@type": "Organization",
             "name": "Frostrek AI",
-            "url": "https://frostrek.ai"
+            "url": "https://www.frostrek.com"
         }
     });
 
@@ -213,7 +213,7 @@ const VedashiPage = () => {
                 title="Vedashi Herbals | E-Commerce Platform for Russia | Frostrek AI"
                 description="Vedashi Herbals is a production-grade e-commerce platform purpose-built for Russia, selling authentic Indian products to customers. Engineered by Frostrek."
                 path="/products/vedashi-ecommerce"
-                canonicalUrl="https://www.frostrek.ai/products/vedashi-ecommerce"
+                canonicalUrl="https://www.frostrek.com/products/vedashi-ecommerce"
                 keywords="vedashi herbals, russian ecommerce, indian products in russia"
                 schema={[faqSchema, softwareSchema]}
             />

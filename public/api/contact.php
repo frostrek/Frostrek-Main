@@ -153,7 +153,7 @@ if ($isAudit) {
         <tr>
             <td style="padding: 20px 0 16px; border-bottom: 1px solid #E2E8F0; width: 100%;">
                 <p style="margin: 0; font-size: 15px; color: #334155;">
-                    A prospect has requested a <strong>Free Preliminary SEO &amp; AI Visibility Audit</strong> from <a href="https://www.frostrek.ai/audit" style="color: #2D6A4F; text-decoration: none;">/audit</a>.
+                    A prospect has requested a <strong>Free Preliminary SEO &amp; AI Visibility Audit</strong> from <a href="https://www.frostrek.com/audit" style="color: #2D6A4F; text-decoration: none;">/audit</a>.
                 </p>
             </td>
         </tr>

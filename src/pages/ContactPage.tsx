@@ -116,10 +116,10 @@ const ContactPage = () => {
         {
             "@context": "https://schema.org",
             "@type": "LocalBusiness",
-            "@id": "https://www.frostrek.ai/#organization",
+            "@id": "https://www.frostrek.com/#organization",
             "name": "Frostrek AI (HQ)",
-            "image": "https://www.frostrek.ai/logonew.png",
-            "url": "https://www.frostrek.ai/contact",
+            "image": "https://www.frostrek.com/logonew.png",
+            "url": "https://www.frostrek.com/contact",
             "telephone": "+916399999955",
             "address": {
                 "@type": "PostalAddress",
@@ -145,10 +145,10 @@ const ContactPage = () => {
         {
             "@context": "https://schema.org",
             "@type": "LocalBusiness",
-            "@id": "https://www.frostrek.ai/#us-office",
+            "@id": "https://www.frostrek.com/#us-office",
             "name": "Frostrek AI (USA)",
-            "image": "https://www.frostrek.ai/logonew.png",
-            "url": "https://www.frostrek.ai/contact",
+            "image": "https://www.frostrek.com/logonew.png",
+            "url": "https://www.frostrek.com/contact",
             "telephone": "+17574722491",
             "address": {
                 "@type": "PostalAddress",
@@ -163,10 +163,10 @@ const ContactPage = () => {
         {
             "@context": "https://schema.org",
             "@type": "LocalBusiness",
-            "@id": "https://www.frostrek.ai/#uk-office",
+            "@id": "https://www.frostrek.com/#uk-office",
             "name": "Frostrek AI (UK)",
-            "image": "https://www.frostrek.ai/logonew.png",
-            "url": "https://www.frostrek.ai/contact",
+            "image": "https://www.frostrek.com/logonew.png",
+            "url": "https://www.frostrek.com/contact",
             "address": {
                 "@type": "PostalAddress",
                 "streetAddress": "24-26 Arcadia Avenue, Fin009/8701",

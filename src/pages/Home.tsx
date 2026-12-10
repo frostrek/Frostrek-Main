@@ -14,12 +14,12 @@ import SEO from '../components/seo/SEO';
 const websiteSchema = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "@id": "https://www.frostrek.ai/#website",
+  "@id": "https://www.frostrek.com/#website",
   "name": "Frostrek AI",
-  "url": "https://www.frostrek.ai",
+  "url": "https://www.frostrek.com",
   "potentialAction": {
     "@type": "SearchAction",
-    "target": "https://www.frostrek.ai/search?q={search_term_string}",
+    "target": "https://www.frostrek.com/search?q={search_term_string}",
     "query-input": "required name=search_term_string"
   }
 });
@@ -28,10 +28,10 @@ const localBusinessSchema = JSON.stringify([
   {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    "@id": "https://www.frostrek.ai/#hq-office",
+    "@id": "https://www.frostrek.com/#hq-office",
     "name": "Frostrek AI (HQ)",
-    "image": "https://www.frostrek.ai/logonew.png",
-    "url": "https://www.frostrek.ai",
+    "image": "https://www.frostrek.com/logonew.png",
+    "url": "https://www.frostrek.com",
     "telephone": "+916399999955",
     "address": {
       "@type": "PostalAddress",
@@ -55,16 +55,16 @@ const localBusinessSchema = JSON.stringify([
     "priceRange": "₹₹₹",
     "parentOrganization": {
       "@type": "Organization",
-      "@id": "https://www.frostrek.ai/#organization"
+      "@id": "https://www.frostrek.com/#organization"
     }
   },
   {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    "@id": "https://www.frostrek.ai/#us-office",
+    "@id": "https://www.frostrek.com/#us-office",
     "name": "Frostrek AI (USA)",
-    "image": "https://www.frostrek.ai/logonew.png",
-    "url": "https://www.frostrek.ai",
+    "image": "https://www.frostrek.com/logonew.png",
+    "url": "https://www.frostrek.com",
     "telephone": "+17574722491",
     "address": {
       "@type": "PostalAddress",
@@ -77,16 +77,16 @@ const localBusinessSchema = JSON.stringify([
     "priceRange": "$$$",
     "parentOrganization": {
       "@type": "Organization",
-      "@id": "https://www.frostrek.ai/#organization"
+      "@id": "https://www.frostrek.com/#organization"
     }
   },
   {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    "@id": "https://www.frostrek.ai/#uk-office",
+    "@id": "https://www.frostrek.com/#uk-office",
     "name": "Frostrek AI (UK)",
-    "image": "https://www.frostrek.ai/logonew.png",
-    "url": "https://www.frostrek.ai",
+    "image": "https://www.frostrek.com/logonew.png",
+    "url": "https://www.frostrek.com",
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "24-26 Arcadia Avenue, Fin009/8701",
@@ -97,7 +97,7 @@ const localBusinessSchema = JSON.stringify([
     "priceRange": "£££",
     "parentOrganization": {
       "@type": "Organization",
-      "@id": "https://www.frostrek.ai/#organization"
+      "@id": "https://www.frostrek.com/#organization"
     }
   }
 ]);
@@ -105,7 +105,7 @@ const localBusinessSchema = JSON.stringify([
 const faqSchema = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  "@id": "https://www.frostrek.ai/#faq",
+  "@id": "https://www.frostrek.com/#faq",
   "mainEntity": [
     {
       "@type": "Question",
@@ -129,12 +129,12 @@ const faqSchema = JSON.stringify({
 const personSchema = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "Person",
-  "@id": "https://www.frostrek.ai/#akash-mittal",
+  "@id": "https://www.frostrek.com/#akash-mittal",
   "name": "Akash Mittal",
   "jobTitle": "Founder & CEO",
   "worksFor": {
     "@type": "Organization",
-    "@id": "https://www.frostrek.ai/#organization",
+    "@id": "https://www.frostrek.com/#organization",
     "name": "Frostrek AI"
   },
   "url": "https://www.linkedin.com/in/akash-mittal/"

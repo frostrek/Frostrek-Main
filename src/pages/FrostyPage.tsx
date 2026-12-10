@@ -709,7 +709,7 @@ export default function FrostyPage() {
 
     useRevealAndCount();
 
-    const DEMO = "https://www.frostrek.ai/schedule-demo";
+    const DEMO = "https://www.frostrek.com/schedule-demo";
 
     // Source of truth for both the visible accordion and the FAQPage JSON-LD below,
     // so the two can never drift apart. Copy is verbatim from Frosty_Agent_FAQs.docx.
@@ -818,7 +818,7 @@ export default function FrostyPage() {
                 title="Frosty Agent | AI Sales Assistant & Chatbot for WhatsApp"
                 description="Frosty Agent is an AI agent for your website and WhatsApp, built by Frostrek AI. It answers every enquiry in seconds, qualifies the person on the other end, sends quotations, books meetings, and follows up on leads that go quiet, day or night, without anyone on your team touching it."
                 path="/products/frosty-agent"
-                canonicalUrl="https://www.frostrek.ai/products/frosty-agent"
+                canonicalUrl="https://www.frostrek.com/products/frosty-agent"
                 schema={[faqSchema, softwareSchema]}
                 keywords="AI Sales Assistant, Chatbots, Conversational Marketing, Live Chat, Lead Capture, Conversational Support, AI chatbot for WhatsApp, enterprise AI agent"
             />

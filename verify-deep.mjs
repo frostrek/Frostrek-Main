@@ -48,8 +48,8 @@ console.log('\n─── Case Studies Canonical Check ───');
 const caseStudies = fs.readFileSync('dist/resources/case-studies/index.html', 'utf8');
 const csCanonical = caseStudies.match(/<link[^>]*rel="canonical"[^>]*href="([^"]+)"[^>]*>/);
 console.log(`  Canonical: ${csCanonical ? csCanonical[1] : 'NOT FOUND'}`);
-console.log(`  Should be: https://www.frostrek.ai/resources/case-studies`);
-console.log(`  Match: ${csCanonical && csCanonical[1] === 'https://www.frostrek.ai/resources/case-studies' ? '✅' : '❌ WRONG'}`);
+console.log(`  Should be: https://www.frostrek.com/resources/case-studies`);
+console.log(`  Match: ${csCanonical && csCanonical[1] === 'https://www.frostrek.com/resources/case-studies' ? '✅' : '❌ WRONG'}`);
 
 // FAQ specific checks
 console.log('\n─── FAQ Deep Checks ───');

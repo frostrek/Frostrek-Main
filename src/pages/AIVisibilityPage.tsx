@@ -47,13 +47,13 @@ const graphSchema = JSON.stringify({
     '@graph': [
         {
             '@type': 'Organization',
-            '@id': 'https://www.frostrek.ai/#organization',
+            '@id': 'https://www.frostrek.com/#organization',
             name: 'Frostrek AI',
-            url: 'https://www.frostrek.ai/',
+            url: 'https://www.frostrek.com/',
         },
         {
             '@type': 'Service',
-            '@id': 'https://www.frostrek.ai/solutions/ai-visibility#service',
+            '@id': 'https://www.frostrek.com/solutions/ai-visibility#service',
             name: 'SEO, GEO, AEO and Advanced Search Visibility Services',
             serviceType: [
                 'Technical SEO',
@@ -70,7 +70,7 @@ const graphSchema = JSON.stringify({
                 'Search Analytics and CRO',
             ],
             provider: {
-                '@id': 'https://www.frostrek.ai/#organization',
+                '@id': 'https://www.frostrek.com/#organization',
             },
             areaServed: [
                 'India',
@@ -78,16 +78,16 @@ const graphSchema = JSON.stringify({
                 'United Kingdom',
                 'United Arab Emirates',
             ],
-            url: 'https://www.frostrek.ai/solutions/ai-visibility',
+            url: 'https://www.frostrek.com/solutions/ai-visibility',
             description: 'Audit, implementation and monthly management for technical SEO, content, local and e-commerce SEO, GEO, AEO, AI search monitoring, reporting and related advanced optimisation. Custom pricing based on scope.',
         },
         {
             '@type': 'WebPage',
-            '@id': 'https://www.frostrek.ai/solutions/ai-visibility#webpage',
-            url: 'https://www.frostrek.ai/solutions/ai-visibility',
+            '@id': 'https://www.frostrek.com/solutions/ai-visibility#webpage',
+            url: 'https://www.frostrek.com/solutions/ai-visibility',
             name: 'SEO, GEO & AEO Services for Google and AI Search',
             mainEntity: {
-                '@id': 'https://www.frostrek.ai/solutions/ai-visibility#service',
+                '@id': 'https://www.frostrek.com/solutions/ai-visibility#service',
             },
         },
     ],
@@ -338,7 +338,7 @@ export default function AIVisibilityPage() {
             {/* Hidden semantic metadata for AI crawlers */}
             <meta itemProp="name" content="SEO, GEO & AEO Services for Google and AI Search | Frostrek AI" />
             <meta itemProp="serviceType" content="Search Engine, Generative Engine & Answer Engine Optimization" />
-            <meta itemProp="url" content="https://www.frostrek.ai/solutions/ai-visibility" />
+            <meta itemProp="url" content="https://www.frostrek.com/solutions/ai-visibility" />
 
             {/* ────────────────────── SECTION 1 ── HERO (Orders 1-5) ────────────────────── */}
             <section
