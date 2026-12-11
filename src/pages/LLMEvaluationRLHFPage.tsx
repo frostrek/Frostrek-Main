@@ -303,6 +303,10 @@ const FAQS = [
         a: 'Supervised Fine-Tuning (SFT) data consists of high-quality prompt-and-demonstration pairs, featuring verified Golden Responses that teach models how to structure answers. Reinforcement Learning from Human Feedback (RLHF) and Direct Preference Optimization (DPO) data consist of prompts paired with candidate outputs ranked against custom rubrics, where human reviewers generate preference pairs to align model behavior with human intent.',
     },
     {
+        q: 'What should we prepare before starting an RLHF preference-data project?',
+        a: 'Prepare representative prompts, candidate responses to compare, and the source documents or policies reviewers should use. Define the intended task, target language and any safety or escalation rules. Share your existing rubric if available; otherwise, rubric design can be included in the scope. Before review begins, agree the annotation environment, data-access permissions, output format, disagreement-resolution process and acceptance criteria. This checklist covers human review and preference-data preparation. Any model-training work requires a separate agreed scope.',
+    },
+    {
         q: 'Can you work with our internal annotation platforms and data formats?',
         a: 'Yes. Our delivery teams work inside client-provided annotation environments (such as Label Studio, Prodigy, or custom proprietary web tools) or deliver structured batches via secure cloud buckets in JSONL, Parquet, or CSV formats adhering to your exact schema requirements.',
     },

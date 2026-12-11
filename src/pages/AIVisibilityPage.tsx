@@ -185,9 +185,9 @@ const FAQ_THEMES = [
 ];
 
 const FAQ_CATEGORIES = [
-    { id: 'all', label: 'All Questions', count: 26 },
+    { id: 'all', label: 'All Questions', count: 27 },
     { id: 'seo', label: 'SEO & Technical', count: 8 },
-    { id: 'geo', label: 'GEO & AI Citations', count: 6 },
+    { id: 'geo', label: 'GEO & AI Citations', count: 7 },
     { id: 'aeo', label: 'AEO & Direct Answers', count: 5 },
     { id: 'governance', label: 'Pricing & Governance', count: 7 },
 ];
@@ -219,6 +219,7 @@ const FAQ_CATEGORY_MAP: Record<number, 'seo' | 'geo' | 'aeo' | 'governance'> = {
     24: 'governance',
     25: 'governance',
     26: 'governance',
+    27: 'geo',
 };
 
 const faqSchema = JSON.stringify({
