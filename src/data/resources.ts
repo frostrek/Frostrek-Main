@@ -478,7 +478,7 @@ When a model is deployed to handle customer complaints, process insurance claims
 The RLHF pipeline consists of three critical phases:
 
 **Phase 1: Supervised Fine-Tuning (SFT)**
-Domain experts create "golden" response datasets - ideal answers that represent exactly how the model should respond in specific scenarios. At Frostrek, our SFT teams include 80+ labelers and 4 subject matter experts working across coding (Python/Java), mathematical reasoning, and multilingual content.
+For supervised fine-tuning, Frostrek creates task examples and expected responses using agreed instructions and quality criteria. The dataset scope, review requirements and handover format should be agreed before work begins.
 
 **Phase 2: Reward Model Training**
 Human evaluators rank multiple model outputs from best to worst. These rankings train a separate "reward model" that learns to predict human preferences. This is where the nuance happens - the difference between a response that's technically correct and one that's genuinely helpful.
@@ -494,22 +494,39 @@ Off-the-shelf models are aligned for general helpfulness. But enterprises need a
 - A **healthcare** provider needs responses that never provide unsolicited medical advice
 - A **manufacturing** firm needs responses that correctly reference internal SOPs and safety protocols
 
-Frostrek has delivered custom RLHF programs for frontier LLM training teams, evaluating hundreds of thousands of model-generated responses and significantly reducing verbosity and hallucination issues.
+Frostrek prepared supervised fine-tuning datasets with domain-specific example responses and subject-matter expert review.
 
-### The Enterprise Safety Checklist
+### Enterprise RLHF Implementation Checklist: What to Agree Before a Pilot
 
-Before deploying any LLM in production, we recommend:
+Before commissioning an RLHF project, agree on the behaviour you want to improve, the human-review output you need and how the result will be accepted. Preference-data preparation, model training and deployment are separate work packages. A reviewed dataset alone is not a trained or production-approved model.
 
-1. **Domain-specific SFT** with golden datasets from your actual use cases
-2. **Custom reward modeling** trained on your organization's quality standards
-3. **Red-team testing** with adversarial prompts specific to your industry
-4. **Continuous monitoring** with human-in-the-loop escalation for edge cases
+Use this checklist to compare proposals and define a bounded pilot.
 
-The cost of RLHF is a fraction of the cost of a single compliance violation. For enterprises serious about AI deployment, it's not optional - it's essential.
+| Decision | What to agree | Evidence to request before acceptance |
+| --- | --- | --- |
+| Define the problem | Name the task, intended users, failure types and behaviours that are out of scope. Check whether better source information, prompts or application logic could address the issue before commissioning training. | A written scope with examples of acceptable answers, unacceptable answers and cases requiring escalation. |
+| Set data boundaries | Specify which prompts, responses and source documents may be reviewed, by whom, in which environment and for how long. | A data inventory and agreed access, redaction, retention and deletion requirements. |
+| Establish review rules | Define criteria such as factual accuracy, policy adherence, relevance and instruction following. Explain how to handle equally good answers, equally poor answers and insufficient evidence. | A versioned rubric, a calibration record and a named owner for unresolved disagreements. |
+| Define preference records | Agree on the prompt, candidate answers, preference decision, reason and relevant source reference. A preferred answer is better under the agreed criteria; it is not automatically correct or safe. | A documented export format, stable record identifiers and traceable review decisions. Keep audit fields separate if the training tool expects a narrower format. |
+| Agree quality checks | Decide which records receive independent review, how disagreements are resolved and when a batch must be corrected. Set thresholds before delivery rather than selecting them after seeing results. | A batch report showing the review sample, discrepancies, exclusions, corrections and unresolved items. |
+| Separate acceptance from model performance | Keep an evaluation set outside the training data. If model training is included, compare the starting and updated model on the same task-specific tests, including typical and difficult cases. | Dataset acceptance results and model evaluation results reported separately, with limitations and remaining failures. |
+| Make the handoff usable | Identify who owns training, deployment, monitoring and the final release decision. Record what is included in the pilot and what requires another agreement. | A versioned dataset, rubric, review report, exclusions log and written acceptance decision. |
+
+#### What if neither answer is acceptable?
+
+Do not silently turn the less harmful answer into an approved target. Flag the pair for the agreed review process. The resolution may be to exclude it, obtain a corrected answer or retain a relative preference with a separate quality flag, depending on the training objective and supported format.
+
+#### Does every enterprise AI project need RLHF?
+
+No. First identify the failure you need to address. Missing or outdated information may call for better retrieval; an incorrect tool action may call for workflow changes. Preference training is a candidate when the objective is to shape response behaviour using comparative feedback. Evaluate the chosen approach against the task before expanding it.
+
+For human scoring, preference review and dataset QA, explore our **[LLM evaluation and human answer review](/solutions/llm-evaluation-rlhf)** service. For a separately scoped training requirement, see **[LLM training and fine-tuning support](/solutions/llm-model-training)**.
+
+**[Discuss a preference-data review pilot](/contact)**
 
 ---
 
-*Frostrek AI provides enterprise-grade AI safety and alignment services, including RLHF pipelines, SFT dataset creation, and continuous model monitoring. [Contact our team](/contact) for enterprise inquiries.*`,
+*Frostrek supports human answer review and preference-data preparation against agreed criteria. Model fine-tuning requires a separately agreed scope. [Contact our team](/contact) to discuss your review requirements.*`,
         image: '/human_in_loop_2_1782710039075.png'
     },
     {

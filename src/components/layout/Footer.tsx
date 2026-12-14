@@ -249,12 +249,12 @@ const Footer = () => {
               <ul className="space-y-2.5">
                 {PRODUCTS_LINKS.map((item) => (
                   <li key={item.name}>
-                    <Link
-                      to={item.href}
+                    <a
+                      href={item.href}
                       className="text-[13px] sm:text-[13.5px] font-medium text-gray-600 hover:text-[#2D6A4F] transition-colors leading-relaxed block"
                     >
                       <FlipText>{item.name}</FlipText>
-                    </Link>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -271,12 +271,12 @@ const Footer = () => {
               <ul className="space-y-2.5">
                 {SOLUTIONS_LINKS.map((item) => (
                   <li key={item.name}>
-                    <Link
-                      to={item.href}
+                    <a
+                      href={item.href}
                       className="text-[13px] sm:text-[13.5px] font-medium text-gray-600 hover:text-[#2D6A4F] transition-colors leading-relaxed block"
                     >
                       <FlipText>{item.name}</FlipText>
-                    </Link>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -293,12 +293,12 @@ const Footer = () => {
               <ul className="space-y-2.5">
                 {COMPANY_LINKS.map((item) => (
                   <li key={item.name}>
-                    <Link
-                      to={item.href}
+                    <a
+                      href={item.href}
                       className="text-[13px] sm:text-[13.5px] font-medium text-gray-600 hover:text-[#2D6A4F] transition-colors leading-relaxed block"
                     >
                       <FlipText>{item.name}</FlipText>
-                    </Link>
+                    </a>
                   </li>
                 ))}
               </ul>

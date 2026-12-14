@@ -185,9 +185,9 @@ const FAQ_THEMES = [
 ];
 
 const FAQ_CATEGORIES = [
-    { id: 'all', label: 'All Questions', count: 26 },
+    { id: 'all', label: 'All Questions', count: 27 },
     { id: 'seo', label: 'SEO & Technical', count: 8 },
-    { id: 'geo', label: 'GEO & AI Citations', count: 6 },
+    { id: 'geo', label: 'GEO & AI Citations', count: 7 },
     { id: 'aeo', label: 'AEO & Direct Answers', count: 5 },
     { id: 'governance', label: 'Pricing & Governance', count: 7 },
 ];
@@ -219,6 +219,7 @@ const FAQ_CATEGORY_MAP: Record<number, 'seo' | 'geo' | 'aeo' | 'governance'> = {
     24: 'governance',
     25: 'governance',
     26: 'governance',
+    27: 'geo',
 };
 
 const faqSchema = JSON.stringify({
@@ -1078,7 +1079,7 @@ export default function AIVisibilityPage() {
                             className="block w-full font-serif text-3xl md:text-4xl lg:text-5xl text-[#2D6A4F] leading-[1.15] tracking-[-0.01em]"
                             type="chars" stagger={0.015} once={false}
                         >
-                            26 Common Questions & Honest Answers
+                            27 Common Questions & Honest Answers
                         </SplitTextReveal>
                         <p className="max-w-2xl mx-auto text-sm sm:text-base text-gray-500 mt-4 leading-relaxed">
                             Practical, human-useful answers regarding search engines, generative AI citations, and our implementation process.

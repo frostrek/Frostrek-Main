@@ -57,6 +57,7 @@ const BlogPostPage = () => {
         const lines = content.split('\n');
         const elements: React.JSX.Element[] = [];
         let listItems: string[] = [];
+        let tableLines: string[] = [];
         let key = 0;
 
         const flushList = () => {
@@ -72,6 +73,84 @@ const BlogPostPage = () => {
             }
         };
 
+        const parseTableRow = (row: string) =>
+            row
+                .slice(1, -1)
+                .split('|')
+                .map((cell) => cell.trim());
+
+        const flushTable = () => {
+            if (tableLines.length === 0) return;
+
+            const nonSeparatorRows = tableLines.filter(
+                (row) => !/^\|[\s\-:|]+\|$/.test(row.trim())
+            );
+
+            if (nonSeparatorRows.length >= 2) {
+                const headers = parseTableRow(nonSeparatorRows[0]);
+                const bodyRows = nonSeparatorRows.slice(1).map(parseTableRow);
+
+                elements.push(
+                    <div key={key++} className="my-6">
+                        {/* Desktop semantic table */}
+                        <div className="hidden md:block overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm">
+                            <table className="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr className="bg-[#E8F5EE]/70 border-b border-gray-200">
+                                        {headers.map((header, idx) => (
+                                            <th
+                                                key={idx}
+                                                scope="col"
+                                                className="px-4 py-3 font-serif font-bold text-[#1B4332] align-top"
+                                                dangerouslySetInnerHTML={{ __html: formatInline(header) }}
+                                            />
+                                        ))}
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-200">
+                                    {bodyRows.map((cells, rIdx) => (
+                                        <tr key={rIdx} className="hover:bg-gray-50/70 transition-colors">
+                                            {cells.map((cell, cIdx) => (
+                                                <td
+                                                    key={cIdx}
+                                                    className={`px-4 py-3 text-gray-600 leading-relaxed align-top ${cIdx === 0 ? 'font-semibold text-gray-800 w-44' : ''}`}
+                                                    dangerouslySetInnerHTML={{ __html: formatInline(cell) }}
+                                                />
+                                            ))}
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {/* Mobile stacked rows */}
+                        <div className="md:hidden space-y-4">
+                            {bodyRows.map((cells, rIdx) => (
+                                <div
+                                    key={rIdx}
+                                    className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm space-y-3"
+                                >
+                                    {cells.map((cell, cIdx) => (
+                                        <div key={cIdx}>
+                                            <div className="text-[11px] font-bold uppercase tracking-wider text-[#2D6A4F] mb-1">
+                                                {headers[cIdx] ?? ''}
+                                            </div>
+                                            <div
+                                                className={`text-sm leading-relaxed ${cIdx === 0 ? 'font-semibold text-gray-900' : 'text-gray-600'}`}
+                                                dangerouslySetInnerHTML={{ __html: formatInline(cell) }}
+                                            />
+                                        </div>
+                                    ))}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                );
+            }
+
+            tableLines = [];
+        };
+
         const formatInline = (text: string) => {
             return text
                 .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="text-[#2D6A4F] hover:text-[#1B4332] underline font-semibold focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-1 rounded transition-colors">$1</a>')
@@ -82,8 +161,12 @@ const BlogPostPage = () => {
         for (const line of lines) {
             const trimmed = line.trim();
 
-            if (trimmed.startsWith('## ')) {
+            if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
                 flushList();
+                tableLines.push(trimmed);
+            } else if (trimmed.startsWith('## ')) {
+                flushList();
+                flushTable();
                 elements.push(
                     <h2 key={key++} className="text-2xl md:text-3xl font-serif font-bold text-[#2D6A4F] mt-10 mb-4">
                         {trimmed.replace('## ', '')}
@@ -91,29 +174,44 @@ const BlogPostPage = () => {
                 );
             } else if (trimmed.startsWith('### ')) {
                 flushList();
+                flushTable();
                 elements.push(
                     <h3 key={key++} className="text-xl md:text-2xl font-serif font-bold text-gray-800 mt-8 mb-3">
                         {trimmed.replace('### ', '')}
                     </h3>
                 );
+            } else if (trimmed.startsWith('#### ')) {
+                flushList();
+                flushTable();
+                elements.push(
+                    <h4 key={key++} className="text-lg md:text-xl font-serif font-bold text-gray-800 mt-6 mb-2">
+                        {trimmed.replace('#### ', '')}
+                    </h4>
+                );
             } else if (trimmed.startsWith('- ')) {
+                flushTable();
                 listItems.push(trimmed.replace('- ', ''));
             } else if (/^\d+\.\s/.test(trimmed)) {
                 flushList();
+                flushTable();
                 listItems.push(trimmed.replace(/^\d+\.\s/, ''));
             } else if (trimmed.startsWith('---')) {
                 flushList();
+                flushTable();
                 elements.push(<hr key={key++} className="my-10 border-gray-200" />);
             } else if (trimmed === '') {
                 flushList();
+                flushTable();
             } else {
                 flushList();
+                flushTable();
                 elements.push(
                     <p key={key++} className="text-gray-600 leading-relaxed mb-4" dangerouslySetInnerHTML={{ __html: formatInline(trimmed) }} />
                 );
             }
         }
         flushList();
+        flushTable();
         return elements;
     };
 

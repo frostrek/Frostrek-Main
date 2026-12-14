@@ -594,6 +594,12 @@ export const ALL_26_FAQS: FAQItem[] = [
     cluster: 'GEO',
   },
   {
+    id: 27,
+    question: 'Do you offer managed GEO tracking and AI search monitoring, or a software platform?',
+    answer: 'Frostrek provides GEO tracking and AI search monitoring as a scoped service. We agree the target markets, buyer questions, platforms and reporting frequency before work begins. Your team receives documented findings and prioritised actions. Custom dashboards or supported automation can be included when agreed; their access, setup and maintenance are defined in the proposal.',
+    cluster: 'GEO',
+  },
+  {
     id: 13,
     question: 'What does brand and entity optimisation mean?',
     answer: 'It means ensuring important facts about your company, services, locations and official profiles are accurate and consistent on owned pages and legitimate third-party sources.',

@@ -414,8 +414,8 @@ const LLMModelTrainingPage = () => {
     return (
         <div className="relative min-h-screen bg-white text-[#2D6A4F] font-body">
             <SEO
-                title="LLM Training Data & Model Fine-Tuning Support | Frostrek AI"
-                description="Scope supervised training data, human preference comparisons and model fine-tuning support with Frostrek AI."
+                title="LLM Training Services & Fine-Tuning Support | Frostrek AI"
+                description="LLM training services for domain-specific tasks. Scope SFT datasets, human preference review and model fine-tuning support with Frostrek AI."
                 keywords="custom LLM fine-tuning, enterprise RLHF alignment, supervised fine-tuning data, RAG implementation, model red-teaming, LoRA QLoRA training, open-source LLM deployment, domain-specific AI"
                 path="/solutions/llm-model-training"
                 schema={[
@@ -490,7 +490,7 @@ const LLMModelTrainingPage = () => {
                         {/* Headline */}
                         <div className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif mb-8 tracking-tight max-w-5xl mx-auto leading-tight text-[#2D6A4F]">
                             <SplitTextReveal as="h1" className="text-[#2D6A4F]" type="chars" stagger={0.02} once={false}>
-                                Enterprise Custom LLM Training &amp; Domain Fine-Tuning
+                                LLM Training Services for Domain-Specific AI
                             </SplitTextReveal>
                         </div>
 
@@ -499,7 +499,7 @@ const LLMModelTrainingPage = () => {
                             className="text-base md:text-lg mb-10 max-w-3xl mx-auto leading-relaxed text-gray-600 font-medium"
                             itemProp="description"
                         >
-                            We provide end-to-end LLM fine-tuning, RLHF alignment, and dataset preparation services. Tailored for enterprise teams, we transform generic foundation models into highly specialized, domain-specific AI. By rigorously preparing your proprietary data, we ensure your deployments are accurate, safe, and production-ready.
+                            Frostrek AI prepares supervised fine-tuning data and human preference comparisons for domain-specific AI tasks. We agree the task examples, expected responses and review criteria with your team. Where model fine-tuning is included, we scope the model, access requirements, evaluation and handover before the training run.
                         </p>
 
                         {/* CTA buttons */}
@@ -509,14 +509,14 @@ const LLMModelTrainingPage = () => {
                             transition={{ delay: 0.9, duration: 0.6 }}
                             className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto"
                         >
-                            <Link
-                                to="/contact"
+                            <a
+                                href="/contact"
                                 id="llm-hero-cta-primary"
-                                className="group relative w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-lg transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5"
+                                className="group relative w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-lg transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
                             >
-                                Talk to Our ML Team
+                                Discuss Your LLM Training Project
                                 <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                            </Link>
+                            </a>
                         </motion.div>
                     </div>
                 </div>
@@ -605,6 +605,72 @@ const LLMModelTrainingPage = () => {
 
                     <div className="mt-8 rounded-2xl bg-[#F4FAF7] border border-[#2D6A4F]/15 px-5 py-4 text-xs sm:text-sm text-gray-700 text-center max-w-4xl mx-auto">
                         <span className="font-semibold text-[#2D6A4F]">Proof:</span> Frostrek prepared supervised fine-tuning datasets with domain-specific example responses and subject-matter expert review.
+                    </div>
+                </div>
+            </section>
+
+            {/* ═══════ SECTION 2.6 — SYNTHETIC PREFERENCE-DATA EXAMPLE ═══════ */}
+            <section
+                aria-label="How a Preference-Data Record Works"
+                className="py-16 lg:py-20 bg-[#FAFCFB] relative z-10 border-t border-b border-gray-100"
+            >
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl">
+                    <div className="rounded-3xl bg-white border border-[#2D6A4F]/15 shadow-sm p-7 sm:p-10">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold mb-4">
+                            Synthetic preference-data example using fictional software rules. Both answers and the preference rationale were created for this illustration. Not a client result or measured model performance.
+                        </div>
+                        <h2 className="font-serif text-2xl sm:text-3xl text-[#2D6A4F] font-bold mb-6">
+                            How a Preference-Data Record Works
+                        </h2>
+
+                        <div className="space-y-6 text-sm sm:text-base text-gray-700 leading-relaxed">
+                            <div className="rounded-2xl bg-[#F4FAF7] border border-[#2D6A4F]/15 p-5">
+                                <h3 className="font-semibold text-[#2D6A4F] mb-2">Fictional source rules</h3>
+                                <ul className="list-disc pl-5 space-y-1">
+                                    <li>Each CSV file supports up to 5,000 contact rows, excluding the header.</li>
+                                    <li>Every file requires column headers and valid email addresses.</li>
+                                    <li>An existing email updates that contact instead of creating a duplicate.</li>
+                                </ul>
+                            </div>
+
+                            <div className="rounded-2xl bg-gray-50 border border-gray-200 p-5">
+                                <h3 className="font-semibold text-gray-900 mb-1.5">User question</h3>
+                                <p>
+                                    I have 12,000 contact rows, all with valid email addresses. Can I upload them as one CSV file, and what happens to contacts that already exist?
+                                </p>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="rounded-2xl bg-emerald-50/60 border border-emerald-200 p-5">
+                                    <div className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-2">
+                                        Chosen answer
+                                    </div>
+                                    <p>
+                                        No. Each CSV file can contain up to 5,000 contact rows, excluding the header. Split the 12,000 rows into three files: 5,000, 5,000 and 2,000, each with the required headers. Rows whose email addresses already exist will update those contacts rather than create duplicates.
+                                    </p>
+                                </div>
+
+                                <div className="rounded-2xl bg-rose-50/60 border border-rose-200 p-5">
+                                    <div className="inline-block px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-bold uppercase tracking-wider mb-2">
+                                        Rejected answer
+                                    </div>
+                                    <p>
+                                        Yes. Upload all 12,000 contact rows in one CSV file with the required headers. The importer will automatically split the file into batches of 5,000 rows. Rows whose email addresses already exist will update those contacts rather than create duplicates.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="rounded-2xl bg-white border border-gray-200 p-5">
+                                <h3 className="font-semibold text-[#2D6A4F] mb-1.5">Why the first answer is preferred</h3>
+                                <p>
+                                    It follows the per-file limit and gives a compliant next step. The rejected answer invents automatic batching. Both answers describe existing-contact updates correctly; that is not the reason for rejection.
+                                </p>
+                            </div>
+
+                            <p className="text-xs sm:text-sm text-gray-500 italic">
+                                This example has not been used to train or test a model.
+                            </p>
+                        </div>
                     </div>
                 </div>
             </section>
