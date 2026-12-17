@@ -128,7 +128,7 @@ const QA_PIPELINE = [
         step: '02',
         title: 'Calibration & Peer Verification',
         description:
-            'A sample of multi-annotator tasks undergo cross-review. Inter-annotator agreement (Cohen’s kappa) is monitored daily to detect rubric drift, resolve contradicting ratings, and enforce calibrated scoring.',
+            'Selected tasks are independently reviewed by multiple annotators. Where appropriate, we measure inter-annotator agreement using Cohen’s kappa to identify scoring inconsistencies. Reviewers discuss disagreements during calibration, and unresolved cases are escalated to a senior reviewer for adjudication.',
         cardBorder: 'border-[#DDD6FE]',
         hoverBorder: 'hover:border-[#6D28D9]',
         hoverShadow: 'hover:shadow-[0_12px_35px_rgba(109,40,217,0.08)]',
@@ -617,7 +617,7 @@ const LLMEvaluationRLHFPage = () => {
 
                             {/* Rich, authoritative answer-first explanation */}
                             <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl mb-8 font-medium">
-                                Frostrek AI provides rigorous human-in-the-loop LLM evaluation, RLHF preference ranking, and SFT data operations. We curate verified Golden Responses, design versioned rubrics, and benchmark model assertions against enterprise Source Truth standards to eliminate hallucinations before production.
+                                Frostrek AI provides human-led LLM evaluation, RLHF preference ranking and supervised fine-tuning data support. Our reviewers assess model responses against agreed source material and evaluation criteria to identify factual errors, unsupported claims and instruction-following failures before deployment.
                             </p>
 
                             {/* Primary CTA + Secondary Anchor */}
@@ -801,7 +801,7 @@ const LLMEvaluationRLHFPage = () => {
                             The 3-Tier Human QA Pipeline
                         </SplitTextReveal>
                         <p className="max-w-2xl mx-auto text-base sm:text-lg text-gray-500 mt-4 leading-relaxed">
-                            Every evaluation dataset passes through a verifiable three-tier quality hierarchy to prevent rubric drift and eliminate reviewer bias.
+                            Frostrek uses a structured three-tier quality review process involving domain specialists, independent peer reviewers and senior adjudicators. Review coverage and escalation criteria are agreed for each project. Independent reviews and calibration help reduce reviewer bias and identify inconsistencies in scoring.
                         </p>
                     </div>
 
