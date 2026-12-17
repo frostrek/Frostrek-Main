@@ -59,15 +59,22 @@ const SmoothScrollProvider = () => {
         };
     }, []);
 
-    // Refresh ScrollTrigger when DOM changes size (e.g., images lazy loading)
+    // Refresh ScrollTrigger when DOM changes size (debounced to avoid mid-unmount conflicts)
     useEffect(() => {
+        let resizeTimeout: ReturnType<typeof setTimeout>;
         const resizeObserver = new ResizeObserver(() => {
-            ScrollTrigger.refresh();
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                ScrollTrigger.refresh();
+            }, 200);
         });
         
         resizeObserver.observe(document.body);
         
-        return () => resizeObserver.disconnect();
+        return () => {
+            clearTimeout(resizeTimeout);
+            resizeObserver.disconnect();
+        };
     }, []);
 
     // Scroll to top instantly on every route change
