@@ -691,7 +691,46 @@ export default function CustomSoftwarePage() {
                             </div>
                         </div>
 
-                        {/* Frosty Agent In-House Product Showcase */}
+                        {/* 3A — How Custom Software Connects Your Business Systems */}
+                        <div className="p-7 rounded-3xl bg-white border border-gray-200 shadow-sm">
+                            <h3 className="font-serif text-xl sm:text-2xl font-bold text-gray-900 mb-3">
+                                How Custom Software Connects Your Business Systems
+                            </h3>
+                            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed mb-6">
+                                A custom business application can connect approved data sources, existing software and operational workflows in one place. Depending on the available integrations, teams can monitor activity, identify exceptions and coordinate follow-up actions through a shared interface.
+                            </p>
+
+                            <div className="rounded-2xl bg-[#FAFCFB] border border-gray-200 p-5 sm:p-6">
+                                <div className="text-sm font-bold text-[#166534] uppercase tracking-wider mb-4 text-center">
+                                    Illustrative Manufacturing Workflow
+                                </div>
+                                <div className="flex flex-col items-center gap-2 max-w-md mx-auto">
+                                    {[
+                                        'ERP / Production Data',
+                                        'API Integration',
+                                        'Data Validation',
+                                        'Manufacturing Dashboard',
+                                        'Operational Exception',
+                                        'Human Review & Action',
+                                        'Status Update',
+                                    ].map((step, idx, arr) => (
+                                        <div key={step} className="w-full flex flex-col items-center">
+                                            <div className="w-full text-center px-4 py-2.5 rounded-xl bg-white border border-[#2D6A4F]/20 text-xs sm:text-sm font-semibold text-gray-800 shadow-2xs">
+                                                {step}
+                                            </div>
+                                            {idx < arr.length - 1 && (
+                                                <span className="text-[#2D6A4F] font-bold text-sm my-0.5" aria-hidden="true">↓</span>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                                <p className="text-[11px] sm:text-xs text-gray-500 mt-5 text-center leading-relaxed">
+                                    This fictional workflow illustrates a possible integration approach. Actual data sources, permissions, automation rules and system interfaces are defined during project scoping.
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* 1A — TOSMI AI In-House Product Showcase */}
                         <div className="p-7 rounded-3xl bg-gradient-to-br from-[#F0F9FF] via-white to-[#F0FDF4] border border-[#BAE6FD] shadow-sm flex flex-col justify-between">
                             <div>
                                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E0F2FE] text-[#0284C7] text-xs font-bold uppercase tracking-wider mb-4">
@@ -699,23 +738,19 @@ export default function CustomSoftwarePage() {
                                     In-House Showcase
                                 </div>
                                 <h3 className="font-serif text-xl sm:text-2xl font-bold text-gray-900 mb-3">
-                                    Our own product engineering experience
+                                    Our Own Product Engineering Experience
                                 </h3>
-                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed mb-4">
-                                    Frosty Agent is an AI sales and customer-engagement product built by Frostrek AI. It is an example of our in-house product development work, rather than an external client case study. Visit{' '}
-                                    <a
-                                        href="https://frostyagent.com"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="font-semibold text-[#0284C7] hover:underline inline-flex items-center gap-0.5"
-                                    >
-                                        frostyagent.com <ExternalLink className="w-3 h-3" />
-                                    </a>{' '}
-                                    to explore the product.
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed mb-5">
+                                    TOSMI AI is an in-house AI sales and customer engagement product developed by Frostrek AI. It illustrates our experience in building AI-enabled business applications and customer interaction workflows.
                                 </p>
-                                <p className="text-[11px] sm:text-xs text-gray-500 italic border-l-2 border-[#0284C7] pl-3 py-1">
-                                    Public descriptions must reflect the current verified release; e-commerce Phase 2 functionality remains a testing-stage capability until formally launched.
-                                </p>
+                                <a
+                                    href="https://tosmi.ai/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-sm font-semibold transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:ring-offset-2"
+                                >
+                                    Explore TOSMI AI <ExternalLink className="w-3.5 h-3.5" />
+                                </a>
                             </div>
                         </div>
                     </div>

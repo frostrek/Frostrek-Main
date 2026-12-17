@@ -18,7 +18,7 @@ gsap.registerPlugin(ScrollTrigger);
 const WHAT_WE_BUILD = [
     {
         title: 'AI Calling Agents',
-        description: 'Fully autonomous voice agents that handle inbound and outbound calls. They qualify leads, answer support queries, conduct surveys, follow up on payments, and book appointments — in natural conversational voice, 24/7, at any call volume.',
+        description: 'We build AI voice agents for inbound and outbound calls, lead qualification and customer support. Depending on the agreed workflow, agents can also assist with appointment scheduling, surveys and payment reminders. Call capacity, operating hours, telephony integrations and escalation rules are defined according to your business requirements.',
         icon: '/icons/phone-call.png',
         bgColor: 'bg-[#F0F9FF]',
         border: 'border-[#BAE6FD]',
@@ -40,7 +40,7 @@ const WHAT_WE_BUILD = [
     },
     {
         title: 'Workflow Automation Agents',
-        description: 'Agents that don\'t just talk — they act. Connected to your CRM, ERP, calendar, email, and internal tools. They receive a task, reason through it, query the right systems, and complete multi-step workflows without human intervention.',
+        description: 'We build AI workflow automation agents that connect with your CRM, ERP, calendar, email and internal tools through approved integrations. Agents can retrieve information, update records and complete predefined tasks within agreed permissions. Actions requiring human approval or additional verification can be routed to your team.',
         icon: '/icons/gaps.png',
         bgColor: 'bg-[#F0FDF4]',
         border: 'border-[#BBF7D0]',
@@ -172,7 +172,7 @@ const USE_CASES = [
     },
     {
         title: 'Customer Support',
-        description: '24/7 first-line support across chat, voice, and WhatsApp. Resolve tier-1 tickets instantly, escalate complex cases with full context, and reduce support cost per ticket dramatically.',
+        description: 'AI customer support agents can handle common enquiries across chat, voice and WhatsApp, retrieve information from approved knowledge sources and assist with routine support requests. Complex or sensitive cases can be transferred to a human agent with relevant conversation context. Performance can be assessed using response time, resolution rate, escalation rate and cost per ticket against an agreed baseline.',
         icon: '/icons/chat.png',
         bgColor: 'bg-[#FFF7ED]',
         border: 'border-[#FFEDD5]',
@@ -573,6 +573,116 @@ export default function AIAgentsPage() {
                                 </p>
                             </div>
                         ))}
+                    </div>
+
+                    <p className="text-sm sm:text-base text-gray-600 text-center mt-8 max-w-3xl mx-auto leading-relaxed">
+                        Before deploying an AI agent, understand what can go wrong with CRM updates, customer requests, approvals and human handoffs. Read{' '}
+                        <a
+                            href="/blog/why-ai-agents-fail-in-real-businesses"
+                            className="text-[#2D6A4F] font-semibold underline hover:text-[#1B4332]"
+                        >
+                            Why AI Agents Fail in Real Businesses and How to Fix Them
+                        </a>.
+                    </p>
+                </div>
+            </section>
+
+            {/* ═══════ SECTION 3.75 — ILLUSTRATIVE AI AGENT WORKFLOW (SVC-06 4A) ═══════ */}
+            <section
+                aria-label="See How an AI Agent Handles a Customer Request"
+                className="py-16 lg:py-20 bg-white relative z-10 border-t border-gray-100"
+            >
+                <div className="container mx-auto px-4 md:px-6 max-w-4xl">
+                    <div className="text-center max-w-2xl mx-auto mb-8">
+                        <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-[#2D6A4F] mb-3">
+                            See How an AI Agent Handles a Customer Request
+                        </h2>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed mb-4">
+                            Explore how an AI customer support agent can connect with business systems, follow predefined rules and involve a human when required.
+                        </p>
+                        <div className="inline-block rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-1.5 text-xs text-amber-900 font-medium">
+                            Illustrative workflow · Fictional customer and order data
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col items-center gap-3">
+                        {/* 01 */}
+                        <div className="w-full max-w-xl rounded-2xl border border-gray-200 bg-white p-5 shadow-2xs">
+                            <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F] mb-1">01 — Customer Enquiry</div>
+                            <p className="text-sm text-gray-700">“Where is my order #ORD-1042, and can I change my delivery address?”</p>
+                        </div>
+                        <span className="text-[#2D6A4F] font-bold" aria-hidden="true">↓</span>
+
+                        {/* 02 */}
+                        <div className="w-full max-w-xl rounded-2xl border border-gray-200 bg-white p-5 shadow-2xs">
+                            <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F] mb-1">02 — Identity Verification</div>
+                            <p className="text-sm text-gray-600">The agent follows the configured customer verification process before accessing order information.</p>
+                        </div>
+                        <span className="text-[#2D6A4F] font-bold" aria-hidden="true">↓</span>
+
+                        {/* 03 */}
+                        <div className="w-full max-w-xl rounded-2xl border border-gray-200 bg-white p-5 shadow-2xs">
+                            <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F] mb-1">03 — CRM &amp; Order Lookup</div>
+                            <p className="text-sm text-gray-600">The agent retrieves the relevant customer record and checks the current shipment status through authorised integrations.</p>
+                        </div>
+                        <span className="text-[#2D6A4F] font-bold" aria-hidden="true">↓</span>
+
+                        {/* 04 */}
+                        <div className="w-full max-w-xl rounded-2xl border border-gray-200 bg-white p-5 shadow-2xs">
+                            <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F] mb-1">04 — Business Rules Check</div>
+                            <p className="text-sm text-gray-600">The order has already been dispatched. Under this example policy, address changes require human approval.</p>
+                        </div>
+                        <span className="text-[#2D6A4F] font-bold" aria-hidden="true">↓</span>
+
+                        {/* Branching */}
+                        <div className="w-full max-w-2xl grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="rounded-2xl border border-[#BBF7D0] bg-[#F0FDF4] p-4">
+                                <div className="text-xs font-bold uppercase tracking-wider text-[#166534] mb-1">Allowed Action</div>
+                                <div className="text-sm font-semibold text-gray-900">Share Order Status</div>
+                            </div>
+                            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+                                <div className="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1">Approval Required</div>
+                                <div className="text-sm font-semibold text-gray-900">Request Address Change</div>
+                            </div>
+                        </div>
+                        <span className="text-[#2D6A4F] font-bold" aria-hidden="true">↓</span>
+
+                        {/* 05 */}
+                        <div className="w-full max-w-xl rounded-2xl border border-gray-200 bg-white p-5 shadow-2xs">
+                            <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F] mb-1">05 — Response &amp; Human Handoff</div>
+                            <p className="text-sm text-gray-700">“Your order has been dispatched. Changing the delivery address requires approval from our support team. I’ve forwarded your request for review.”</p>
+                        </div>
+                        <span className="text-[#2D6A4F] font-bold" aria-hidden="true">↓</span>
+
+                        {/* 06 */}
+                        <div className="w-full max-w-xl rounded-2xl border border-gray-200 bg-white p-5 shadow-2xs">
+                            <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F] mb-1">06 — CRM Update</div>
+                            <p className="text-sm text-gray-600">The agent records the interaction, creates a support request and assigns it to the appropriate team.</p>
+                        </div>
+                    </div>
+
+                    {/* Workflow outcome */}
+                    <div className="max-w-xl mx-auto mt-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-2xs">
+                        <h3 className="font-serif text-lg font-bold text-gray-900 mb-3">Workflow outcome</h3>
+                        <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-600 mb-4">
+                            <li>Order status retrieved.</li>
+                            <li>Customer informed.</li>
+                            <li>Address change held for approval.</li>
+                            <li>Support request recorded.</li>
+                        </ul>
+                        <p className="text-xs text-gray-500 leading-relaxed">
+                            This example illustrates a possible implementation. Actual integrations, permissions and escalation rules depend on the agreed business requirements.
+                        </p>
+                    </div>
+
+                    <div className="text-center mt-8">
+                        <a
+                            href="/contact"
+                            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-semibold text-sm sm:text-base transition-colors shadow-sm"
+                        >
+                            Discuss Your AI Agent Workflow
+                            <ArrowRight className="w-4 h-4" />
+                        </a>
                     </div>
                 </div>
             </section>

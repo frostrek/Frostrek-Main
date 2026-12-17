@@ -5,7 +5,7 @@ import { COMPANY_INFO } from '../../utils/constants';
 import FlipText from '../ui/FlipText';
 
 const PRODUCTS_LINKS = [
-  { name: 'Frosty Agent', href: '/products/frosty-agent' },
+  { name: 'TOSMI AI', href: 'https://tosmi.ai/' },
   { name: 'VettEdge', href: '/products/vettedge' },
   { name: 'Vedashi Herbals', href: '/products/vedashi-ecommerce' },
   { name: 'Hiring', href: '/products/hiyring' },

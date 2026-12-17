@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Calendar, Clock, User } from 'lucide-react';
+import { ArrowRight, Calendar, Clock, User } from 'lucide-react';
 import { BLOG_POSTS } from '../data/resources';
 import type { BlogPost } from '../data/resources';
 import SEO from '../components/seo/SEO';
@@ -126,6 +126,73 @@ const BlogIndexPage = () => {
                     transition={{ duration: 0.5 }}
                 >
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        {[
+                            {
+                                id: 'why-ai-agents-fail',
+                                to: '/blog/why-ai-agents-fail-in-real-businesses',
+                                category: 'AI AGENTS',
+                                date: 'DEC 16, 2026',
+                                readTime: '8 MIN READ',
+                                title: 'Why AI Agents Fail in Real Businesses and How to Fix Them',
+                                excerpt: 'A chatbot promises a cancellation. The warehouse ships the order anyway. Here’s how to catch the gap before a customer does.',
+                                author: 'Rashmi Mittal',
+                                image: '/human_in_loop_1_1782710025990.png',
+                                color: RESOURCE_COLORS[0],
+                            },
+                            {
+                                id: 'how-to-choose-ai-company-india',
+                                to: '/blog/how-to-choose-ai-development-company-india',
+                                category: 'BUYER GUIDE',
+                                date: 'DEC 16, 2026',
+                                readTime: '12 MIN READ',
+                                title: 'How to Choose an AI Development Company in India: A Business Owner’s Guide',
+                                excerpt: 'Three proposals. Three very different prices. Find out what each quote covers and which provider can prove it works.',
+                                author: 'Rashmi Mittal',
+                                image: '/human_in_loop_4_1782710063950.png',
+                                color: RESOURCE_COLORS[1],
+                            },
+                        ].map((item) => (
+                            <Link key={item.id} to={item.to}>
+                                <motion.div
+                                    whileHover={{ y: -6, transition: { duration: 0.2 } }}
+                                    className="group cursor-pointer h-full"
+                                >
+                                    <div className={`rounded-3xl border shadow-xl ${item.color.bg} ${item.color.border} hover:shadow-2xl ${item.color.shadow} shadow-gray-100/50 transition-all duration-300 overflow-hidden flex flex-col h-full`}>
+                                        <div className="relative h-52 overflow-hidden">
+                                            <img
+                                                src={item.image}
+                                                alt={item.title}
+                                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                                loading="lazy"
+                                                width={512}
+                                                height={512}
+                                            />
+                                            <div className={`absolute top-4 left-4 backdrop-blur-sm bg-white/90 ${item.color.iconColor} border ${item.color.badgeBorder} px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider`}>
+                                                {item.category}
+                                            </div>
+                                        </div>
+                                        <div className="p-7 flex flex-col flex-grow">
+                                            <div className="flex items-center gap-4 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-3">
+                                                <span className="flex items-center gap-1"><Calendar className={`w-3.5 h-3.5 opacity-70 ${item.color.iconColor}`} /> {item.date}</span>
+                                                <span className="flex items-center gap-1"><Clock className={`w-3.5 h-3.5 opacity-70 ${item.color.iconColor}`} /> {item.readTime}</span>
+                                            </div>
+                                            <h3 className={`text-xl font-bold text-slate-900 mb-3 ${item.color.hoverText} transition-colors leading-snug`}>
+                                                {item.title}
+                                            </h3>
+                                            <p className="text-slate-600 text-sm leading-relaxed mb-6 flex-grow">
+                                                {item.excerpt}
+                                            </p>
+                                            <div className="flex items-center justify-between pt-4 border-t border-slate-200/60 mt-auto">
+                                                <span className="text-xs font-semibold text-slate-500">{item.author}</span>
+                                                <span className={`inline-flex items-center gap-1 text-xs font-bold ${item.color.iconColor}`}>
+                                                    Read guide <ArrowRight className="w-3.5 h-3.5" />
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </motion.div>
+                            </Link>
+                        ))}
                         {BLOG_POSTS.map((post, index) => (
                             <BlogCard
                                 key={post.id}

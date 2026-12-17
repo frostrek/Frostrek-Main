@@ -1,12 +1,10 @@
 import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, CheckCircle2, HelpCircle } from 'lucide-react';
+import { ArrowRight, HelpCircle } from 'lucide-react';
 import CuteBackground from '../components/ui/CuteBackground';
-import SpotlightCard from '../components/ui/SpotlightCard';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
 
@@ -14,319 +12,6 @@ gsap.registerPlugin(ScrollTrigger);
 
 /* ──────────────────── DATA ──────────────────── */
 
-const WHAT_WE_BUILD = [
-    {
-        title: 'Supervised Fine-Tuning (SFT)',
-        description:
-            'Hit your accuracy targets within your compute budget by instruction-tuning base models on proprietary data via LoRA, QLoRA, or full fine-tuning.',
-        icon: '/icons/machine-learning-green.webp',
-        bgColor: 'bg-[#F0FDF4]',
-        border: 'border-[#BBF7D0]',
-        hoverShadow: 'hover:shadow-[0_15px_40px_rgba(34,197,94,0.07)]',
-        headingColor: 'text-[#166534]',
-        iconBorder: 'border-[#BBF7D0]/60',
-        spotlight: 'rgba(34, 197, 94, 0.025)',
-    },
-    {
-        title: 'RLHF & Preference Alignment',
-        description:
-            'Lock in your exact business rules, tone, and safety requirements—not just generic helpfulness—through custom reward modeling, RLHF, and DPO pipelines.',
-        icon: '/icons/ai-green.webp',
-        bgColor: 'bg-[#F0F9FF]',
-        border: 'border-[#BAE6FD]',
-        hoverShadow: 'hover:shadow-[0_15px_40px_rgba(14,165,233,0.07)]',
-        headingColor: 'text-[#0284C7]',
-        iconBorder: 'border-[#BAE6FD]/60',
-        spotlight: 'rgba(14, 165, 233, 0.025)',
-    },
-    {
-        title: 'Dataset Preparation & Annotation',
-        description:
-            'Turn raw, messy data into high-signal, training-ready datasets through expert sourcing, cleaning, deduplication, labeling, and synthetic generation.',
-        icon: '/icons/data-analytics-green.png',
-        bgColor: 'bg-[#FFF7ED]',
-        border: 'border-[#FFEDD5]',
-        hoverShadow: 'hover:shadow-[0_15px_40px_rgba(249,115,22,0.07)]',
-        headingColor: 'text-[#C2410C]',
-        iconBorder: 'border-[#FFEDD5]/60',
-        spotlight: 'rgba(249, 115, 22, 0.025)',
-    },
-    {
-        title: 'Retrieval-Augmented Generation (RAG)',
-        description:
-            'Eliminate hallucination without retraining by grounding model outputs in your proprietary knowledge base using custom retrieval pipelines and vector stores.',
-        icon: '/icons/architecture-green.png',
-        bgColor: 'bg-[#F5F3FF]',
-        border: 'border-[#DDD6FE]',
-        hoverShadow: 'hover:shadow-[0_15px_40px_rgba(124,58,237,0.07)]',
-        headingColor: 'text-[#6D28D9]',
-        iconBorder: 'border-[#DDD6FE]/60',
-        spotlight: 'rgba(124, 58, 237, 0.025)',
-    },
-    {
-        title: 'Model Evaluation & Red-Teaming',
-        description:
-            'Prove your model is safe and production-ready before launch through custom eval harnesses, benchmark suites, adversarial red-teaming, and bias testing.',
-        icon: '/icons/shield.png',
-        bgColor: 'bg-[#FFF1F2]',
-        border: 'border-[#FECDD3]',
-        hoverShadow: 'hover:shadow-[0_15px_40px_rgba(225,29,72,0.07)]',
-        headingColor: 'text-[#E11D48]',
-        iconBorder: 'border-[#FECDD3]/60',
-        spotlight: 'rgba(225, 29, 72, 0.025)',
-    },
-    {
-        title: 'Deployment & MLOps',
-        description:
-            'Keep your model performant and current post-launch with quantization, optimized inference serving, active drift monitoring, and continuous retraining pipelines.',
-        icon: '/icons/innovation-green.png',
-        bgColor: 'bg-[#FFFBEB]',
-        border: 'border-[#FEF3C7]',
-        hoverShadow: 'hover:shadow-[0_15px_40px_rgba(245,158,11,0.07)]',
-        headingColor: 'text-[#B45309]',
-        iconBorder: 'border-[#FEF3C7]/60',
-        spotlight: 'rgba(245, 158, 11, 0.025)',
-    },
-];
-
-const TRAINING_DELIVERABLES = [
-    {
-        title: 'Curated SFT & Preference Datasets',
-        description:
-            'Cleaned, deduplicated instruction pairs, preference rankings, and schema-validated JSONL/Parquet splits ready for training runs.',
-        bgColor: 'bg-[#F0FDF4]',
-        border: 'border-[#BBF7D0]',
-        headingColor: 'text-[#166534]',
-    },
-    {
-        title: 'Fine-Tuned Checkpoints & Training Configs',
-        description:
-            'Versioned LoRA/QLoRA adapters or aligned checkpoints paired with reproducible hyperparameters, prompt templates, and training logs.',
-        bgColor: 'bg-[#F0F9FF]',
-        border: 'border-[#BAE6FD]',
-        headingColor: 'text-[#0284C7]',
-    },
-    {
-        title: 'Eval Suites & Red-Team Reports',
-        description:
-            'Task-specific benchmark sets, base-vs-tuned comparison metrics, edge-case failure notes, and safety/guardrail findings.',
-        bgColor: 'bg-[#FFF7ED]',
-        border: 'border-[#FFEDD5]',
-        headingColor: 'text-[#C2410C]',
-    },
-    {
-        title: 'Inference & Handoff Documentation',
-        description:
-            'Quantization notes, serving configurations, drift-check checklists, and runbooks for smooth handoff to your engineering team.',
-        bgColor: 'bg-[#F5F3FF]',
-        border: 'border-[#DDD6FE]',
-        headingColor: 'text-[#6D28D9]',
-    },
-];
-
-const CAPABILITIES_LEFT = [
-    'LoRA / QLoRA parameter-efficient fine-tuning',
-    'Full fine-tuning for maximum performance',
-    'Instruction dataset curation & templating',
-    'Synthetic data generation pipelines',
-    'Domain-specific vocabulary injection',
-    'Multi-task and multi-turn training',
-    'Reward model training & preference collection',
-    'DPO / RLHF alignment pipelines',
-];
-
-const CAPABILITIES_RIGHT = [
-    'Custom RAG pipelines with vector store integration',
-    'Embedding model fine-tuning',
-    'Automated eval harnesses & benchmark suites',
-    'Adversarial red-teaming & safety testing',
-    'Model quantization (GGUF, AWQ, GPTQ)',
-    'vLLM / TensorRT-LLM serving optimization',
-    'Continuous monitoring & drift detection',
-    'Retraining cadence & CI/CD for models',
-];
-
-const USE_CASES = [
-    {
-        title: 'Customer Support Automation',
-        description: 'Stop relying on generic scripts. We train domain-tuned agents to resolve tickets using your exact product knowledge and brand tone.',
-        icon: '/icons/chat-green.png',
-        bgColor: 'bg-[#F0FDF4]',
-        border: 'border-[#BBF7D0]',
-        hoverBorder: 'hover:border-[#22C55E]/30',
-        hoverShadow: 'hover:shadow-[0_15px_40px_rgba(34,197,94,0.07)]',
-        headingColor: 'text-[#166534]',
-        iconBorder: 'border-[#BBF7D0]/60',
-        spotlight: 'rgba(34, 197, 94, 0.025)',
-    },
-    {
-        title: 'Legal & Compliance Review',
-        description: 'By fine-tuning models on firm-specific review standards, we automate the flagging of risky clauses and complex contract summarization.',
-        icon: '/icons/shield.png',
-        bgColor: 'bg-[#F0F9FF]',
-        border: 'border-[#BAE6FD]',
-        hoverBorder: 'hover:border-[#0EA5E9]/30',
-        hoverShadow: 'hover:shadow-[0_15px_40px_rgba(14,165,233,0.07)]',
-        headingColor: 'text-[#0284C7]',
-        iconBorder: 'border-[#BAE6FD]/60',
-        spotlight: 'rgba(14, 165, 233, 0.025)',
-    },
-    {
-        title: 'Financial Research Copilots',
-        description: 'Accelerate analyst workflows with custom RAG setups that ground answers directly in your proprietary market data and internal research.',
-        icon: '/icons/valuation-green.png',
-        bgColor: 'bg-[#FFFBEB]',
-        border: 'border-[#FEF3C7]',
-        hoverBorder: 'hover:border-[#F59E0B]/30',
-        hoverShadow: 'hover:shadow-[0_15px_40px_rgba(245,158,11,0.07)]',
-        headingColor: 'text-[#B45309]',
-        iconBorder: 'border-[#FEF3C7]/60',
-        spotlight: 'rgba(245, 158, 11, 0.025)',
-    },
-    {
-        title: 'Healthcare Documentation',
-        description: 'Clinical note summarization and documentation support you can actually trust, backed by rigorous safety evaluations and compliance checks.',
-        icon: '/icons/health-care.png',
-        bgColor: 'bg-[#FFF1F2]',
-        border: 'border-[#FECDD3]',
-        hoverBorder: 'hover:border-[#E11D48]/30',
-        hoverShadow: 'hover:shadow-[0_15px_40px_rgba(225,29,72,0.07)]',
-        headingColor: 'text-[#E11D48]',
-        iconBorder: 'border-[#FECDD3]/60',
-        spotlight: 'rgba(225, 29, 72, 0.025)',
-    },
-    {
-        title: 'Internal Knowledge Assistants',
-        description: 'Give your employees instant, sourced answers. We train models on your internal wikis, SOPs, and past tickets to cut through the noise.',
-        icon: '/icons/collaboration.png',
-        bgColor: 'bg-[#F5F3FF]',
-        border: 'border-[#DDD6FE]',
-        hoverBorder: 'hover:border-[#7C3AED]/30',
-        hoverShadow: 'hover:shadow-[0_15px_40px_rgba(124,58,237,0.07)]',
-        headingColor: 'text-[#6D28D9]',
-        iconBorder: 'border-[#DDD6FE]/60',
-        spotlight: 'rgba(124, 58, 237, 0.025)',
-    },
-    {
-        title: 'Frontier Model Refinement',
-        description: 'Build AI that actually solves hard problems. We deliver the specialized fine-tuning required for complex coding assistants, reasoning models, and refined AI avatars.',
-        icon: '/icons/innovation-green.png',
-        bgColor: 'bg-[#FFF7ED]',
-        border: 'border-[#FFEDD5]',
-        hoverBorder: 'hover:border-[#F97316]/30',
-        hoverShadow: 'hover:shadow-[0_15px_40px_rgba(249,115,22,0.07)]',
-        headingColor: 'text-[#C2410C]',
-        iconBorder: 'border-[#FFEDD5]/60',
-        spotlight: 'rgba(249, 115, 22, 0.025)',
-    },
-];
-
-const WHY_FROSTREK = [
-    {
-        title: '200+ Managed Resources',
-        description: 'A dedicated, in-house workforce of 200+ annotators, reviewers, and ML engineers — not a revolving door of freelancers. Same team, rigorous oversight, zero excuses.',
-        icon: '/icons/collaboration.png',
-        bgColor: 'bg-[#F0FDF4]',
-        border: 'border-[#BBF7D0]',
-        hoverShadow: 'hover:shadow-[0_15px_40px_rgba(34,197,94,0.07)]',
-        headingColor: 'text-[#166534]',
-        iconBorder: 'border-[#BBF7D0]/60',
-        spotlight: 'rgba(34, 197, 94, 0.025)',
-    },
-    {
-        title: 'Ad-Hoc Delivery Support',
-        description: 'Need to scale a dataset overnight or turn around an urgent fine-tuning cycle? Our managed capacity means we can flex up for ad-hoc, time-sensitive delivery without re-onboarding new vendors.',
-        icon: '/icons/lightning.png',
-        bgColor: 'bg-[#F0F9FF]',
-        border: 'border-[#BAE6FD]',
-        hoverShadow: 'hover:shadow-[0_15px_40px_rgba(14,165,233,0.07)]',
-        headingColor: 'text-[#0284C7]',
-        iconBorder: 'border-[#BAE6FD]/60',
-        spotlight: 'rgba(14, 165, 233, 0.025)',
-    },
-    {
-        title: 'Multi-Level Quality Control',
-        description: 'Every single dataset and model output survives a strict review hierarchy — annotator → reviewer → QA lead. We catch hallucinations and errors long before they hit production.',
-        icon: '/icons/shield.png',
-        bgColor: 'bg-[#FFFBEB]',
-        border: 'border-[#FEF3C7]',
-        hoverShadow: 'hover:shadow-[0_15px_40px_rgba(245,158,11,0.07)]',
-        headingColor: 'text-[#B45309]',
-        iconBorder: 'border-[#FEF3C7]/60',
-        spotlight: 'rgba(245, 158, 11, 0.025)',
-    },
-    {
-        title: 'Lower Cost Than Freelancer Models',
-        description: 'A managed, in-house team trained on your standards is inherently more efficient than stitching together anonymous freelancers. You get faster iteration cycles and superior results, for less.',
-        icon: '/icons/investment.png',
-        bgColor: 'bg-[#FFF1F2]',
-        border: 'border-[#FECDD3]',
-        hoverShadow: 'hover:shadow-[0_15px_40px_rgba(225,29,72,0.07)]',
-        headingColor: 'text-[#E11D48]',
-        iconBorder: 'border-[#FECDD3]/60',
-        spotlight: 'rgba(225, 29, 72, 0.025)',
-    },
-];
-
-const HOW_WE_WORK = [
-    {
-        step: '1',
-        title: 'Discovery & Data Audit',
-        description:
-            'First, our ML engineers assess your use case, existing data assets, compute constraints, and success metrics to scope the optimal training approach.',
-        icon: '/optimized/data-analytics.webp',
-        iconBg: 'bg-[#F0F9FF]',
-        iconBorder: 'border-[#BAE6FD]',
-        headingColor: 'text-[#0284C7]',
-    },
-    {
-        step: '2',
-        title: 'Dataset Curation & Annotation',
-        description:
-            'Next comes the ground truth. This phase delivers a clean, labeled, training-ready dataset by sourcing additional data or generating synthetic examples to cover edge cases.',
-        icon: '/optimized/innovation.webp',
-        iconBg: 'bg-[#F0FDF4]',
-        iconBorder: 'border-[#BBF7D0]',
-        headingColor: 'text-[#166534]',
-    },
-    {
-        step: '3',
-        title: 'Fine-Tuning & Alignment',
-        description:
-            'With data in hand, training begins. The model undergoes SFT and targeted RLHF/DPO alignment cycles, iterating strictly against your defined quality benchmarks.',
-        icon: '/optimized/custom-dev.webp',
-        iconBg: 'bg-[#FFF7ED]',
-        iconBorder: 'border-[#FFEDD5]',
-        headingColor: 'text-[#C2410C]',
-    },
-    {
-        step: '4',
-        title: 'Evaluation & Red-Teaming',
-        description:
-            'Before any deployment, the candidate model is aggressively stress-tested against custom eval suites, adversarial prompts, and bias checks to guarantee safety.',
-        icon: '/icons/shield.png',
-        iconBg: 'bg-[#FFF1F2]',
-        iconBorder: 'border-[#FECDD3]',
-        headingColor: 'text-[#E11D48]',
-    },
-    {
-        step: '5',
-        title: 'Deployment & Monitoring',
-        description:
-            'Finally, the optimized model drops into your infrastructure alongside quantization, serving enhancements, active drift monitoring, and a continuous retraining schedule.',
-        icon: '/icons/collaboration.png',
-        iconBg: 'bg-[#F5F3FF]',
-        iconBorder: 'border-[#DDD6FE]',
-        headingColor: 'text-[#6D28D9]',
-    },
-];
-
-const RESULTS = [
-    { metric: '40%', label: 'Reduction in hallucination rate after domain-specific fine-tuning vs. base model' },
-    { metric: '3–5×', label: 'Faster time-to-deploy using reusable fine-tuning and eval pipelines' },
-    { metric: '90%+', label: 'Task-relevant accuracy on custom benchmark suites post-alignment' },
-    { metric: '24/7', label: 'Continuous monitoring pipelines to catch drift before it impacts users' },
-];
 
 /* ──────────────────── COMPONENT ──────────────────── */
 
@@ -529,41 +214,60 @@ const LLMModelTrainingPage = () => {
             <section className="py-16 lg:py-24 bg-brand-light-bg relative z-10 overflow-hidden">
                 <div className="container mx-auto px-4 md:px-6 max-w-7xl">
                     <div className="text-center mb-16">
-                        <SplitTextReveal
-                            as="h2"
-                            className="font-serif text-3xl md:text-4xl lg:text-5xl text-[#2D6A4F] leading-[1.15] tracking-[-0.01em]"
-                            type="chars" stagger={0.02} once={false}
-                        >
+                        <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-[#2D6A4F] leading-[1.15] tracking-[-0.01em]">
                             What We Offer
-                        </SplitTextReveal>
-                        <div className="mt-4">
-                            <SplitTextReveal
-                                as="p"
-                                className="max-w-2xl mx-auto text-lg text-gray-500"
-                                type="words" stagger={0.02} once={false} delay={0.3}
-                            >
-                                End-to-end model training capabilities — from raw data to deployed, monitored production models.
-                            </SplitTextReveal>
-                        </div>
+                        </h2>
+                        <p className="mt-4 max-w-2xl mx-auto text-lg text-gray-500">
+                            Frostrek supports AI teams with domain-specific training data, human preference evaluation and structured quality review.
+                        </p>
                     </div>
 
-                    <div ref={buildRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
-                        {WHAT_WE_BUILD.map((item) => (
-                            <SpotlightCard
+                    <div ref={buildRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                        {[
+                            {
+                                title: 'Supervised Fine-Tuning Data',
+                                description: 'We prepare task-specific instructions, example responses and reference answers based on agreed project guidelines.',
+                                cardClass: 'border-[#BAE6FD] bg-[#F0F9FF]',
+                                titleClass: 'text-[#0284C7]',
+                            },
+                            {
+                                title: 'Human Preference Data & RLHF Support',
+                                description: 'Reviewers compare model responses, select the preferred answer and explain their decision using an agreed evaluation rubric.',
+                                cardClass: 'border-[#E9D5FF] bg-[#FAF5FF]',
+                                titleClass: 'text-[#7E22CE]',
+                            },
+                            {
+                                title: 'Dataset Preparation & Annotation',
+                                description: 'We organise and label training examples according to task requirements, review guidelines and agreed acceptance criteria.',
+                                cardClass: 'border-[#BBF7D0] bg-[#F0FDF4]',
+                                titleClass: 'text-[#166534]',
+                            },
+                            {
+                                title: 'Retrieval-Augmented Generation Support',
+                                description: 'For knowledge-based applications, we can discuss how retrieval from approved sources may help ground model responses. Retrieval requirements are scoped separately.',
+                                cardClass: 'border-[#FFEDD5] bg-[#FFF7ED]',
+                                titleClass: 'text-[#C2410C]',
+                            },
+                            {
+                                title: 'Model Evaluation & Safety Review',
+                                description: 'We assess model responses for factual accuracy, instruction following, relevance and potential safety issues using agreed evaluation criteria.',
+                                cardClass: 'border-[#FEF08A] bg-[#FEFCE8]',
+                                titleClass: 'text-[#A16207]',
+                            },
+                            {
+                                title: 'Model Training & Deployment Scope',
+                                description: 'Where model training or deployment is required, the model, infrastructure, access permissions, technical approach and handover requirements are agreed separately.',
+                                cardClass: 'border-[#FECDD3] bg-[#FFF1F2]',
+                                titleClass: 'text-[#BE123C]',
+                            },
+                        ].map((item) => (
+                            <div
                                 key={item.title}
-                                className={`build-card group relative overflow-hidden rounded-[1.25rem] md:rounded-[1.5rem] border p-4 md:p-8 transition-all duration-300 ${item.bgColor} ${item.border} ${item.hoverShadow} hover:-translate-y-1`}
-                                spotlightColor={item.spotlight}
+                                className={`build-card rounded-[1.25rem] md:rounded-[1.5rem] border p-5 md:p-7 ${item.cardClass}`}
                             >
-                                <div className="relative z-10 flex gap-3 md:gap-5 items-start">
-                                    <div className={`w-10 h-10 md:w-16 md:h-16 rounded-lg md:rounded-2xl border flex items-center justify-center flex-shrink-0 bg-white/40 ${item.iconBorder} transition-transform duration-300 group-hover:scale-110 shadow-sm`}>
-                                        <img src={item.icon} alt={item.title} className="w-5 h-5 md:w-9 md:h-9 object-contain" loading="lazy" width={512} height={512} />
-                                    </div>
-                                    <div className="flex-1">
-                                        <h3 className={`font-serif text-[15px] md:text-xl font-bold mb-1 md:mb-2 ${item.headingColor}`}>{item.title}</h3>
-                                        <p className="text-[12px] md:text-sm leading-snug md:leading-relaxed text-gray-600">{item.description}</p>
-                                    </div>
-                                </div>
-                            </SpotlightCard>
+                                <h3 className={`font-serif text-base md:text-xl font-bold mb-2 ${item.titleClass}`}>{item.title}</h3>
+                                <p className="text-xs md:text-sm leading-relaxed text-gray-600">{item.description}</p>
+                            </div>
                         ))}
                     </div>
                 </div>
@@ -587,20 +291,20 @@ const LLMModelTrainingPage = () => {
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-                        {TRAINING_DELIVERABLES.map((item) => (
-                            <div
-                                key={item.title}
-                                className={`rounded-[1.25rem] md:rounded-[1.5rem] border p-5 md:p-7 ${item.bgColor} ${item.border}`}
-                            >
-                                <h3 className={`font-serif text-base md:text-xl font-bold mb-2 ${item.headingColor}`}>
-                                    {item.title}
-                                </h3>
-                                <p className="text-xs md:text-sm text-gray-600 leading-relaxed">
-                                    {item.description}
-                                </p>
-                            </div>
-                        ))}
+                    <div className="max-w-3xl mx-auto rounded-[1.5rem] border border-[#BBF7D0] bg-[#F0FDF4] p-6 md:p-8">
+                        <h3 className="font-serif text-xl md:text-2xl font-bold text-[#2D6A4F] mb-3">
+                            Project Deliverables
+                        </h3>
+                        <p className="text-sm md:text-base text-gray-600 mb-4">
+                            Depending on the agreed scope, deliverables may include:
+                        </p>
+                        <ul className="list-disc pl-6 space-y-2 text-sm md:text-base text-gray-600">
+                            <li>Supervised fine-tuning examples and reference responses.</li>
+                            <li>Chosen and rejected response pairs with preference rationales.</li>
+                            <li>Annotation guidelines and evaluation rubrics.</li>
+                            <li>Quality review findings and correction records.</li>
+                            <li>Agreed dataset formats and handover documentation.</li>
+                        </ul>
                     </div>
 
                     <div className="mt-8 rounded-2xl bg-[#F4FAF7] border border-[#2D6A4F]/15 px-5 py-4 text-xs sm:text-sm text-gray-700 text-center max-w-4xl mx-auto">
@@ -675,151 +379,56 @@ const LLMModelTrainingPage = () => {
                 </div>
             </section>
 
-            {/* ═══════ SECTION 3 — OUR CAPABILITIES (Split-view) ═══════ */}
-            <section className="py-16 lg:py-24 bg-white relative z-10 overflow-hidden">
-                <div className="container mx-auto px-4 md:px-6 max-w-7xl">
-                    <div className="text-center mb-16">
-                        <SplitTextReveal
-                            as="h2"
-                            className="font-serif text-3xl md:text-4xl lg:text-5xl text-[#2D6A4F] leading-[1.15] tracking-[-0.01em]"
-                            type="chars" stagger={0.02} once={false}
-                        >
-                            Our LLM Capabilities
-                        </SplitTextReveal>
-                        <div className="mt-4">
-                            <SplitTextReveal
-                                as="p"
-                                className="max-w-2xl mx-auto text-lg text-gray-500"
-                                type="words" stagger={0.02} once={false} delay={0.3}
-                            >
-                                Deep technical expertise across training, alignment, evaluation, and deployment — everything needed to take a model from prototype to production.
-                            </SplitTextReveal>
-                        </div>
+            {/* ═══════ SECTION 4 — TRAINING AND EVALUATION USE CASES & MANAGED DELIVERY ═══════ */}
+            <section className="py-16 lg:py-24 bg-white relative z-10 overflow-hidden border-t border-gray-100">
+                <div className="container mx-auto px-4 md:px-6 max-w-6xl space-y-12">
+                    <div className="text-center max-w-3xl mx-auto">
+                        <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-[#2D6A4F] leading-[1.15] tracking-[-0.01em] mb-4">
+                            Training and Evaluation Use Cases
+                        </h2>
+                        <p className="text-base md:text-lg text-gray-600 leading-relaxed mb-3">
+                            Training examples and evaluation tasks can be designed around customer support, software development, mathematical reasoning and domain-specific knowledge.
+                        </p>
+                        <p className="text-sm md:text-base text-gray-500 leading-relaxed">
+                            Projects involving regulated or specialist domains require a separate review of expertise, data access and applicable requirements.
+                        </p>
                     </div>
 
-                    {/* Split view: two checklist columns */}
-                    <div ref={capabilitiesRef} className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8">
-                        {/* Left column — Training & Alignment */}
-                        <div className="bg-[#F0FDF4] border border-[#BBF7D0] rounded-[1.25rem] md:rounded-[2rem] p-4 md:p-10">
-                            <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-8">
-                                <div className="w-9 h-9 md:w-12 md:h-12 rounded-lg md:rounded-2xl bg-[#166534]/10 border border-[#BBF7D0] flex items-center justify-center">
-                                    <img src="/icons/machine-learning-green.webp" alt="Training" className="w-4 h-4 md:w-6 md:h-6 object-contain" loading="lazy" width={512} height={512} />
+                    <div className="border-t border-gray-200 pt-12">
+                        <div className="text-center max-w-3xl mx-auto mb-10">
+                            <h2 className="font-serif text-3xl md:text-4xl text-[#2D6A4F] leading-[1.15] mb-3">
+                                Managed Delivery and Quality Control
+                            </h2>
+                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
+                                Frostrek uses managed annotation and review workflows with defined responsibilities for data preparation, quality checks and escalation.
+                            </p>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                            {[
+                                {
+                                    title: 'Project Team',
+                                    description: 'Team composition and capacity are confirmed according to the subject matter, workload and delivery schedule.',
+                                },
+                                {
+                                    title: 'Quality Review',
+                                    description: 'Reviewers assess examples against agreed guidelines. Items requiring correction or clarification are identified for further review.',
+                                },
+                                {
+                                    title: 'Delivery Planning',
+                                    description: 'Batch sizes, turnaround expectations and acceptance criteria are agreed before delivery begins.',
+                                },
+                                {
+                                    title: 'Project Pricing',
+                                    description: 'Pricing depends on task complexity, required expertise, review depth and delivery volume.',
+                                },
+                            ].map((card) => (
+                                <div key={card.title} className="rounded-2xl border border-gray-200 bg-white p-6 shadow-2xs">
+                                    <h3 className="font-serif text-lg font-bold text-gray-900 mb-2">{card.title}</h3>
+                                    <p className="text-xs md:text-sm text-gray-600 leading-relaxed">{card.description}</p>
                                 </div>
-                                <h3 className="font-serif text-[15px] md:text-xl font-bold text-[#166534]">Training &amp; Alignment</h3>
-                            </div>
-                            <ul className="space-y-2.5 md:space-y-4">
-                                {CAPABILITIES_LEFT.map((item) => (
-                                    <li key={item} className="cap-item flex items-start gap-2 md:gap-3">
-                                        <CheckCircle2 className="w-4 h-4 md:w-5 md:h-5 text-[#166534] flex-shrink-0 mt-0.5" strokeWidth={2} />
-                                        <span className="text-gray-700 text-[12px] md:text-sm leading-snug md:leading-relaxed">{item}</span>
-                                    </li>
-                                ))}
-                            </ul>
+                            ))}
                         </div>
-
-                        {/* Right column — Evaluation & Deployment */}
-                        <div className="bg-[#F0F9FF] border border-[#BAE6FD] rounded-[1.25rem] md:rounded-[2rem] p-4 md:p-10">
-                            <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-8">
-                                <div className="w-9 h-9 md:w-12 md:h-12 rounded-lg md:rounded-2xl bg-[#0284C7]/10 border border-[#BAE6FD] flex items-center justify-center">
-                                    <img src="/icons/shield.png" alt="Evaluation" className="w-4 h-4 md:w-6 md:h-6 object-contain" loading="lazy" width={512} height={512} />
-                                </div>
-                                <h3 className="font-serif text-[15px] md:text-xl font-bold text-[#0284C7]">Evaluation &amp; Deployment</h3>
-                            </div>
-                            <ul className="space-y-2.5 md:space-y-4">
-                                {CAPABILITIES_RIGHT.map((item) => (
-                                    <li key={item} className="cap-item flex items-start gap-2 md:gap-3">
-                                        <CheckCircle2 className="w-4 h-4 md:w-5 md:h-5 text-[#0284C7] flex-shrink-0 mt-0.5" strokeWidth={2} />
-                                        <span className="text-gray-700 text-[12px] md:text-sm leading-snug md:leading-relaxed">{item}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* ═══════ SECTION 4 — USE CASES ═══════ */}
-            <section className="py-16 lg:py-24 bg-brand-light-bg relative z-10 overflow-hidden">
-                <div className="container mx-auto px-4 md:px-6 max-w-7xl">
-                    <div className="text-center mb-16">
-                        <SplitTextReveal
-                            as="h2"
-                            className="font-serif text-3xl md:text-4xl lg:text-5xl text-[#2D6A4F] leading-[1.15] tracking-[-0.01em]"
-                            type="chars" stagger={0.02} once={false}
-                        >
-                            Where We've Applied This
-                        </SplitTextReveal>
-                        <div className="mt-4">
-                            <SplitTextReveal
-                                as="p"
-                                className="max-w-2xl mx-auto text-lg text-gray-500"
-                                type="words" stagger={0.02} once={false} delay={0.3}
-                            >
-                                LLM training and RAG solutions tailored to the unique needs of different verticals.
-                            </SplitTextReveal>
-                        </div>
-                    </div>
-
-                    <div ref={useCasesRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
-                        {USE_CASES.map((ind) => (
-                            <SpotlightCard
-                                key={ind.title}
-                                className={`industry-tile group relative overflow-hidden rounded-[1.25rem] md:rounded-[1.5rem] border p-4 md:p-8 transition-all duration-300 ${ind.bgColor} ${ind.border} ${ind.hoverShadow} ${ind.hoverBorder} hover:-translate-y-1`}
-                                spotlightColor={ind.spotlight}
-                            >
-                                <div className="relative z-10">
-                                    <div className={`w-9 h-9 md:w-14 md:h-14 rounded-lg md:rounded-2xl border flex items-center justify-center mb-2 md:mb-5 bg-white/40 ${ind.iconBorder} transition-transform duration-300 group-hover:scale-110 shadow-sm`}>
-                                        <img src={ind.icon} alt={ind.title} className="w-4 h-4 md:w-7 md:h-7 object-contain" loading="lazy" width={512} height={512} />
-                                    </div>
-                                    <h3 className={`font-serif text-[14px] md:text-xl font-bold mb-1 md:mb-2 ${ind.headingColor}`}>{ind.title}</h3>
-                                    <p className="text-gray-600 text-[11px] md:text-sm leading-snug md:leading-relaxed">{ind.description}</p>
-                                </div>
-                            </SpotlightCard>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* ═══════ SECTION 4.5 — WHY FROSTREK ═══════ */}
-            <section className="py-16 lg:py-24 bg-white relative z-10 overflow-hidden">
-                <div className="container mx-auto px-4 md:px-6 max-w-7xl">
-                    <div className="text-center mb-16">
-                        <SplitTextReveal
-                            as="h2"
-                            className="font-serif text-3xl md:text-4xl lg:text-5xl text-[#2D6A4F] leading-[1.15] tracking-[-0.01em]"
-                            type="chars" stagger={0.02} once={false}
-                        >
-                            Backed by a Managed Workforce, Not a Freelancer Pool
-                        </SplitTextReveal>
-                        <div className="mt-4">
-                            <SplitTextReveal
-                                as="p"
-                                className="max-w-2xl mx-auto text-lg text-gray-500"
-                                type="words" stagger={0.02} once={false} delay={0.3}
-                            >
-                                Behind every fine-tuning and annotation project is a managed delivery team. We run dataset labeling, review, and QA through a structured, in-house workforce, which means consistent quality, accountable timelines, and the ability to scale up fast when your project needs it.
-                            </SplitTextReveal>
-                        </div>
-                    </div>
-
-                    <div ref={whyFrostrekRef} className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
-                        {WHY_FROSTREK.map((item) => (
-                            <SpotlightCard
-                                key={item.title}
-                                className={`why-tile group relative overflow-hidden rounded-[1.25rem] md:rounded-[1.5rem] border p-4 md:p-8 transition-all duration-300 ${item.bgColor} ${item.border} ${item.hoverShadow} hover:-translate-y-1`}
-                                spotlightColor={item.spotlight}
-                            >
-                                <div className="relative z-10 flex gap-3 md:gap-5 items-start">
-                                    <div className={`w-10 h-10 md:w-16 md:h-16 rounded-lg md:rounded-2xl border flex items-center justify-center flex-shrink-0 bg-white/40 ${item.iconBorder} transition-transform duration-300 group-hover:scale-110 shadow-sm`}>
-                                        <img src={item.icon} alt={item.title} className="w-5 h-5 md:w-9 md:h-9 object-contain" loading="lazy" width={512} height={512} />
-                                    </div>
-                                    <div className="flex-1">
-                                        <h3 className={`font-serif text-[15px] md:text-xl font-bold mb-1 md:mb-2 ${item.headingColor}`}>{item.title}</h3>
-                                        <p className="text-[12px] md:text-sm leading-snug md:leading-relaxed text-gray-600">{item.description}</p>
-                                    </div>
-                                </div>
-                            </SpotlightCard>
-                        ))}
                     </div>
                 </div>
             </section>
@@ -850,53 +459,139 @@ const LLMModelTrainingPage = () => {
                         {/* Connecting dashed line (desktop) */}
                         <div className="hidden lg:block absolute top-12 left-[10%] right-[10%] h-[1px] -z-10 border-t border-dashed border-[#2D6A4F]/30" />
 
-                        {HOW_WE_WORK.map((step) => (
-                            <div key={step.step} className="process-step flex flex-col items-center text-center relative group">
-                                {/* Icon circle */}
-                                <div className={`w-14 h-14 md:w-24 md:h-24 rounded-full ${step.iconBg} border ${step.iconBorder} flex items-center justify-center mb-3 md:mb-6 shadow-sm transition-transform duration-500 group-hover:-translate-y-2 group-hover:shadow-md relative z-10`}>
-                                    <img src={step.icon} alt={step.title} className="w-6 h-6 md:w-10 md:h-10 object-contain opacity-80" loading="lazy" width={512} height={512} />
+                        {[
+                            { step: '1', title: 'Define the task', description: 'Agree on the use case, source material and expected output.' },
+                            { step: '2', title: 'Prepare examples', description: 'Create representative instructions, responses or preference pairs.' },
+                            { step: '3', title: 'Align reviewers', description: 'Review sample items against the agreed criteria.' },
+                            { step: '4', title: 'Check quality', description: 'Identify errors, disagreements and items requiring clarification.' },
+                            { step: '5', title: 'Prepare the handover', description: 'Deliver the agreed outputs and review documentation.' },
+                        ].map((item) => (
+                            <div key={item.step} className="process-step flex flex-col items-center text-center relative group">
+                                <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-[#E8F5EE] border border-[#2D6A4F]/20 flex items-center justify-center mb-4 text-[#2D6A4F] font-serif font-bold text-lg md:text-xl shadow-sm">
+                                    {item.step}
                                 </div>
-                                <h3 className={`font-serif text-[14px] md:text-lg font-bold mb-1.5 md:mb-3 ${step.headingColor}`}>{step.title}</h3>
-                                <p className="text-[11px] md:text-sm leading-snug md:leading-relaxed text-gray-500 px-1 md:px-2 mb-3 md:mb-6 min-h-[5rem] md:min-h-[80px]">{step.description}</p>
-                                {/* Step number badge */}
-                                <div className="w-6 h-6 md:w-8 md:h-8 rounded-full border border-[#2D6A4F]/30 flex items-center justify-center text-[#2D6A4F] text-xs md:text-sm font-bold bg-[#2D6A4F]/5 mt-auto shadow-sm">
-                                    {step.step}
-                                </div>
+                                <h3 className="font-serif text-[14px] md:text-lg font-bold mb-1.5 md:mb-3 text-gray-900">{item.title}</h3>
+                                <p className="text-[11px] md:text-sm leading-snug md:leading-relaxed text-gray-500 px-1 md:px-2">{item.description}</p>
                             </div>
                         ))}
                     </div>
                 </div>
             </section>
 
-            {/* ═══════ SECTION 7 — RESULTS / METRICS ═══════ */}
-            <section className="py-16 lg:py-24 bg-white relative z-10 overflow-hidden">
-                <div className="container mx-auto px-4 md:px-6 max-w-7xl">
-                    <div className="text-center mb-16">
-                        <SplitTextReveal
-                            as="h2"
-                            className="font-serif text-3xl md:text-4xl lg:text-5xl text-[#2D6A4F] leading-[1.15] tracking-[-0.01em]"
-                            type="chars" stagger={0.02} once={false}
-                        >
-                            Results That Matter
-                        </SplitTextReveal>
-                        <div className="mt-4">
-                            <SplitTextReveal
-                                as="p"
-                                className="max-w-2xl mx-auto text-lg text-gray-500"
-                                type="words" stagger={0.02} once={false} delay={0.3}
-                            >
-                                The track record we bring to every new model deployment.
-                            </SplitTextReveal>
+            {/* ═══════ SECTION 7 — HOW TRAINING DATA QUALITY IS REVIEWED (SVC-04) ═══════ */}
+            <section className="py-16 lg:py-24 bg-white relative z-10 overflow-hidden border-t border-gray-100">
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl space-y-8">
+                    <div className="text-center max-w-3xl mx-auto">
+                        <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-[#2D6A4F] leading-[1.15] tracking-[-0.01em] mb-3">
+                            How Training Data Quality Is Reviewed
+                        </h2>
+                        <h3 className="font-serif text-xl md:text-2xl font-bold text-gray-900 mb-4">
+                            Sample Batch Quality Report
+                        </h3>
+                        <div className="inline-block rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs sm:text-sm text-amber-900 font-medium">
+                            Synthetic example — All records and figures below are fictional and created for illustration. They do not represent a client project, actual delivery performance or model accuracy.
                         </div>
                     </div>
 
-                    <div ref={resultsRef} className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-                        {RESULTS.map((r) => (
-                            <div key={r.metric} className="result-card bg-[#F0FDF4] border border-[#BBF7D0] rounded-[1.25rem] md:rounded-[2rem] p-6 md:p-8 text-center">
-                                <div className="text-3xl md:text-5xl font-serif font-black text-[#2D6A4F] mb-3 md:mb-4">{r.metric}</div>
-                                <p className="text-[11px] md:text-sm text-gray-600 leading-snug md:leading-relaxed">{r.label}</p>
-                            </div>
-                        ))}
+                    {/* Table 1: Batch details */}
+                    <div className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-2xs overflow-x-auto">
+                        <table className="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr className="bg-[#E8F5EE]/70 border-b border-gray-200">
+                                    <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Batch details</th>
+                                    <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Example</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-200">
+                                <tr><td className="px-4 py-2.5 font-medium text-gray-900">Batch ID</td><td className="px-4 py-2.5 text-gray-600">DEMO-PREF-001</td></tr>
+                                <tr><td className="px-4 py-2.5 font-medium text-gray-900">Task type</td><td className="px-4 py-2.5 text-gray-600">Human preference evaluation</td></tr>
+                                <tr><td className="px-4 py-2.5 font-medium text-gray-900">Domain</td><td className="px-4 py-2.5 text-gray-600">Software customer support</td></tr>
+                                <tr><td className="px-4 py-2.5 font-medium text-gray-900">Total response pairs</td><td className="px-4 py-2.5 text-gray-600">100</td></tr>
+                                <tr><td className="px-4 py-2.5 font-medium text-gray-900">Review criteria</td><td className="px-4 py-2.5 text-gray-600">Accuracy, relevance, instruction following and clarity</td></tr>
+                                <tr><td className="px-4 py-2.5 font-medium text-gray-900">Review stage</td><td className="px-4 py-2.5 text-gray-600">First-pass quality review</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* Table 2: Review Results */}
+                    <div className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-2xs overflow-x-auto">
+                        <h4 className="font-serif text-lg font-bold text-gray-900 mb-3">Review Results</h4>
+                        <table className="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr className="bg-[#E8F5EE]/70 border-b border-gray-200">
+                                    <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Review outcome</th>
+                                    <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Records</th>
+                                    <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Percentage</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-200">
+                                <tr><td className="px-4 py-2.5 font-medium text-gray-900">Accepted on first review</td><td className="px-4 py-2.5 text-gray-600">88</td><td className="px-4 py-2.5 text-gray-600">88%</td></tr>
+                                <tr><td className="px-4 py-2.5 font-medium text-gray-900">Returned for correction</td><td className="px-4 py-2.5 text-gray-600">9</td><td className="px-4 py-2.5 text-gray-600">9%</td></tr>
+                                <tr><td className="px-4 py-2.5 font-medium text-gray-900">Escalated for clarification</td><td className="px-4 py-2.5 text-gray-600">3</td><td className="px-4 py-2.5 text-gray-600">3%</td></tr>
+                                <tr className="bg-gray-50 font-semibold"><td className="px-4 py-2.5 text-gray-900">Total reviewed</td><td className="px-4 py-2.5 text-gray-900">100</td><td className="px-4 py-2.5 text-gray-900">100%</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* Table 3: Issues Identified */}
+                    <div className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-2xs overflow-x-auto">
+                        <h4 className="font-serif text-lg font-bold text-gray-900 mb-3">Issues Identified</h4>
+                        <table className="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr className="bg-[#E8F5EE]/70 border-b border-gray-200">
+                                    <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Issue</th>
+                                    <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Records</th>
+                                    <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Required action</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-200">
+                                <tr><td className="px-4 py-2.5 font-medium text-gray-900">Incorrect factual interpretation</td><td className="px-4 py-2.5 text-gray-600">4</td><td className="px-4 py-2.5 text-gray-600">Check against the source material</td></tr>
+                                <tr><td className="px-4 py-2.5 font-medium text-gray-900">Incomplete preference rationale</td><td className="px-4 py-2.5 text-gray-600">3</td><td className="px-4 py-2.5 text-gray-600">Explain the selection more clearly</td></tr>
+                                <tr><td className="px-4 py-2.5 font-medium text-gray-900">Missed task instructions</td><td className="px-4 py-2.5 text-gray-600">2</td><td className="px-4 py-2.5 text-gray-600">Correct and resubmit</td></tr>
+                                <tr><td className="px-4 py-2.5 font-medium text-gray-900">Ambiguous source guidelines</td><td className="px-4 py-2.5 text-gray-600">3</td><td className="px-4 py-2.5 text-gray-600">Obtain clarification before acceptance</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="rounded-2xl border border-gray-200 bg-[#FAFCFB] p-6">
+                            <h4 className="font-serif text-lg font-bold text-gray-900 mb-3">Example Review Record</h4>
+                            <p className="text-sm text-gray-700 mb-1"><strong>Record ID:</strong> DEMO-047</p>
+                            <p className="text-sm text-gray-600 mb-2"><strong>Finding:</strong> The reviewer selected the correct answer but did not explain why the alternative response was unsuitable.</p>
+                            <p className="text-sm text-gray-600 mb-2"><strong>Required correction:</strong> Identify the specific rule missed by the rejected response and explain how the preferred response satisfies it.</p>
+                            <p className="text-sm text-amber-800 font-semibold">Status: Returned for correction.</p>
+                        </div>
+
+                        <div className="rounded-2xl border border-gray-200 bg-[#FAFCFB] p-6">
+                            <h4 className="font-serif text-lg font-bold text-gray-900 mb-3">Batch Decision</h4>
+                            <p className="text-sm font-semibold text-amber-800 mb-2">Release status — On hold</p>
+                            <p className="text-sm text-gray-600 leading-relaxed">
+                                88 records have passed the first review. The remaining 12 require correction or clarification. Final batch acceptance requires a further review of those records and QA sign-off.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="rounded-2xl border border-gray-200 bg-white p-6">
+                        <h4 className="font-serif text-lg font-bold text-gray-900 mb-3">What Can Be Included in Your Handover?</h4>
+                        <ul className="list-disc pl-6 space-y-1.5 text-sm text-gray-600 mb-3">
+                            <li>Reviewed training or preference data.</li>
+                            <li>Quality review summary.</li>
+                            <li>Correction and escalation records.</li>
+                            <li>Agreed acceptance criteria and outstanding issues.</li>
+                        </ul>
+                        <p className="text-xs sm:text-sm text-gray-500">
+                            The final reporting format and review requirements depend on the agreed project scope.
+                        </p>
+                    </div>
+
+                    <div className="text-center">
+                        <a
+                            href="/contact"
+                            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-semibold text-sm sm:text-base transition-colors shadow-sm"
+                        >
+                            Discuss Your Training Data Requirements
+                            <ArrowRight className="w-4 h-4" />
+                        </a>
                     </div>
                 </div>
             </section>
@@ -943,30 +638,22 @@ const LLMModelTrainingPage = () => {
                             >
                                 Ready to Train a Model That
                             </SplitTextReveal>
-                            <SplitTextReveal
-                                as="h2"
-                                className="font-serif text-3xl md:text-4xl lg:text-5xl mb-6 text-[#2D6A4F] leading-[1.15] tracking-[-0.01em]"
-                                type="chars" stagger={0.02} once={false} delay={0.2}
-                            >
-                                Actually Knows Your Business?
-                            </SplitTextReveal>
+                            <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl mb-6 text-[#2D6A4F] leading-[1.15] tracking-[-0.01em]">
+                                Discuss Your LLM Training Project
+                            </h2>
                         </div>
-                        <SplitTextReveal
-                            as="p"
-                            className="text-lg md:text-xl text-gray-500 mb-10 max-w-2xl mx-auto leading-relaxed"
-                            type="words" stagger={0.02} once={false} delay={0.3}
-                        >
-                            Talk to our ML team about fine-tuning, alignment, or RAG for your use case.
-                        </SplitTextReveal>
+                        <p className="text-lg md:text-xl text-gray-500 mb-10 max-w-2xl mx-auto leading-relaxed">
+                            Share your task requirements, sample data and expected deliverables so we can discuss the appropriate training and evaluation scope.
+                        </p>
                         <div ref={ctaButtonsRef} className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                            <Link
-                                to="/contact"
+                            <a
+                                href="/contact"
                                 id="llm-cta-talk-ml-team"
                                 className="cta-btn group relative flex items-center gap-3 px-10 py-5 bg-[#2D6A4F] text-white rounded-full text-lg transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 overflow-hidden"
                             >
-                                Talk to Our ML Team
+                                Discuss Your LLM Training Project
                                 <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                            </Link>
+                            </a>
                         </div>
                     </div>
                 </div>

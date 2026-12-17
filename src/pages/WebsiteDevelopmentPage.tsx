@@ -906,6 +906,80 @@ const WebsiteDevelopmentPage = () => {
                 </div>
             </section>
 
+            {/* ═══════ WEBSITE HANDOVER SECTION (SVC-01) ═══════ */}
+            <section
+                aria-label="What Should Be Included in Your Website Handover?"
+                className="py-16 lg:py-24 bg-white relative z-10 overflow-hidden border-t border-gray-100"
+            >
+                <div className="container mx-auto px-4 md:px-6 max-w-6xl">
+                    <div className="max-w-3xl mx-auto text-center mb-12">
+                        <h2 className="text-3xl md:text-5xl font-serif font-bold text-[#2D6A4F] mb-5">
+                            What Should Be Included in Your Website Handover?
+                        </h2>
+                        <p className="text-base md:text-lg text-gray-600 leading-relaxed">
+                            Before development begins, it is important to agree on website ownership, administrative access, testing responsibilities and ongoing costs.
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                        <div className="rounded-[1.5rem] border border-[#BAE6FD] bg-[#F0F9FF] p-6 md:p-7">
+                            <h3 className="text-xl font-serif font-bold text-[#0284C7] mb-3">
+                                Website Access &amp; Ownership
+                            </h3>
+                            <p className="text-sm md:text-base text-gray-600 leading-relaxed">
+                                Define who controls the domain, hosting account, website administration, source code and design assets under the agreed project terms.
+                            </p>
+                        </div>
+
+                        <div className="rounded-[1.5rem] border border-[#FFEDD5] bg-[#FFF7ED] p-6 md:p-7">
+                            <h3 className="text-xl font-serif font-bold text-[#C2410C] mb-3">
+                                Content &amp; Product Management
+                            </h3>
+                            <p className="text-sm md:text-base text-gray-600 leading-relaxed">
+                                Depending on the platform and project scope, your team may be able to update website content, manage products, edit collections and review orders through an administration dashboard.
+                            </p>
+                        </div>
+
+                        <div className="rounded-[1.5rem] border border-[#BBF7D0] bg-[#F0FDF4] p-6 md:p-7">
+                            <h3 className="text-xl font-serif font-bold text-[#166534] mb-3">
+                                Pre-Launch Testing
+                            </h3>
+                            <p className="text-sm md:text-base text-gray-600 leading-relaxed">
+                                The testing scope can include mobile and desktop layouts, navigation, enquiry forms, checkout journeys, payment integrations and essential website functionality.
+                            </p>
+                        </div>
+
+                        <div className="rounded-[1.5rem] border border-[#E9D5FF] bg-[#FAF5FF] p-6 md:p-7">
+                            <h3 className="text-xl font-serif font-bold text-[#7E22CE] mb-3">
+                                Ongoing Costs &amp; Maintenance
+                            </h3>
+                            <p className="text-sm md:text-base text-gray-600 leading-relaxed">
+                                Identify applicable hosting renewals, platform subscriptions, third-party applications, maintenance requirements and optional support services.
+                            </p>
+                        </div>
+
+                        <div className="rounded-[1.5rem] border border-[#FECDD3] bg-[#FFF1F2] p-6 md:p-7">
+                            <h3 className="text-xl font-serif font-bold text-[#BE123C] mb-3">
+                                Documentation &amp; Training
+                            </h3>
+                            <p className="text-sm md:text-base text-gray-600 leading-relaxed">
+                                Website management instructions, technical documentation and team walkthroughs can be agreed as part of the handover scope.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="text-center">
+                        <a
+                            href="/contact"
+                            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-semibold text-sm md:text-base transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
+                        >
+                            Discuss Your Website Requirements
+                            <ArrowRight className="w-4 h-4" />
+                        </a>
+                    </div>
+                </div>
+            </section>
+
             {/* ═══════ SECTION 4 — PROJECT EXAMPLES (EVIDENCE) ═══════ */}
             <section
                 aria-label="Project Examples"

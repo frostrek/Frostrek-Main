@@ -739,6 +739,91 @@ export default function AIConsultingPage() {
                 </div>
             </section>
 
+            {/* ══════════════ SECTION 4.25: HOW WE PRIORITIZE AI OPPORTUNITIES (SVC-05) ══════════════ */}
+            <section
+                aria-label="How We Prioritize AI Opportunities"
+                className="py-16 md:py-20 bg-white relative z-10 border-t border-gray-100"
+            >
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl">
+                    <div className="max-w-3xl mx-auto text-center mb-10">
+                        <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-[#2D6A4F] mb-4">
+                            How We Prioritize AI Opportunities
+                        </h2>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            Before investing in AI development, businesses need to understand which opportunities are practical, valuable and ready for implementation. We assess potential use cases against business value, data readiness, integration complexity and operational risk.
+                        </p>
+                    </div>
+
+                    <div className="rounded-[1.5rem] border border-[#BBF7D0] bg-[#F0FDF4]/60 p-5 sm:p-8">
+                        <h3 className="font-serif text-xl sm:text-2xl font-bold text-gray-900 mb-3">
+                            Illustrative AI Opportunity Assessment
+                        </h3>
+                        <div className="inline-block rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-1.5 text-xs text-amber-900 font-medium mb-5">
+                            Fictional business scenario for demonstration purposes. All ratings are illustrative.
+                        </div>
+
+                        <div className="overflow-x-auto bg-white rounded-xl border border-gray-200 mb-5">
+                            <table className="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr className="bg-[#E8F5EE]/70 border-b border-gray-200">
+                                        <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Business opportunity</th>
+                                        <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Business value</th>
+                                        <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Data readiness</th>
+                                        <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Complexity</th>
+                                        <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Recommendation</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-200">
+                                    <tr>
+                                        <td className="px-4 py-3 font-medium text-gray-900">Customer enquiry classification</td>
+                                        <td className="px-4 py-3 text-gray-600">High</td>
+                                        <td className="px-4 py-3 text-gray-600">High</td>
+                                        <td className="px-4 py-3 text-gray-600">Low</td>
+                                        <td className="px-4 py-3 font-semibold text-[#2D6A4F]">Pilot first</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-4 py-3 font-medium text-gray-900">Internal knowledge assistant</td>
+                                        <td className="px-4 py-3 text-gray-600">High</td>
+                                        <td className="px-4 py-3 text-gray-600">Medium</td>
+                                        <td className="px-4 py-3 text-gray-600">Medium</td>
+                                        <td className="px-4 py-3 font-semibold text-gray-700">Prepare data</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-4 py-3 font-medium text-gray-900">CRM follow-up automation</td>
+                                        <td className="px-4 py-3 text-gray-600">Medium</td>
+                                        <td className="px-4 py-3 text-gray-600">High</td>
+                                        <td className="px-4 py-3 text-gray-600">Medium</td>
+                                        <td className="px-4 py-3 font-semibold text-gray-700">Second phase</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-4 py-3 font-medium text-gray-900">Automated financial approvals</td>
+                                        <td className="px-4 py-3 text-gray-600">High</td>
+                                        <td className="px-4 py-3 text-gray-600">Low</td>
+                                        <td className="px-4 py-3 text-gray-600">High</td>
+                                        <td className="px-4 py-3 font-semibold text-amber-800">Defer for controls review</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                            This illustrative assessment shows how a business can prioritize AI initiatives before committing to development. Actual recommendations depend on discovery findings, available data, permissions and agreed business objectives.
+                        </p>
+                    </div>
+
+                    <p className="text-sm sm:text-base text-gray-600 text-center mt-8 max-w-3xl mx-auto leading-relaxed">
+                        Evaluating potential AI development partners? Read{' '}
+                        <a
+                            href="/blog/how-to-choose-ai-development-company-india"
+                            className="text-[#2D6A4F] font-semibold underline hover:text-[#1B4332]"
+                        >
+                            How to Choose an AI Development Company in India
+                        </a>{' '}
+                        to compare proposals, estimate first-year costs and assess implementation readiness.
+                    </p>
+                </div>
+            </section>
+
             {/* ══════════════ SECTION 4.5: ILLUSTRATIVE B2B ENQUIRY PILOT ══════════════ */}
             <section
                 aria-label="Illustrative Pilot: Routing B2B Enquiries for Human Review"

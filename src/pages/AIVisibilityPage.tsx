@@ -419,7 +419,7 @@ export default function AIVisibilityPage() {
                         </motion.div>
 
                         <p className="hero-el text-[11px] sm:text-xs text-gray-500 mt-4 max-w-xl">
-                            Preliminary review of discoverability and sampled AI prompts • Custom scope • No fixed lock-ins
+                            Preliminary review of discoverability and sampled AI prompts • Custom scope • Engagement terms agreed upfront
                         </p>
                     </div>
                 </div>
@@ -952,6 +952,151 @@ export default function AIVisibilityPage() {
                 </div>
             </section>
 
+            {/* ────────────────────── SECTION 8B ── SAMPLE AI SEARCH VISIBILITY REPORT (SVC-02 4A) ────────────────────── */}
+            <section
+                aria-label="What Does an AI Search Visibility Report Look Like?"
+                className="py-16 lg:py-20 bg-white border-t border-gray-100 relative z-10"
+            >
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl">
+                    <div className="max-w-3xl mx-auto text-center mb-10">
+                        <h2 className="font-serif text-3xl sm:text-4xl text-gray-900 font-bold mb-4">
+                            What Does an AI Search Visibility Report Look Like?
+                        </h2>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed mb-4">
+                            See how brand mentions, source citations and buyer discovery can be measured across selected AI search platforms.
+                        </p>
+                        <div className="inline-block rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs sm:text-sm text-amber-900 font-medium">
+                            Illustrative report — All figures below are fictional and provided solely to demonstrate the reporting format. They are not Frostrek or client performance results.
+                        </div>
+                    </div>
+
+                    {/* AI Search Visibility Snapshot */}
+                    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 mb-8">
+                        <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F] mb-4">
+                            AI Search Visibility Snapshot
+                        </h3>
+
+                        <div className="overflow-x-auto mb-5">
+                            <table className="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr className="bg-[#E8F5EE]/70 border-b border-gray-200">
+                                        <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Platform</th>
+                                        <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Buyer questions tested</th>
+                                        <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Brand mentions</th>
+                                        <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Website citations</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-200">
+                                    <tr>
+                                        <td className="px-4 py-3 font-medium text-gray-900">ChatGPT Search</td>
+                                        <td className="px-4 py-3 text-gray-600">10</td>
+                                        <td className="px-4 py-3 text-gray-600">4</td>
+                                        <td className="px-4 py-3 text-gray-600">2</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-4 py-3 font-medium text-gray-900">Gemini</td>
+                                        <td className="px-4 py-3 text-gray-600">10</td>
+                                        <td className="px-4 py-3 text-gray-600">3</td>
+                                        <td className="px-4 py-3 text-gray-600">1</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-4 py-3 font-medium text-gray-900">Perplexity</td>
+                                        <td className="px-4 py-3 text-gray-600">10</td>
+                                        <td className="px-4 py-3 text-gray-600">5</td>
+                                        <td className="px-4 py-3 text-gray-600">3</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-4 py-3 font-medium text-gray-900">Google AI Mode</td>
+                                        <td className="px-4 py-3 text-gray-600">10</td>
+                                        <td className="px-4 py-3 text-gray-600">2</td>
+                                        <td className="px-4 py-3 text-gray-600">1</td>
+                                    </tr>
+                                    <tr className="bg-gray-50 font-semibold">
+                                        <td className="px-4 py-3 text-gray-900">Total</td>
+                                        <td className="px-4 py-3 text-gray-900">40</td>
+                                        <td className="px-4 py-3 text-gray-900">14</td>
+                                        <td className="px-4 py-3 text-gray-900">7</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                            <div className="rounded-xl bg-[#F4FAF7] border border-[#2D6A4F]/15 px-4 py-3 text-sm font-semibold text-[#1B4332]">
+                                Sample brand mention rate — 35%
+                            </div>
+                            <div className="rounded-xl bg-[#F4FAF7] border border-[#2D6A4F]/15 px-4 py-3 text-sm font-semibold text-[#1B4332]">
+                                Sample website citation rate — 17.5%
+                            </div>
+                        </div>
+
+                        <p className="text-xs text-gray-500">
+                            Each observation counts once per metric. These percentages describe only the fictional sample.
+                        </p>
+                    </div>
+
+                    {/* What We Analyse */}
+                    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 mb-8">
+                        <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F] mb-4">
+                            What We Analyse
+                        </h3>
+                        <ul className="list-disc pl-6 space-y-2 text-sm sm:text-base text-gray-600">
+                            <li>Whether AI platforms mention your business.</li>
+                            <li>Whether they link directly to your website.</li>
+                            <li>Which competitors appear in relevant buyer searches.</li>
+                            <li>Whether your services are described accurately.</li>
+                            <li>Which content and evidence gaps require attention.</li>
+                        </ul>
+                    </div>
+
+                    {/* From Findings to Implementation */}
+                    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 mb-8">
+                        <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F] mb-4">
+                            From Findings to Implementation
+                        </h3>
+                        <div className="overflow-x-auto mb-5">
+                            <table className="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr className="bg-[#E8F5EE]/70 border-b border-gray-200">
+                                        <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Finding</th>
+                                        <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Recommended action</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-200">
+                                    <tr>
+                                        <td className="px-4 py-3 font-medium text-gray-900">Competitors appear in buyer searches</td>
+                                        <td className="px-4 py-3 text-gray-600">Compare their cited pages and identify missing information.</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-4 py-3 font-medium text-gray-900">Brand mentioned without a website citation</td>
+                                        <td className="px-4 py-3 text-gray-600">Review source coverage and supporting evidence.</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-4 py-3 font-medium text-gray-900">Incorrect service description</td>
+                                        <td className="px-4 py-3 text-gray-600">Correct inconsistent business information.</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-4 py-3 font-medium text-gray-900">Limited non-branded discovery</td>
+                                        <td className="px-4 py-3 text-gray-600">Improve relevant service pages around verified buyer questions.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p className="text-xs sm:text-sm text-gray-600 mb-6">
+                            Google Search performance, AI visibility observations, referral traffic and qualified enquiries are reported separately where data is available.
+                        </p>
+                        <div className="text-center">
+                            <a
+                                href="/audit"
+                                className="inline-flex items-center justify-center px-8 py-3.5 bg-[#2D6A4F] text-white rounded-full font-medium text-sm sm:text-base hover:bg-[#1B4332] transition-all shadow-md shadow-[#2D6A4F]/20"
+                            >
+                                Request Your SEO &amp; AI Visibility Audit
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             {/* ────────────────────── SECTION 9 ── CUSTOM PRICING (Order 52) ────────────────────── */}
             <section
                 id="pricing"
@@ -980,11 +1125,11 @@ export default function AIVisibilityPage() {
                             </div>
                             <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-2xs">
                                 <div className="text-sm font-bold text-gray-900 mb-1">Defined Milestones</div>
-                                <div className="text-xs text-gray-500">Every sprint backed by reviewable code and copy deliverables.</div>
+                                <div className="text-xs text-gray-500">Each engagement includes agreed milestones and reviewable deliverables, which may include audit findings, content briefs, technical recommendations or implementation evidence.</div>
                             </div>
                             <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-2xs">
-                                <div className="text-sm font-bold text-gray-900 mb-1">Zero Lock-In</div>
-                                <div className="text-xs text-gray-500">Monthly retainers with named owners and clear off-ramps.</div>
+                                <div className="text-sm font-bold text-gray-900 mb-1">Flexible Engagement Options</div>
+                                <div className="text-xs text-gray-500">Project scope, reporting frequency, engagement duration and cancellation terms are defined in the written proposal.</div>
                             </div>
                         </div>
 
@@ -1038,8 +1183,8 @@ export default function AIVisibilityPage() {
                             <div className="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-gray-100">
                                 <X className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
                                 <div className="text-xs text-gray-600">
-                                    <strong className="text-gray-900 block mb-0.5">No Unverified Outcome Claims</strong>
-                                    Every metric shared comes from client-specific baselines, verified GSC data and dated prompt logs.
+                                    <strong className="text-gray-900 block mb-0.5">Evidence-Based Reporting</strong>
+                                    We distinguish Google Search Console performance, website analytics, sampled AI responses and CRM outcomes. Each reported metric is identified by its source, measurement period and available evidence.
                                 </div>
                             </div>
                             <div className="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-gray-100">

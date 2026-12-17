@@ -21,6 +21,8 @@ const FrostyPage = lazy(() => import('./pages/FrostyPage'));
 const VettEdgePage = lazy(() => import('./pages/VettEdgePage'));
 
 const BlogPostPage = lazy(() => import('./pages/BlogPostPage'));
+const WhyAIAgentsFailPage = lazy(() => import('./pages/WhyAIAgentsFailPage'));
+const HowToChooseAICompanyIndiaPage = lazy(() => import('./pages/HowToChooseAICompanyIndiaPage'));
 const BlogIndexPage = lazy(() => import('./pages/BlogIndexPage'));
 const FAQPage = lazy(() => import('./pages/FAQPage'));
 const FintechWalletsPage = lazy(() => import('./pages/FintechWalletsPage'));
@@ -86,6 +88,8 @@ function App() {
                   <Route path="/audit" element={<AuditPage />} />
 
                   <Route path="/resources/blog/:slug" element={<BlogPostPage />} />
+                  <Route path="/blog/why-ai-agents-fail-in-real-businesses" element={<WhyAIAgentsFailPage />} />
+                  <Route path="/blog/how-to-choose-ai-development-company-india" element={<HowToChooseAICompanyIndiaPage />} />
                   <Route path="/resources/case-studies" element={<ResourcesPage />} />
                   <Route path="/resources/blog" element={<BlogIndexPage />} />
                   <Route path="/about" element={<About />} />
