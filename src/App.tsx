@@ -8,38 +8,38 @@ import { ThemeProvider } from './context/ThemeContext';
 import ScrollToTop from './components/ScrollToTop';
 import { ErrorBoundary } from './components/providers/ErrorBoundary';
 
-// Lazy load pages to split code chunks and reduce initial bundle sizes
+// Eagerly load pages so SPA navigation swaps routes on the first click without Suspense stalls
 import Home from './pages/Home';
-const About = lazy(() => import('./pages/About'));
-const ScheduleDemo = lazy(() => import('./pages/ScheduleDemo'));
-const HiyringPage = lazy(() => import('./pages/HiyringPage'));
-const VedashiPage = lazy(() => import('./pages/VedashiPage'));
-const ExperiencePage = lazy(() => import('./pages/ExperiencePage'));
-const ResourcesPage = lazy(() => import('./pages/ResourcesPage'));
-const ContactPage = lazy(() => import('./pages/ContactPage'));
-const FrostyPage = lazy(() => import('./pages/FrostyPage'));
-const VettEdgePage = lazy(() => import('./pages/VettEdgePage'));
+import About from './pages/About';
+import ScheduleDemo from './pages/ScheduleDemo';
+import HiyringPage from './pages/HiyringPage';
+import VedashiPage from './pages/VedashiPage';
+import ExperiencePage from './pages/ExperiencePage';
+import ResourcesPage from './pages/ResourcesPage';
+import ContactPage from './pages/ContactPage';
+import FrostyPage from './pages/FrostyPage';
+import VettEdgePage from './pages/VettEdgePage';
 
-const BlogPostPage = lazy(() => import('./pages/BlogPostPage'));
-const BlogIndexPage = lazy(() => import('./pages/BlogIndexPage'));
-const FAQPage = lazy(() => import('./pages/FAQPage'));
-const FintechWalletsPage = lazy(() => import('./pages/FintechWalletsPage'));
-const MultivendorDashboardPage = lazy(() => import('./pages/MultivendorDashboardPage'));
-const ManufacturingIntelligencePage = lazy(() => import('./pages/ManufacturingIntelligencePage'));
-const AIAgentsPage = lazy(() => import('./pages/AIAgentsPage'));
-const AIConsultingPage = lazy(() => import('./pages/AIConsultingPage'));
-const CustomSoftwarePage = lazy(() => import('./pages/CustomSoftwarePage'));
-const ManagedWorkforcePage = lazy(() => import('./pages/ManagedWorkforcePage'));
-const VoiceAIPage = lazy(() => import('./pages/VoiceAIPage'));
-const LLMModelTrainingPage = lazy(() => import('./pages/LLMModelTrainingPage'));
-const LLMEvaluationRLHFPage = lazy(() => import('./pages/LLMEvaluationRLHFPage'));
-const AIVisibilityPage = lazy(() => import('./pages/AIVisibilityPage'));
-const WebsiteDevelopmentPage = lazy(() => import('./pages/WebsiteDevelopmentPage'));
-const AuditPage = lazy(() => import('./pages/AuditPage'));
-const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
-const TermsAndConditionsPage = lazy(() => import('./pages/TermsAndConditionsPage'));
+import BlogPostPage from './pages/BlogPostPage';
+import BlogIndexPage from './pages/BlogIndexPage';
+import FAQPage from './pages/FAQPage';
+import FintechWalletsPage from './pages/FintechWalletsPage';
+import MultivendorDashboardPage from './pages/MultivendorDashboardPage';
+import ManufacturingIntelligencePage from './pages/ManufacturingIntelligencePage';
+import AIAgentsPage from './pages/AIAgentsPage';
+import AIConsultingPage from './pages/AIConsultingPage';
+import CustomSoftwarePage from './pages/CustomSoftwarePage';
+import ManagedWorkforcePage from './pages/ManagedWorkforcePage';
+import VoiceAIPage from './pages/VoiceAIPage';
+import LLMModelTrainingPage from './pages/LLMModelTrainingPage';
+import LLMEvaluationRLHFPage from './pages/LLMEvaluationRLHFPage';
+import AIVisibilityPage from './pages/AIVisibilityPage';
+import WebsiteDevelopmentPage from './pages/WebsiteDevelopmentPage';
+import AuditPage from './pages/AuditPage';
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
+import TermsAndConditionsPage from './pages/TermsAndConditionsPage';
 import FrostyWidget from './components/chat/FrostyWidget';
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+import NotFoundPage from './pages/NotFoundPage';
 
 // Loading component for page transitions
 const PageLoader = () => (
