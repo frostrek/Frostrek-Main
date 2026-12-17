@@ -15,6 +15,9 @@ const app = (
   </StrictMode>
 );
 
+// Clear prerendered HTML and Helmet head tags before mounting so React owns a clean DOM
+rootElement.innerHTML = '';
+document.head.querySelectorAll('[data-rh]').forEach((el) => el.remove());
 const root = createRoot(rootElement);
 root.render(app);
 
