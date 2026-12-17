@@ -33,6 +33,8 @@ const routes = [
   '/experience',
   '/resources/faq',
   '/resources/blog',
+  '/blog/why-ai-agents-fail-in-real-businesses',
+  '/blog/how-to-choose-ai-development-company-india',
   '/resources/case-studies',
   '/privacy-policy',
   '/terms-and-conditions',

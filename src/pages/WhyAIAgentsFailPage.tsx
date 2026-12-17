@@ -5,6 +5,13 @@ const WhyAIAgentsFailPage = () => {
     const [matched, setMatched] = useState(180);
 
     useEffect(() => {
+        if (window.location.hash) {
+            const target = document.getElementById(window.location.hash.slice(1));
+            if (target) {
+                setTimeout(() => target.scrollIntoView({ behavior: 'auto', block: 'start' }), 50);
+                return;
+            }
+        }
         window.scrollTo(0, 0);
     }, []);
 

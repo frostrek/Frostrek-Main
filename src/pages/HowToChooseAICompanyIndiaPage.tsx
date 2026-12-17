@@ -10,8 +10,8 @@ const INITIAL_SCORECARD = [
     { criterion: 'System integration', weight: 15, a: 2, b: 5, c: 4 },
     { criterion: 'Project evidence', weight: 10, a: 3, b: 5, c: 3 },
     { criterion: 'AI testing and QA', weight: 10, a: 2, b: 5, c: 4 },
-    { criterion: 'Data security and permissions', weight: 10, a: 3, b: 5, c: 4 },
-    { criterion: 'Pricing transparency', weight: 10, a: 5, b: 4, c: 3 },
+    { criterion: 'Data security and permissions', weight: 10, a: 3, b: 4, c: 4 },
+    { criterion: 'Pricing transparency', weight: 10, a: 5, b: 4, c: 4 },
     { criterion: 'Post-launch support', weight: 5, a: 3, b: 4, c: 3 },
     { criterion: 'Ownership and documentation', weight: 5, a: 3, b: 4, c: 3 },
     { criterion: 'Communication and project management', weight: 5, a: 4, b: 4, c: 3 },
@@ -36,6 +36,13 @@ const HowToChooseAICompanyIndiaPage = () => {
     const [rows, setRows] = useState(() => INITIAL_SCORECARD.map((r) => ({ ...r })));
 
     useEffect(() => {
+        if (window.location.hash) {
+            const target = document.getElementById(window.location.hash.slice(1));
+            if (target) {
+                setTimeout(() => target.scrollIntoView({ behavior: 'auto', block: 'start' }), 50);
+                return;
+            }
+        }
         window.scrollTo(0, 0);
     }, []);
 
