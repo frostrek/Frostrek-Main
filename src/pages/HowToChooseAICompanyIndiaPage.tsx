@@ -511,6 +511,11 @@ const HowToChooseAICompanyIndiaPage = () => {
                     <h2 id="cost">6. Understand AI Development Costs in India</h2>
                     <p>One of the first questions business owners ask is how much it costs to develop an AI solution in India.</p>
                     <p>The answer depends on the scope, complexity, integrations, usage levels, security requirements and ongoing support.</p>
+                    <p>
+                        Still planning your budget? Use the{' '}
+                        <a href="/blog/ai-development-cost-in-india#calculator">AI development cost calculator</a>{' '}
+                        to estimate setup, rollout and monthly costs before you request quotes.
+                    </p>
                     <p>Consider three illustrative proposals for a customer service business.</p>
                     <table className="cai-offers">
                         <thead><tr><th>Requirement</th><th>Proposal A</th><th>Proposal B</th><th>Proposal C</th></tr></thead>

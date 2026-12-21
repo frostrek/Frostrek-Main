@@ -185,8 +185,8 @@ const FAQ_THEMES = [
 ];
 
 const FAQ_CATEGORIES = [
-    { id: 'all', label: 'All Questions', count: 27 },
-    { id: 'seo', label: 'SEO & Technical', count: 8 },
+    { id: 'all', label: 'All Questions', count: 28 },
+    { id: 'seo', label: 'SEO & Technical', count: 9 },
     { id: 'geo', label: 'GEO & AI Citations', count: 7 },
     { id: 'aeo', label: 'AEO & Direct Answers', count: 5 },
     { id: 'governance', label: 'Pricing & Governance', count: 7 },
@@ -220,6 +220,7 @@ const FAQ_CATEGORY_MAP: Record<number, 'seo' | 'geo' | 'aeo' | 'governance'> = {
     25: 'governance',
     26: 'governance',
     27: 'geo',
+    28: 'seo',
 };
 
 const faqSchema = JSON.stringify({
@@ -328,7 +329,7 @@ export default function AIVisibilityPage() {
             itemType="https://schema.org/Service"
         >
             <SEO
-                title="SEO, GEO & AEO Services | AI Search Visibility | Frostrek AI"
+                title="SEO, GEO & AEO Services in Gurgaon | Frostrek AI"
                 description="SEO, GEO and AEO services for Google and AI search: technical SEO, content, answer optimisation, audits and monthly management. Request a free initial audit."
                 path="/solutions/ai-visibility"
                 keywords="SEO GEO AEO services, generative engine optimization services, answer engine optimization agency, AI visibility audit, technical SEO, React Next.js SEO"
@@ -387,7 +388,7 @@ export default function AIVisibilityPage() {
                                 From site audit to implementation and monthly improvement
                             </h2>
                             <p className="text-xs sm:text-sm md:text-base text-gray-600 leading-relaxed font-normal">
-                                Build a more discoverable, useful and credible online presence. Frostrek AI brings together technical SEO, clear answer-focused content, AI search research and ongoing measurement for businesses in India and international markets. Every engagement has a documented scope, defined owners and realistic reporting.
+                                Based in Gurugram (Gurgaon), Frostrek AI helps businesses understand how customers discover them through Google Search, Google Maps and AI platforms such as ChatGPT, Gemini and Perplexity. We combine technical SEO, local search optimisation, AI visibility research and content improvements for Indian and international businesses.
                             </p>
                         </div>
 
@@ -703,6 +704,29 @@ export default function AIVisibilityPage() {
                 </div>
             </section>
 
+            {/* ────────────────────── SECTION 2.5 ── HOW CUSTOMERS FIND YOUR BUSINESS IN GURUGRAM (SVC-02) ────────────────────── */}
+            <section
+                aria-label="How Customers Find Your Business in Gurugram"
+                className="py-12 bg-white relative z-10 border-t border-gray-100"
+            >
+                <div className="container mx-auto px-4 md:px-6 max-w-4xl">
+                    <div className="rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-7 sm:p-10 shadow-xs space-y-4">
+                        <div className="inline-block rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900">
+                            Illustrative example — not a client result.
+                        </div>
+                        <h2 className="font-serif text-2xl sm:text-3xl text-[#2D6A4F] font-bold">
+                            How Customers Find Your Business in Gurugram
+                        </h2>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            Imagine a manufacturer in Gurugram looking for a software development partner. The buyer might search Google for “custom software development company in Gurgaon”, explore nearby providers on Google Maps or ask ChatGPT to recommend suitable companies.
+                        </p>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            We check these discovery paths separately to identify where your business appears, which competitors are mentioned and which sources support their recommendations.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
             {/* ────────────────────── SECTION 5 ── INDUSTRIES SERVED (Order 44) ────────────────────── */}
             <section
                 aria-label="Industries we work with"
@@ -804,6 +828,17 @@ export default function AIVisibilityPage() {
                                 </p>
                             </div>
                         </div>
+
+                        <p className="mt-8 text-sm sm:text-base text-gray-700 leading-relaxed">
+                            Use our{' '}
+                            <a
+                                href="/blog/shopify-ai-search-visibility-india#scorecard"
+                                className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                            >
+                                Shopify AI search visibility scorecard
+                            </a>{' '}
+                            to check whether shoppers reach the right variant at the advertised price.
+                        </p>
                     </div>
                 </div>
             </section>
@@ -1224,7 +1259,7 @@ export default function AIVisibilityPage() {
                             className="block w-full font-serif text-3xl md:text-4xl lg:text-5xl text-[#2D6A4F] leading-[1.15] tracking-[-0.01em]"
                             type="chars" stagger={0.015} once={false}
                         >
-                            27 Common Questions & Honest Answers
+                            28 Common Questions & Honest Answers
                         </SplitTextReveal>
                         <p className="max-w-2xl mx-auto text-sm sm:text-base text-gray-500 mt-4 leading-relaxed">
                             Practical, human-useful answers regarding search engines, generative AI citations, and our implementation process.

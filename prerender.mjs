@@ -35,6 +35,8 @@ const routes = [
   '/resources/blog',
   '/blog/why-ai-agents-fail-in-real-businesses',
   '/blog/how-to-choose-ai-development-company-india',
+  '/blog/shopify-ai-search-visibility-india',
+  '/blog/ai-development-cost-in-india',
   '/resources/case-studies',
   '/privacy-policy',
   '/terms-and-conditions',

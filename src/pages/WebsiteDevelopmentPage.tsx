@@ -157,6 +157,10 @@ const OUR_PROCESS = [
 
 const APPROVED_FAQS = [
     {
+        q: 'Do you provide website development services in Gurgaon?',
+        a: 'Yes. Frostrek AI is based in Sector 62, Gurugram (Gurgaon). We offer business website development, Shopify customization, custom ecommerce development and website redesign. The project scope depends on your content, functionality, integrations and ongoing support requirements.',
+    },
+    {
         q: 'Can you build a personal website or portfolio?',
         a: 'Yes. We can plan a personal website around your work, profile and audience. Depending on the project, it can include portfolio pages, case studies, a blog and a contact form.',
     },
@@ -461,7 +465,7 @@ const WebsiteDevelopmentPage = () => {
             </div>
 
             <SEO
-                title="Website Design & Development Services | Frostrek AI"
+                title="Website Development Company in Gurgaon | Frostrek AI"
                 description="Frostrek AI designs and develops personal websites, business websites and online stores. Explore website redesign, Shopify development and ongoing support."
                 keywords="website design and development services, business website design, website redesign services, personal website design services, ecommerce website development, Shopify store development, Shopify website design, Shopify theme customization, AI product website design, 3D-inspired website design, website motion design, website development services, website design company India, custom ecommerce development, corporate website development, Frostrek web development"
                 canonicalUrl="https://www.frostrek.com/solutions/website-development"
@@ -595,7 +599,7 @@ const WebsiteDevelopmentPage = () => {
                             className="text-base md:text-lg mb-10 max-w-3xl mx-auto leading-relaxed text-gray-600 font-normal"
                             itemProp="description"
                         >
-                            Build a personal website, launch a business website, redesign an existing site or create an online store with Frostrek AI. We plan the pages around what your customers need to find and what you want them to do, from exploring a service to sending an enquiry or buying a product.
+                            Frostrek AI is a website development company based in Gurugram (Gurgaon), India. We design and build business websites, Shopify stores, custom ecommerce platforms and personal portfolios. We also redesign existing websites around how customers discover your services, explore products and make enquiries.
                         </p>
 
                         {/* Approved Primary CTA */}
@@ -754,6 +758,41 @@ const WebsiteDevelopmentPage = () => {
                 </div>
             </section>
 
+            {/* ═══════ SECTION 3.5 — WEBSITE DEVELOPMENT FOR GURUGRAM & DELHI NCR (SVC-01) ═══════ */}
+            <section
+                aria-label="Website Development for Businesses in Gurugram and Delhi NCR"
+                className="py-16 lg:py-20 bg-white relative z-10 border-t border-gray-100"
+            >
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl">
+                    <div className="rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-8 sm:p-12 shadow-xs">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#C8E6DA] text-[#2D6A4F] text-xs font-bold uppercase tracking-wider mb-4">
+                            Gurugram &amp; Delhi NCR
+                        </div>
+                        <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-[#2D6A4F] font-bold mb-5">
+                            Website Development for Businesses in Gurugram and Delhi NCR
+                        </h2>
+                        <div className="space-y-4 text-sm sm:text-base text-gray-600 leading-relaxed mb-8">
+                            <p>
+                                From our office in Sector 62, Gurugram, we work with businesses that need a new website, an improved online store or a better way to manage customer enquiries.
+                            </p>
+                            <p>
+                                A service business may need dedicated service pages and enquiry forms. A retail brand may need a Shopify storefront with product collections and checkout. A manufacturer or distributor may need a searchable catalogue, quotation requests or a custom ordering workflow.
+                            </p>
+                            <p>
+                                We review your business requirements, existing systems and customer journey before recommending an approach.
+                            </p>
+                        </div>
+                        <a
+                            href="/contact"
+                            className="group inline-flex items-center gap-2.5 px-7 py-3.5 bg-[#2D6A4F] text-white rounded-full font-medium text-sm sm:text-base transition-all hover:bg-[#1B4332] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
+                        >
+                            Discuss Your Website Project
+                            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                        </a>
+                    </div>
+                </div>
+            </section>
+
             {/* ═══════ SECTION 4 — WHICH APPROACH FITS YOUR STORE? ═══════ */}
             <section
                 aria-label="Which Approach Fits Your Store"
@@ -824,6 +863,16 @@ const WebsiteDevelopmentPage = () => {
                         </p>
                         <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
                             <strong className="text-gray-900">Need both?</strong> Shopify can support retail and wholesale in one store or in separate stores. Frostrek AI reviews your buyer accounts, pricing rules, order process and integrations before recommending a Shopify setup or a custom-built ordering website.
+                        </p>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            Before changing your storefront,{' '}
+                            <a
+                                href="/blog/shopify-ai-search-visibility-india#audit-example"
+                                className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                            >
+                                audit one Shopify collection and three product pages
+                            </a>{' '}
+                            for size, stock and pricing mismatches.
                         </p>
                     </div>
 
@@ -1387,6 +1436,50 @@ const WebsiteDevelopmentPage = () => {
                             })}
                         </div>
                     )}
+                </div>
+            </section>
+
+            {/* ═══════ SECTION 8.5 — RELATED SERVICES (SVC-01) ═══════ */}
+            <section
+                aria-label="Extend Your Website with AI and Automation"
+                className="py-14 bg-white relative z-10 border-t border-gray-100"
+            >
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl">
+                    <h2 className="font-serif text-2xl sm:text-3xl text-[#2D6A4F] font-bold mb-6 text-center">
+                        Extend Your Website with AI and Automation
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div className="rounded-2xl border border-[#FEE2E2] bg-[#FEF2F2]/60 p-6">
+                            <h3 className="font-serif text-lg font-bold text-gray-900 mb-2">
+                                <Link to="/solutions/ai-agents" className="text-[#2D6A4F] underline hover:text-[#1B4332]">
+                                    AI Agents
+                                </Link>
+                            </h3>
+                            <p className="text-sm text-gray-600 leading-relaxed">
+                                Automate customer support and enquiries.
+                            </p>
+                        </div>
+                        <div className="rounded-2xl border border-[#BAE6FD] bg-[#F0F9FF]/60 p-6">
+                            <h3 className="font-serif text-lg font-bold text-gray-900 mb-2">
+                                <Link to="/solutions/custom-software-ai-integration" className="text-[#2D6A4F] underline hover:text-[#1B4332]">
+                                    Custom Software
+                                </Link>
+                            </h3>
+                            <p className="text-sm text-gray-600 leading-relaxed">
+                                Connect your website with CRM and business systems.
+                            </p>
+                        </div>
+                        <div className="rounded-2xl border border-[#BBF7D0] bg-[#F0FDF4]/60 p-6">
+                            <h3 className="font-serif text-lg font-bold text-gray-900 mb-2">
+                                <Link to="/solutions/ai-visibility" className="text-[#2D6A4F] underline hover:text-[#1B4332]">
+                                    SEO, GEO &amp; AEO
+                                </Link>
+                            </h3>
+                            <p className="text-sm text-gray-600 leading-relaxed">
+                                Improve discoverability across search engines and AI platforms.
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </section>
 

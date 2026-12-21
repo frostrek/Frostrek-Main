@@ -258,6 +258,10 @@ const FAQS = [
     {
         q: 'How do you address AI risks and human oversight?',
         a: 'We identify decision boundaries, access controls, approval needs, exception paths and evaluation criteria during scoping. High-impact decisions should not be automated without suitable review and controls.'
+    },
+    {
+        q: 'Do you provide AI consulting services in Gurgaon?',
+        a: 'Yes. Frostrek AI is based in Sector 62, Gurugram (Gurgaon). We help businesses assess AI readiness, identify suitable automation opportunities and plan implementation. Depending on the agreed scope, we can also support pilot development and integration with existing business systems.'
     }
 ];
 
@@ -453,7 +457,7 @@ export default function AIConsultingPage() {
             itemType="https://schema.org/Service"
         >
             <SEO
-                title="AI Consulting & Implementation Roadmaps | Frostrek AI"
+                title="AI Consulting Company in Gurgaon | AI Strategy & Implementation | Frostrek AI"
                 description="Assess AI opportunities, data readiness and pilot scope with Frostrek AI. Get an implementation roadmap with criteria for deciding what to scale."
                 path="/solutions/ai-consulting"
                 keywords="AI consulting, AI implementation roadmap, AI strategy for business, AI opportunity assessment, CRM ERP AI integration, Frostrek AI"
@@ -503,7 +507,7 @@ export default function AIConsultingPage() {
                         {/* Approved Public Intro Copy */}
                         <div className="text-sm sm:text-base md:text-lg text-gray-600 leading-relaxed mb-8 max-w-3xl space-y-4">
                             <p>
-                                Your business does not need another generic AI demo. It needs clarity on which workflows are worth improving, what data and systems are ready, where human oversight matters, and how to move from an idea to a tested solution. Frostrek AI helps businesses assess AI opportunities, prioritize feasible use cases, and define a practical path to implementation.
+                                Frostrek AI is an AI consulting company based in Gurugram (Gurgaon), India. We help businesses identify practical AI opportunities, assess data readiness, prioritise automation use cases and develop an implementation roadmap aligned with their existing systems and business goals.
                             </p>
                             <p className="text-xs sm:text-sm md:text-base text-gray-500">
                                 For international SMEs and mid-sized businesses, we offer a practical path from opportunity assessment and AI strategy to custom development, CRM or ERP integration, deployment and support. Enterprise teams can engage Frostrek for scoped AI programs and specialist engineering delivery.
@@ -588,6 +592,45 @@ export default function AIConsultingPage() {
                             );
                         })}
                     </div>
+                </div>
+            </section>
+
+            {/* ══════════════ SECTION 2.2: AI CONSULTING FOR GURUGRAM & DELHI NCR (SVC-05) ══════════════ */}
+            <section aria-label="AI Consulting for Businesses in Gurugram and Delhi NCR" className="py-16 bg-white relative z-10 border-b border-gray-100">
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl space-y-6">
+                    <div className="max-w-3xl">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F5EE] text-[#2D6A4F] text-xs font-bold uppercase tracking-wider mb-3">
+                            Gurugram &amp; Delhi NCR
+                        </div>
+                        <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-[#2D6A4F] font-bold mb-4">
+                            AI Consulting for Businesses in Gurugram and Delhi NCR
+                        </h2>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            Different industries face different challenges when adopting AI. We help businesses evaluate where AI could improve existing operations, what information is required and which decisions should remain under human supervision.
+                        </p>
+                    </div>
+
+                    <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-2xs">
+                        <table className="w-full text-left border-collapse text-sm">
+                            <thead className="bg-[#F4FAF7] text-[#2D6A4F]">
+                                <tr>
+                                    <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">Industry</th>
+                                    <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">Illustrative consulting opportunities</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100 text-gray-700">
+                                <tr><td className="px-5 py-3 font-semibold text-gray-900">Manufacturing</td><td className="px-5 py-3">Production reporting and operational exception analysis</td></tr>
+                                <tr><td className="px-5 py-3 font-semibold text-gray-900">Ecommerce</td><td className="px-5 py-3">Customer support automation and product discovery</td></tr>
+                                <tr><td className="px-5 py-3 font-semibold text-gray-900">Real Estate</td><td className="px-5 py-3">Enquiry qualification and follow-up workflows</td></tr>
+                                <tr><td className="px-5 py-3 font-semibold text-gray-900">Logistics</td><td className="px-5 py-3">Document processing and shipment exception monitoring</td></tr>
+                                <tr><td className="px-5 py-3 font-semibold text-gray-900">Professional Services</td><td className="px-5 py-3">Knowledge retrieval and document review</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-gray-500 italic">
+                        These examples illustrate potential consulting opportunities. Feasibility depends on available data, system access and business requirements.
+                    </p>
                 </div>
             </section>
 

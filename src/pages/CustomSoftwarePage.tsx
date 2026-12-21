@@ -186,6 +186,10 @@ const FAQS = [
     {
         q: 'Can my business work with Frostrek AI remotely from Rajasthan or Gujarat?',
         a: 'If your business is based in Jaipur, Udaipur, Surat, or elsewhere in Rajasthan or Gujarat, tell us what you need help with, such as tracking orders, managing inventory, or automating manual work. We can discuss your requirements and whether remote delivery fits your project.'
+    },
+    {
+        q: 'Can you develop custom software for businesses in Gurgaon?',
+        a: 'Yes. Frostrek AI is based in Sector 62, Gurugram (Gurgaon). We develop custom business applications and can integrate them with existing CRM, ERP and other approved systems. We begin by understanding your current workflow, identifying integration requirements and defining the project scope.'
     }
 ];
 
@@ -383,7 +387,7 @@ export default function CustomSoftwarePage() {
             itemType="https://schema.org/Service"
         >
             <SEO
-                title="Custom Software Development & AI Integration | Frostrek AI"
+                title="Custom Software Development Company in Gurgaon | Frostrek AI"
                 description="Plan and build software for business workflows with Frostrek AI. Scope dashboards, internal tools, integrations, testing and ongoing support."
                 path="/solutions/custom-software-ai-integration"
                 keywords="custom software development, AI integration, business portals, operational dashboards, CRM ERP integration, API development, Frostrek AI"
@@ -433,7 +437,7 @@ export default function CustomSoftwarePage() {
                         {/* Approved Public Intro Copy */}
                         <div className="software-hero-el text-sm sm:text-base md:text-lg text-gray-600 leading-relaxed mb-8 max-w-3xl space-y-4">
                             <p>
-                                When teams rely on disconnected tools, manual spreadsheet updates or workarounds between departments, important work becomes harder to track and scale. Frostrek AI designs and develops custom business software that fits your workflows, connects approved systems and makes room for AI where it adds practical value.
+                                Frostrek AI is a custom software development company based in Gurugram (Gurgaon), India. We build business applications, internal dashboards, customer portals and AI-enabled software that connect existing systems and simplify day-to-day operations.
                             </p>
                             <p className="text-xs sm:text-sm md:text-base text-gray-500">
                                 We handle both custom software development and AI integration—from internal dashboards and customer portals to CRM- and ERP-connected workflows and AI-enabled features. Our team can support requirements, design, development, quality assurance and deployment, with support arrangements agreed upfront.
@@ -517,6 +521,45 @@ export default function CustomSoftwarePage() {
                             );
                         })}
                     </div>
+                </div>
+            </section>
+
+            {/* ══════════════ SECTION 2.2: CUSTOM SOFTWARE FOR GURUGRAM & DELHI NCR (SVC-03) ══════════════ */}
+            <section aria-label="Custom Software for Businesses in Gurugram and Delhi NCR" className="py-16 bg-white relative z-10 border-b border-gray-100">
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl space-y-6">
+                    <div className="max-w-3xl">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F5EE] text-[#2D6A4F] text-xs font-bold uppercase tracking-wider mb-3">
+                            Gurugram &amp; Delhi NCR
+                        </div>
+                        <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-[#2D6A4F] font-bold mb-4">
+                            Custom Software for Businesses in Gurugram and Delhi NCR
+                        </h2>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            Businesses across Gurugram and Delhi NCR often manage operations through multiple applications, spreadsheets and disconnected business systems. Frostrek AI helps assess these workflows and develop software around specific operational requirements.
+                        </p>
+                    </div>
+
+                    <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-2xs">
+                        <table className="w-full text-left border-collapse text-sm">
+                            <thead className="bg-[#F4FAF7] text-[#2D6A4F]">
+                                <tr>
+                                    <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">Business type</th>
+                                    <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">Illustrative software requirements</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100 text-gray-700">
+                                <tr><td className="px-5 py-3 font-semibold text-gray-900">Manufacturing</td><td className="px-5 py-3">Production monitoring and inventory dashboards</td></tr>
+                                <tr><td className="px-5 py-3 font-semibold text-gray-900">Ecommerce</td><td className="px-5 py-3">Order management and fulfilment integration</td></tr>
+                                <tr><td className="px-5 py-3 font-semibold text-gray-900">Real Estate</td><td className="px-5 py-3">Lead tracking and sales workflows</td></tr>
+                                <tr><td className="px-5 py-3 font-semibold text-gray-900">Distribution</td><td className="px-5 py-3">Dealer portals and bulk ordering</td></tr>
+                                <tr><td className="px-5 py-3 font-semibold text-gray-900">Professional Services</td><td className="px-5 py-3">Client portals and approval workflows</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-gray-500 italic">
+                        These are illustrative use cases. Features and integrations depend on project requirements and available system access.
+                    </p>
                 </div>
             </section>
 
@@ -882,6 +925,24 @@ export default function CustomSoftwarePage() {
                             })}
                         </div>
                     )}
+                </div>
+            </section>
+
+            {/* ══════════════ SECTION 6.5: RELATED WEBSITE DEVELOPMENT LINK (SVC-03) ══════════════ */}
+            <section aria-label="Explore Related AI and Development Services" className="py-10 bg-white relative z-10 border-t border-gray-100">
+                <div className="container mx-auto px-4 md:px-6 max-w-4xl">
+                    <div className="rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                            <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F] mb-1.5">
+                                Explore Related AI and Development Services
+                            </h2>
+                            <p className="text-sm text-gray-600">
+                                <Link to="/solutions/website-development" className="font-semibold text-[#2D6A4F] underline hover:text-[#1B4332]">
+                                    Website Development
+                                </Link> — Connect customer-facing websites with business applications.
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </section>
 

@@ -683,6 +683,12 @@ export const ALL_26_FAQS: FAQItem[] = [
     answer: 'There is no guaranteed timeframe. Search crawling, competition, site quality and AI response variation all affect outcomes. We provide a practical plan and measured checkpoints.',
     cluster: 'Trust',
   },
+  {
+    id: 28,
+    question: 'Can you check whether my business appears in Google and AI searches in Gurgaon?',
+    answer: 'Yes. We can compare relevant searches using both Gurgaon and Gurugram, review your Google Business Profile and examine selected AI-generated answers. We report search appearances, brand mentions and clickable citations separately, then recommend improvements based on the findings.',
+    cluster: 'Local SEO',
+  },
 ];
 
 export const PROCESS_STAGES: ProcessStage[] = [

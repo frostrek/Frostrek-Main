@@ -1,11 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Plus, Minus, HelpCircle } from 'lucide-react';
 import CuteBackground from '../components/ui/CuteBackground';
 import SpotlightCard from '../components/ui/SpotlightCard';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
@@ -352,7 +352,32 @@ const TECH_STACK_MARQUEE = [
     { category: 'Infrastructure', name: 'Kubernetes', image: '/techstack/Kubernetes.svg' },
 ];
 
+const LOCAL_FAQS = [
+    {
+        q: 'How much does AI agent development cost in Gurgaon?',
+        a: 'AI agent development costs depend on the number of workflows, communication channels, expected conversation volume, CRM or ERP integrations, language requirements and human escalation rules. Hosting, model usage and ongoing support may also affect operating costs. We assess these requirements before recommending a project scope.',
+    },
+    {
+        q: 'Can you integrate an AI agent with our existing customer support system?',
+        a: 'Yes, where the required APIs and permissions are available. An AI agent can retrieve approved customer information, record interactions, create support tickets and transfer complex requests to your team.',
+    },
+];
+
 export default function AIAgentsPage() {
+    const [openFaq, setOpenFaq] = useState<number | null>(null);
+
+    const faqSchema = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: LOCAL_FAQS.map((item) => ({
+            '@type': 'Question',
+            name: item.q,
+            acceptedAnswer: {
+                '@type': 'Answer',
+                text: item.a,
+            },
+        })),
+    });
     const heroRef = useRef<HTMLDivElement>(null);
     const buildRef = useRef<HTMLDivElement>(null);
     const capabilitiesRef = useRef<HTMLDivElement>(null);
@@ -430,9 +455,10 @@ export default function AIAgentsPage() {
     return (
         <div className="bg-brand-light-bg min-h-screen pt-24 font-body text-primary overflow-x-hidden">
             <SEO
-                title="AI Agent Development & Workflow Integration | Frostrek AI"
+                title="AI Agent Development Company in Gurgaon | Frostrek AI"
                 description="Scope AI agents for business workflows with Frostrek AI, including knowledge sources, system integrations, human handoff and testing."
                 path="/solutions/ai-agents"
+                schema={[faqSchema]}
             />
             <Helmet>
                 <link
@@ -473,7 +499,7 @@ export default function AIAgentsPage() {
                             className="text-base md:text-lg text-gray-600 leading-relaxed mb-10 max-w-3xl font-medium"
                             itemProp="description"
                         >
-                            We design autonomous AI agents capable of reasoning, planning, and executing complex workflows. Built for enterprise teams, our agents automate customer support, qualify sales leads, and streamline internal operations. Connected securely to your APIs, they resolve queries instantly without human intervention.
+                            We build AI agents for customer support, sales and business operations. Our agents can answer routine enquiries, qualify leads, retrieve approved information and complete defined tasks across connected business systems. Sensitive requests and exceptions can be routed to your team for human review.
                         </p>
 
                         <p className="text-sm md:text-base text-gray-600 leading-relaxed mb-10 max-w-3xl">
@@ -884,6 +910,44 @@ export default function AIAgentsPage() {
                 </div>
             </section>
 
+            {/* ═══════ SECTION 7.5 — AI AGENT DEVELOPMENT FOR GURGAON & DELHI NCR (SVC-06) ═══════ */}
+            <section aria-label="AI Agent Development for Businesses in Gurgaon and Delhi NCR" className="py-16 bg-white relative z-10 border-t border-gray-100">
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl space-y-6">
+                    <div className="max-w-3xl">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F5EE] text-[#2D6A4F] text-xs font-bold uppercase tracking-wider mb-3">
+                            Gurgaon &amp; Delhi NCR
+                        </div>
+                        <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-[#2D6A4F] font-bold mb-4">
+                            AI Agent Development for Businesses in Gurgaon and Delhi NCR
+                        </h2>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            Whether you manage an ecommerce store, a real estate sales team or a manufacturing business, the right AI agent depends on the workflow you want to improve. Frostrek AI helps businesses identify suitable tasks, confirm system access and define when human intervention is required.
+                        </p>
+                    </div>
+
+                    <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-2xs">
+                        <table className="w-full text-left border-collapse text-sm">
+                            <thead className="bg-[#F4FAF7] text-[#2D6A4F]">
+                                <tr>
+                                    <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">Business</th>
+                                    <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">Illustrative AI agent application</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100 text-gray-700">
+                                <tr><td className="px-5 py-3 font-semibold text-gray-900">Ecommerce</td><td className="px-5 py-3">Order enquiries and support ticket routing</td></tr>
+                                <tr><td className="px-5 py-3 font-semibold text-gray-900">Real Estate</td><td className="px-5 py-3">Lead qualification and appointment scheduling</td></tr>
+                                <tr><td className="px-5 py-3 font-semibold text-gray-900">Manufacturing</td><td className="px-5 py-3">Dealer enquiries and order status assistance</td></tr>
+                                <tr><td className="px-5 py-3 font-semibold text-gray-900">Professional Services</td><td className="px-5 py-3">Enquiry handling and meeting coordination</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-gray-500 italic">
+                        These are illustrative applications. Actual capabilities depend on approved integrations, data access and business rules.
+                    </p>
+                </div>
+            </section>
+
             {/* ═══════ SECTION 8 — HOW WE BUILD IT ═══════ */}
             <section className="py-16 lg:py-24 bg-white relative z-10 overflow-hidden">
                 <div className="container mx-auto px-4 md:px-6 max-w-7xl">
@@ -970,6 +1034,49 @@ export default function AIAgentsPage() {
                                 </div>
                             </div>
                         ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* ═══════ SECTION 9.5 — FREQUENTLY ASKED QUESTIONS (SVC-06) ═══════ */}
+            <section aria-label="Frequently Asked Questions" className="py-16 lg:py-20 bg-white relative z-10 border-t border-gray-100">
+                <div className="container mx-auto px-4 md:px-6 max-w-4xl">
+                    <div className="text-center mb-10">
+                        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#E8F5EE] text-[#2D6A4F] text-xs font-bold uppercase tracking-wider mb-3">
+                            <HelpCircle className="w-3.5 h-3.5" />
+                            Got Questions?
+                        </div>
+                        <h2 className="font-serif text-3xl md:text-4xl text-[#2D6A4F] font-bold">
+                            Frequently Asked Questions
+                        </h2>
+                    </div>
+
+                    <div className="space-y-4">
+                        {LOCAL_FAQS.map((faq, idx) => {
+                            const isOpen = openFaq === idx;
+                            return (
+                                <div key={faq.q} className="rounded-2xl border border-[#C8E6DA] bg-white shadow-2xs overflow-hidden">
+                                    <button
+                                        type="button"
+                                        onClick={() => setOpenFaq(isOpen ? null : idx)}
+                                        aria-expanded={isOpen}
+                                        className="w-full px-6 py-5 flex items-center justify-between gap-4 text-left focus:outline-none"
+                                    >
+                                        <span className="font-serif text-base sm:text-lg font-bold text-gray-900">
+                                            {faq.q}
+                                        </span>
+                                        <span className="w-8 h-8 rounded-full border border-[#C8E6DA] bg-[#F4FAF7] text-[#2D6A4F] flex items-center justify-center flex-shrink-0">
+                                            {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                                        </span>
+                                    </button>
+                                    {isOpen && (
+                                        <div className="px-6 pb-6 text-sm sm:text-base text-gray-600 leading-relaxed">
+                                            {faq.a}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
             </section>

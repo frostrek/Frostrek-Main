@@ -244,7 +244,7 @@ const DOMAIN_BENCH = [
     {
         domain: 'Multilingual & Localization',
         coverage: 'Cross-lingual nuance, idiomatic accuracy, cultural sensitivity',
-        details: 'Native language speakers evaluate translated reasoning, dialect integrity, and contextual appropriateness across global enterprise deployments.',
+        details: 'Our reviewers evaluate English and Hindi AI responses for factual accuracy, clarity, natural language use, contextual relevance and instruction following. Evaluation criteria are agreed for each project, including how to handle ambiguous responses and language-specific errors.',
         icon: Sparkles,
         bg: 'bg-[#FFF7ED]',
         border: 'border-[#FFEDD5]',
@@ -329,6 +329,14 @@ const FAQS = [
     {
         q: 'How do you evaluate AI answers for customer support?',
         a: 'We review sample replies against your support policies and help articles. Reviewers check whether the answer is accurate, gives the customer the right next step, and hands the request to a person when the policy requires it. If preference data is in scope, reviewers compare two replies and record which one better meets the agreed criteria and why.',
+    },
+    {
+        q: 'Do you provide human LLM evaluation services in Gurgaon, India?',
+        a: 'Yes. Frostrek AI is based in Sector 62, Gurugram (Gurgaon), India. We support human evaluation of AI-generated responses, preference ranking, factual verification and dataset quality review. Projects can be scoped around your evaluation guidelines, approved reference material and required output format.',
+    },
+    {
+        q: 'Can you evaluate AI-generated answers in both Hindi and English?',
+        a: 'Yes. We can evaluate responses in Hindi and English against agreed criteria such as correctness, relevance, clarity, tone and adherence to instructions. Reviewers can also compare alternative responses and document why one answer is preferred.',
     },
 ];
 
@@ -616,8 +624,11 @@ const LLMEvaluationRLHFPage = () => {
                             </SplitTextReveal>
 
                             {/* Rich, authoritative answer-first explanation */}
-                            <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl mb-8 font-medium">
+                            <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl mb-4 font-medium">
                                 Frostrek AI provides human-led LLM evaluation, RLHF preference ranking and supervised fine-tuning data support. Our reviewers assess model responses against agreed source material and evaluation criteria to identify factual errors, unsupported claims and instruction-following failures before deployment.
+                            </p>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed max-w-2xl mb-8">
+                                Based in Gurugram (Gurgaon), India, Frostrek AI provides human-led LLM evaluation and preference data services for AI companies and enterprise teams. We support English and Hindi evaluation projects, including response comparison, factual accuracy checks and instruction-following assessment.
                             </p>
 
                             {/* Primary CTA + Secondary Anchor */}

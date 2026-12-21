@@ -151,6 +151,30 @@ const BlogIndexPage = () => {
                                 image: '/human_in_loop_4_1782710063950.png',
                                 color: RESOURCE_COLORS[1],
                             },
+                            {
+                                id: 'shopify-ai-search-visibility-india',
+                                to: '/blog/shopify-ai-search-visibility-india',
+                                category: 'ECOMMERCE GUIDE',
+                                date: 'DEC 17, 2026',
+                                readTime: '9 MIN READ',
+                                title: 'Shopify AI Search Visibility for Indian Stores',
+                                excerpt: 'Check how your Shopify products appear in Google and ChatGPT. Use a six-point scorecard to catch wrong variants, prices and stock before shoppers reach the cart.',
+                                author: 'Frostrek AI',
+                                image: '/ecommerce-dashboard.png',
+                                color: RESOURCE_COLORS[2],
+                            },
+                            {
+                                id: 'ai-development-cost-in-india',
+                                to: '/blog/ai-development-cost-in-india',
+                                category: 'BUYER GUIDE',
+                                date: 'DEC 17, 2026',
+                                readTime: '10 MIN READ',
+                                title: 'How Much Does AI Development Cost in India?',
+                                excerpt: 'Compare AI consulting, agents, document processing and LLM data costs in India. Estimate setup, rollout and monthly costs with six editable examples.',
+                                author: 'Frostrek AI',
+                                image: '/dashboard_solutions.png',
+                                color: RESOURCE_COLORS[3],
+                            },
                         ].map((item) => (
                             <Link key={item.id} to={item.to}>
                                 <motion.div

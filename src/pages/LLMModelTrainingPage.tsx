@@ -99,7 +99,7 @@ const LLMModelTrainingPage = () => {
     return (
         <div className="relative min-h-screen bg-white text-[#2D6A4F] font-body">
             <SEO
-                title="LLM Training Services & Fine-Tuning Support | Frostrek AI"
+                title="LLM Training Data & RLHF Services in India | Frostrek AI"
                 description="LLM training services for domain-specific tasks. Scope SFT datasets, human preference review and model fine-tuning support with Frostrek AI."
                 keywords="custom LLM fine-tuning, enterprise RLHF alignment, supervised fine-tuning data, RAG implementation, model red-teaming, LoRA QLoRA training, open-source LLM deployment, domain-specific AI"
                 path="/solutions/llm-model-training"
@@ -143,6 +143,14 @@ const LLMModelTrainingPage = () => {
                                     "@type": "Answer",
                                     "text": "Start with representative examples of the tasks your model should handle and the responses you want it to produce. For each task, include the input, an expected response and the criteria reviewers should use to assess it. Set aside a separate sample to evaluate the model after fine-tuning."
                                 }
+                            },
+                            {
+                                "@type": "Question",
+                                "name": "Can Frostrek provide a managed AI training data team in India?",
+                                "acceptedAnswer": {
+                                    "@type": "Answer",
+                                    "text": "Yes. Our team is based in Gurugram, India. We support English and Hindi annotation, supervised fine-tuning data preparation and human preference evaluation. Team size, reviewer qualifications, delivery timelines and quality requirements are agreed before a project begins."
+                                }
                             }
                         ]
                     })
@@ -181,10 +189,13 @@ const LLMModelTrainingPage = () => {
 
                         {/* Answer-First SEO Subtext */}
                         <p
-                            className="text-base md:text-lg mb-10 max-w-3xl mx-auto leading-relaxed text-gray-600 font-medium"
+                            className="text-base md:text-lg mb-5 max-w-3xl mx-auto leading-relaxed text-gray-600 font-medium"
                             itemProp="description"
                         >
                             Frostrek AI prepares supervised fine-tuning data and human preference comparisons for domain-specific AI tasks. We agree the task examples, expected responses and review criteria with your team. Where model fine-tuning is included, we scope the model, access requirements, evaluation and handover before the training run.
+                        </p>
+                        <p className="text-sm md:text-base mb-10 max-w-3xl mx-auto leading-relaxed text-gray-600">
+                            Based in Gurugram (Gurgaon), India, Frostrek AI provides managed training data and human feedback services for AI companies, research teams and enterprise technology providers. Our teams support English and Hindi projects across data annotation, response comparison and domain-specific evaluation.
                         </p>
 
                         {/* CTA buttons */}
@@ -391,6 +402,40 @@ const LLMModelTrainingPage = () => {
                         </p>
                         <p className="text-sm md:text-base text-gray-500 leading-relaxed">
                             Projects involving regulated or specialist domains require a separate review of expertise, data access and applicable requirements.
+                        </p>
+                    </div>
+
+                    {/* ═══════ MANAGED AI TRAINING TEAMS IN INDIA (SVC-04) ═══════ */}
+                    <div className="border-t border-gray-200 pt-12 space-y-6">
+                        <div className="text-center max-w-3xl mx-auto">
+                            <h2 className="font-serif text-3xl md:text-4xl text-[#2D6A4F] leading-[1.15] mb-3">
+                                Managed AI Training Teams in India
+                            </h2>
+                            <p className="text-base md:text-lg text-gray-600 leading-relaxed">
+                                Frostrek AI supports organisations that need trained human reviewers for structured AI data projects. We can scope reviewer selection, task-specific onboarding and quality checks around your project requirements.
+                            </p>
+                        </div>
+
+                        <div className="max-w-3xl mx-auto overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-2xs">
+                            <table className="w-full text-left border-collapse text-sm">
+                                <thead className="bg-[#F4FAF7] text-[#2D6A4F]">
+                                    <tr>
+                                        <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">Capability</th>
+                                        <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">Available support</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100 text-gray-700">
+                                    <tr><td className="px-5 py-3 font-semibold text-gray-900">Languages</td><td className="px-5 py-3">English and Hindi</td></tr>
+                                    <tr><td className="px-5 py-3 font-semibold text-gray-900">Technical expertise</td><td className="px-5 py-3">Python, NumPy and software engineering</td></tr>
+                                    <tr><td className="px-5 py-3 font-semibold text-gray-900">Human feedback</td><td className="px-5 py-3">Response comparison and preference ranking</td></tr>
+                                    <tr><td className="px-5 py-3 font-semibold text-gray-900">Domain-specific tasks</td><td className="px-5 py-3">Reviewer selection based on project requirements</td></tr>
+                                    <tr><td className="px-5 py-3 font-semibold text-gray-900">Engagement models</td><td className="px-5 py-3">Hourly and per-task delivery</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p className="max-w-3xl mx-auto text-center text-sm sm:text-base text-gray-700 font-medium">
+                            Our Gurugram operation includes 200 full-time AI trainers and workspace capacity for 200 people. Project allocation depends on reviewer qualifications and availability.
                         </p>
                     </div>
 
@@ -609,14 +654,27 @@ const LLMModelTrainingPage = () => {
                         </h2>
                     </div>
 
-                    <div className="bg-white border border-[#2D6A4F]/20 rounded-2xl p-6 md:p-8 shadow-sm" itemScope itemProp="mainEntity" itemType="https://schema.org/Question">
-                        <h3 className="font-serif text-lg md:text-xl font-bold text-gray-900 mb-3" itemProp="name">
-                            What training data do I need before fine-tuning an LLM?
-                        </h3>
-                        <div itemScope itemProp="acceptedAnswer" itemType="https://schema.org/Answer">
-                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed" itemProp="text">
-                                Start with representative examples of the tasks your model should handle and the responses you want it to produce. For each task, include the input, an expected response and the criteria reviewers should use to assess it. Set aside a separate sample to evaluate the model after fine-tuning.
-                            </p>
+                    <div className="space-y-4">
+                        <div className="bg-white border border-[#2D6A4F]/20 rounded-2xl p-6 md:p-8 shadow-sm" itemScope itemProp="mainEntity" itemType="https://schema.org/Question">
+                            <h3 className="font-serif text-lg md:text-xl font-bold text-gray-900 mb-3" itemProp="name">
+                                What training data do I need before fine-tuning an LLM?
+                            </h3>
+                            <div itemScope itemProp="acceptedAnswer" itemType="https://schema.org/Answer">
+                                <p className="text-sm sm:text-base text-gray-600 leading-relaxed" itemProp="text">
+                                    Start with representative examples of the tasks your model should handle and the responses you want it to produce. For each task, include the input, an expected response and the criteria reviewers should use to assess it. Set aside a separate sample to evaluate the model after fine-tuning.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="bg-white border border-[#2D6A4F]/20 rounded-2xl p-6 md:p-8 shadow-sm" itemScope itemProp="mainEntity" itemType="https://schema.org/Question">
+                            <h3 className="font-serif text-lg md:text-xl font-bold text-gray-900 mb-3" itemProp="name">
+                                Can Frostrek provide a managed AI training data team in India?
+                            </h3>
+                            <div itemScope itemProp="acceptedAnswer" itemType="https://schema.org/Answer">
+                                <p className="text-sm sm:text-base text-gray-600 leading-relaxed" itemProp="text">
+                                    Yes. Our team is based in Gurugram, India. We support English and Hindi annotation, supervised fine-tuning data preparation and human preference evaluation. Team size, reviewer qualifications, delivery timelines and quality requirements are agreed before a project begins.
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </div>
