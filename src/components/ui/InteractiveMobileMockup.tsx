@@ -434,16 +434,16 @@ export function InteractiveMobileMockup() {
                 <div style={{ width: 40, height: 4, background: '#CBD5E1', borderRadius: 2, margin: '8px auto' }} />
                 
                 <div style={{ background: `linear-gradient(135deg, ${PURPLE} 0%, #5F23C8 100%)`, color: '#FFF', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <div style={{ width: 32, height: 32 }}><img src="/chatbot.webp" alt="Frosty Bot" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>
+                  <div style={{ width: 32, height: 32 }}><img src="/chatbot.webp" alt="TOSMI AI" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: 14 }}>Frosty Agent</div>
+                    <div style={{ fontWeight: 700, fontSize: 14 }}>TOSMI AI</div>
                     <div style={{ fontSize: 10, opacity: 0.9 }}>Synced with {NESTORA_DATA.brand}</div>
                   </div>
                 </div>
 
                 <div ref={scrollRef} style={{ flex: 1, padding: 16, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
                   <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ alignSelf: 'flex-start', maxWidth: '85%', padding: '10px 14px', borderRadius: '16px 16px 16px 4px', background: '#F1F5F9', color: '#1E293B', fontSize: 12 }}>
-                    Hi! 👋 I'm Frosty. Ask me anything about {NESTORA_DATA.brand}!
+                    Hi! I’m TOSMI AI. What would you like to know about {NESTORA_DATA.brand}?
                   </motion.div>
                   {chatPhase >= 2 && (
                     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ alignSelf: 'flex-end', maxWidth: '85%', padding: '10px 14px', borderRadius: '16px 16px 4px 16px', background: PURPLE, color: '#FFF', fontSize: 12 }}>
@@ -466,7 +466,7 @@ export function InteractiveMobileMockup() {
 
                 <div style={{ padding: '12px 16px', borderTop: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ flex: 1, background: '#F8FAFC', borderRadius: 20, padding: '10px 16px', fontSize: 12, color: '#0F172A', border: '1px solid #E2E8F0' }}>
-                    {inputFieldText || 'Ask Frosty...'}
+                    {inputFieldText || 'Ask TOSMI AI...'}
                     {inputFieldText && <motion.span animate={{ opacity: [1, 0] }} transition={{ duration: 0.5, repeat: Infinity }} style={{ borderRight: '2px solid #000', marginLeft: 2 }} />}
                   </div>
                   <div style={{ width: 36, height: 36, borderRadius: '50%', background: PURPLE, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -485,7 +485,7 @@ export function InteractiveMobileMockup() {
                 transition={{ scale: { duration: 0.3 }, boxShadow: { duration: 2.5, repeat: Infinity } }}
                 style={{ position: 'absolute', bottom: 20, right: 20, width: 48, height: 48, borderRadius: '50%', background: `linear-gradient(135deg, ${PURPLE} 0%, #5F23C8 100%)`, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 90 }}
               >
-                <div style={{ width: 28, height: 28 }}><img src="/chatbot.webp" alt="Frosty Bot" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>
+                <div style={{ width: 28, height: 28 }}><img src="/chatbot.webp" alt="TOSMI AI" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>
               </motion.div>
             )}
           </AnimatePresence>

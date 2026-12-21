@@ -257,7 +257,7 @@ const ChatbotDemo: React.FC = () => {
                     <img src="/chatbot.webp" alt="AI assistant" className="w-7 h-7 object-contain translate-y-1" loading="lazy" width={512} height={512} />
                 </div>
                 <div>
-                    <h3 className="font-serif font-extrabold text-sm tracking-wide">Chat with Frosty</h3>
+                    <h3 className="font-serif font-extrabold text-sm tracking-wide">Chat with TOSMI AI</h3>
                     <p className="text-[10px] text-[#D67CBA] font-bold tracking-wider">AI-powered assistant</p>
                 </div>
             </div>

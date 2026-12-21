@@ -14,9 +14,10 @@ Frostrek AI was founded in 2021. We partner with leading organizations to build 
 
 ## Core Products
 
-### Frosty Agent
-An omnichannel intelligent agent for support and sales. 
-- **Features**: Connects securely to enterprise knowledge bases (Notion, Zendesk, internal wikis), deploys instantly to Website and WhatsApp, and handles complex multi-turn conversations with RAG (Retrieval Augmented Generation).
+### TOSMI AI
+TOSMI AI is an AI sales and customer engagement product developed by Frostrek AI. It supports website chat, WhatsApp, Instagram and Facebook Messenger. Connected tools can support Shopify order updates and meeting bookings.
+- Product: https://tosmi.ai/
+- Integrations: https://tosmi.ai/integrations
 
 ### Hiyring
 A next-generation AI recruitment and hiring platform.

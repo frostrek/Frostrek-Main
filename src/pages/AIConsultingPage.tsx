@@ -901,8 +901,8 @@ export default function AIConsultingPage() {
                 </div>
             </section>
 
-            {/* ══════════════ SECTION 6: IN-HOUSE PRODUCT SHOWCASE (FROSTY) ══════════════ */}
-            <section aria-label="In-house AI product example: Frosty Agent" className="py-16 bg-white relative z-10 border-y border-gray-100">
+            {/* ══════════════ SECTION 6: IN-HOUSE PRODUCT SHOWCASE (TOSMI AI) ══════════════ */}
+            <section aria-label="In-house AI product example: TOSMI AI" className="py-16 bg-white relative z-10 border-y border-gray-100">
                 <div className="container mx-auto px-4 md:px-6 max-w-4xl">
                     <div className="rounded-3xl p-8 sm:p-12 border border-[#BAE6FD] bg-gradient-to-br from-[#F0F9FF] via-white to-[#F0FDF4] shadow-sm relative overflow-hidden">
                         <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
@@ -912,18 +912,18 @@ export default function AIConsultingPage() {
                                     In-House Product Engineering
                                 </div>
                                 <h3 className="font-serif text-2xl sm:text-3xl font-bold text-gray-900 mb-3">
-                                    In-house AI product example: Frosty Agent
+                                    In-house AI product example: TOSMI AI
                                 </h3>
                                 <p className="text-xs sm:text-sm text-gray-600 leading-relaxed mb-4">
-                                    Frosty Agent is an AI-powered sales and customer engagement product developed by Frostrek AI. It is an example of our in-house AI product engineering and workflow-automation work. Learn more at{' '}
+                                    Frostrek AI developed TOSMI AI to help businesses respond to customer enquiries, capture leads and book meetings. It shows how a customer conversation can lead to a specific action.{' '}
                                     <a
-                                        href="https://frostyagent.com"
+                                        href="https://tosmi.ai/"
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="font-semibold text-[#0284C7] hover:underline inline-flex items-center gap-0.5"
                                     >
-                                        frostyagent.com <ExternalLink className="w-3 h-3" />
-                                    </a>. Features and integrations displayed in a public demo must match the current production release; e-commerce Phase 2 capabilities should remain marked as pilot or planned until approved.
+                                        Visit tosmi.ai <ExternalLink className="w-3 h-3" />
+                                    </a>
                                 </p>
                                 <p className="text-[11px] sm:text-xs text-gray-500 italic border-l-2 border-[#0284C7] pl-3 py-1">
                                     This is an in-house product showcase—not an external client case study, independent proof of consulting outcomes, or a claim of guaranteed business results.
@@ -931,10 +931,10 @@ export default function AIConsultingPage() {
                             </div>
                             <div className="flex-shrink-0">
                                 <Link
-                                    to="/products/frosty-agent"
+                                    to="/products/tosmi-ai"
                                     className="px-6 py-3 rounded-full bg-white text-[#0284C7] border border-[#BAE6FD] font-semibold text-xs sm:text-sm hover:bg-[#F0F9FF] transition-all shadow-xs inline-flex items-center gap-2"
                                 >
-                                    View Frosty Overview <ArrowRight className="w-3.5 h-3.5" />
+                                    View the TOSMI AI overview <ArrowRight className="w-3.5 h-3.5" />
                                 </Link>
                             </div>
                         </div>

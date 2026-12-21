@@ -17,12 +17,12 @@ interface Product {
 
 const products: Product[] = [
     {
-        id: 'frosty-agent',
-        name: 'Frosty Agent',
-        description: 'Omnichannel intelligent agent for support and sales.',
-        shortDesc: 'Automate 80% of customer inquiries with contextual understanding.',
+        id: 'tosmi-ai',
+        name: 'TOSMI AI',
+        description: 'Help customers find answers, share their requirements and book meetings across your website and WhatsApp.',
+        shortDesc: 'AI sales and customer support agent across web, WhatsApp, Instagram and Messenger.',
         icon: Bot,
-        href: '/products/frosty-agent',
+        href: '/products/tosmi-ai',
         features: ['24/7 Support', 'Multi-channel', 'Smart Handoff'],
         category: 'core'
     },

@@ -187,7 +187,7 @@ const SplitTextReveal = ({
     return (
         <Component
             ref={containerRef as any}
-            className={cn("split-text-reveal relative block", className)}
+            className={cn("split-text-reveal relative", Component === 'span' ? 'inline' : 'block', className)}
             aria-label={children}
         >
             {/* Plain text fallback for crawlers (GPTBot, ClaudeBot, Perplexity) & screen readers */}

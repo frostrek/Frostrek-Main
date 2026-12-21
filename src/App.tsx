@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 const Header = lazy(() => import('./components/layout/Header'));
 const Footer = lazy(() => import('./components/layout/Footer'));
@@ -70,7 +70,8 @@ function App() {
                   <Route path="/schedule-demo" element={<ScheduleDemo />} />
                   <Route path="/products/hiyring" element={<HiyringPage />} />
                   <Route path="/products/vedashi-ecommerce" element={<VedashiPage />} />
-                  <Route path="/products/frosty-agent" element={<FrostyPage />} />
+                  <Route path="/products/tosmi-ai" element={<FrostyPage />} />
+                  <Route path="/products/frosty-agent" element={<Navigate to="/products/tosmi-ai" replace />} />
                   <Route path="/products/vettedge" element={<VettEdgePage />} />
 
                   <Route path="/solutions/ai-consulting" element={<AIConsultingPage />} />

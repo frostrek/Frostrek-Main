@@ -24,7 +24,7 @@ export const NAV_ITEMS: NavItem[] = [
                 title: '01 AGENT BASED PLATFORMS',
                 items: [
 
-                    { name: 'Frosty Agent', href: '/products/frosty-agent', desc: 'Embedded AI assistant trained on your docs for 24/7 support.', icon: '/icons/machine-learning-lavender.webp', hoverBgClass: 'hover:bg-[#FDF4FA]' },
+                    { name: 'TOSMI AI', href: '/products/tosmi-ai', desc: 'AI sales and customer support agent for website chat, WhatsApp and Instagram.', icon: '/icons/machine-learning-lavender.webp', hoverBgClass: 'hover:bg-[#FDF4FA]' },
                     { name: 'VettEdge', href: '/products/vettedge', desc: 'AI-driven investment vetting and credit underwriting platform.', icon: '/icons/ai-blue.webp', hoverBgClass: 'hover:bg-[#F0F9FF]' },
                 ],
             },
@@ -97,7 +97,9 @@ export const EXTERNAL_LINKS = {
     hiyring: 'https://hiyring.com',
     vedashi: 'https://vedashiherbals.com',
     akashLinkedin: 'https://www.linkedin.com/in/akash-mittal/',
-    frosty: 'https://frostyagent.com'
+    frosty: 'https://frostyagent.com',
+    tosmi: 'https://tosmi.ai/',
+    tosmiPricing: 'https://tosmi.ai/pricing'
 };
 
 export const COMPANY_INFO = {

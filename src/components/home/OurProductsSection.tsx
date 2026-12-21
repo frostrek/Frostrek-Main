@@ -75,24 +75,25 @@ const PRODUCTS = [
         arrowColor: 'text-[#E95E1C]' // Mid-tone Orange
     },
     {
-        id: 'Frosty',
-        title: 'Frosty Agent ',
-        description: 'Our easy to plug chatbot is here to handle the heavy lifting while your team focuses on closing.',
+        id: 'TOSMI AI',
+        title: 'TOSMI AI',
+        description: 'Help customers find answers, share their requirements and book meetings across your website and WhatsApp.',
+        ctaLabel: 'Explore TOSMI AI',
         features: [
-            "Trained on your data",
-            "Human-like conversations",
-            "Lead capture & CRM integration"
+            "Website & WhatsApp enquiries",
+            "Lead capture & qualification",
+            "Connected calendar bookings"
         ],
         featureBgColor: "bg-[#FDF4FA]",
         featureIconColor: "text-[#D67CBA]",
-        icon: <img src="/icons/machine-learning-lavender.webp" alt="AI Model Training" className="w-7 h-7 md:w-10 md:h-10 object-contain" loading="lazy" width={40} height={40} />,
+        icon: <img src="/icons/machine-learning-lavender.webp" alt="TOSMI AI" className="w-7 h-7 md:w-10 md:h-10 object-contain" loading="lazy" width={40} height={40} />,
         bgColor: 'bg-white',
         titleColor: 'text-[#D67CBA]',
         borderColor: 'border-[#F2BAE4]',
         spotlightColor: 'rgba(242, 186, 228, 0.45)',
         colSpan: 'md:col-span-1',
         rowSpan: 'row-span-1',
-        link: '/products/frosty-agent',
+        link: '/products/tosmi-ai',
         arrowColor: 'text-[#D67CBA]'
     },
 ];
@@ -182,6 +183,13 @@ const SpotlightCard = ({ product, index }: { product: any, index: number }) => {
                                             <span className="text-[12px] md:text-[13px] text-gray-600">{feature}</span>
                                         </div>
                                     ))}
+                                </div>
+                            )}
+
+                            {product.ctaLabel && (
+                                <div className={`mt-4 inline-flex items-center gap-1.5 text-xs md:text-sm font-semibold ${product.arrowColor || 'text-[#2D6A4F]'}`}>
+                                    <span>{product.ctaLabel}</span>
+                                    <span aria-hidden="true">→</span>
                                 </div>
                             )}
                         </div>

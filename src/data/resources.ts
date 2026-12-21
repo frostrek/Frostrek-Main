@@ -303,7 +303,7 @@ None of this is a knock on sales and support teams. A five-minute SLA is genuine
 Trying to solve this by hiring more people to watch the inbox around the clock is expensive, and it still leaves gaps — someone's on lunch, someone's out sick, it's 2am on a Saturday and a hot lead just landed.
 
 ## What actually closes the gap
-This is precisely the problem we built Frosty Agent to solve. Frosty answers every website and WhatsApp enquiry the moment it comes in — not a canned auto-reply, but a real conversation that understands the question, asks the right follow-ups, and qualifies the lead before your team even sees it. If someone starts a conversation on your website and picks it back up on WhatsApp an hour later, Frosty remembers everything — they never have to repeat themselves.
+Frostrek built TOSMI AI to help teams respond to website and WhatsApp enquiries. For example, when a visitor asks for a quote, the agent can ask which product they need, collect the details and offer a meeting.
 
 The lead still gets handed to your team, with full context, but by the time they get it, the hard part — being first — is already done. Nights, weekends, and the 2am inbound all get the same five-minute treatment as 10am on a Tuesday.
 
@@ -311,7 +311,7 @@ If your current process depends on someone being awake and available, you're com
 
 Explore how [AI agents for customer enquiries](/solutions/ai-agents) can answer initial questions, follow up and hand conversations over to your team.
 
-[Deploy an AI Agent to respond instantly →](/products/frosty-agent)
+[See how TOSMI AI handles enquiries →](/products/tosmi-ai)
 *Still curious about how we handle integrations? Check out our [Technical FAQ](/resources/faq).*
 
 *Sources: J. Oldroyd, "The Short Life of Online Sales Leads," Harvard Business Review, 2011 (based on original research distributed via InsideSales.com, 2007). Figures shown are relative odds of lead qualification indexed against a five-minute response baseline, not raw conversion percentages.*`,
@@ -347,7 +347,7 @@ So when a prospect messages your website at 2pm asking about pricing, doesn't co
 ## What "unified memory" actually requires
 Genuine cross-channel continuity isn't a feature you bolt onto separate tools after the fact — it has to be architectural. A conversation started on one channel needs to be readable, in full, by whatever channel the customer picks up on next: same identity resolution, same conversation history, same understanding of what's already been asked and answered.
 
-This is the specific problem Frosty Agent is built around. The web and WhatsApp agents share a single memory by design — not a synced log reviewed later, but the same underlying conversation state. If someone starts a chat on your site and picks it up on WhatsApp an hour later, Frosty already knows what was discussed. They don't repeat their question, and your team doesn't get two disconnected leads to reconcile into one.
+TOSMI AI brings connected customer conversations into one inbox. If a shopper moves from website chat to WhatsApp, first confirm which order they mean before sharing an update.
 
 The same principle carries through to the human handoff. When a conversation gets escalated to your team, whoever takes it over sees the entire history — every channel, every message — not just whatever came in on the channel they happen to be watching.
 
@@ -356,7 +356,7 @@ If you're not sure whether your current setup is genuinely omnichannel or just m
 
 If this test reveals gaps between channels, [AI consulting and implementation planning](/solutions/ai-consulting) can help you identify which systems to connect and where to start.
 
-[See how Frosty's shared memory works across web and WhatsApp →](/products/frosty-agent)
+[Explore the TOSMI AI inbox →](/products/tosmi-ai)
 *For more on how we secure your conversational data, read our [Security FAQ](/resources/faq).*
 
 *Sources: CX Today (June 2026), Zendesk Customer Experience Trends Report, Salesmate 2026 customer service statistics, Capital One Shopping Research (2026), CloudTechGurus 2026 Omnichannel CX guide.*`,
@@ -394,17 +394,17 @@ Here's the part worth sitting with: this policy isn't really bad news if your au
 
 Businesses that were already using AI to do something specific — qualify a buyer, answer a pricing question, book a viewing — were never the target, and they don't need to change anything.
 
-## Where Frosty Agent stands
-Frosty Agent was built as business-specific automation from day one, not a general-purpose assistant repointed at WhatsApp. It's trained on your own content — your services, your pricing, your policies — and it stays inside that lane: answering real enquiries, qualifying leads, booking meetings, and handing off to a human the moment a conversation needs one. That's precisely the category of AI this policy protects, not the category it targets.
+## How TOSMI AI handles business enquiries
+TOSMI AI can answer questions about a business’s products and services on WhatsApp. Before launch, decide which information the agent can use and when a person should take over.
 
 If you're not sure which category your current WhatsApp automation falls into, that's worth a five-minute conversation before it becomes a bigger problem.
 
-[Talk to us about a compliant, business-specific WhatsApp agent →](/products/frosty-agent)
+[Explore TOSMI AI for WhatsApp →](/products/tosmi-ai)
 *Have questions about implementation? Check our [General FAQ](/resources/faq).*
 
 *This post reflects Meta's publicly announced WhatsApp Business Solution Terms as of mid-2026. Policy enforcement details can change — check Meta's official WhatsApp Business Platform terms directly for the current, authoritative rules before making compliance decisions.*`,
-        image: '/images/whatsapp-policy.png',
-        imageAlt: 'Frosty AI bot showing compliant WhatsApp business automation features like bookings, pricing, and tracking.'
+        image: '/images/whatsapp-policy-tosmi.jpg',
+        imageAlt: 'Frostrek glass plaque showing TOSMI AI: Compliant Business AI with Bookings, Pricing, Tracking, and Support options.'
     },
     {
         id: 'blog-future-data-ops',

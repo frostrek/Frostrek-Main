@@ -9,7 +9,7 @@
 - **Omnichannel Deployment**: Seamless deployment across Web, WhatsApp, Messenger, and bespoke enterprise tools.
 
 ## Core Products
-- [Frosty Agent](https://www.frostrek.com/products/frosty-agent): Omnichannel intelligent agent for support and sales. Connects to your knowledge base and deploys instantly to Website and WhatsApp.
+- [TOSMI AI](https://tosmi.ai/): An AI sales and customer support agent built by Frostrek AI for lead capture, customer enquiries and meeting bookings.
 - [Hiyring](https://www.frostrek.com/products/hiyring): Next-generation AI recruitment and hiring platform with autonomous video interviews.
 - [Vedashi](https://www.frostrek.com/products/vedashi-ecommerce): Premium, hyper-personalized online storefronts with intelligent WhatsApp cart recovery.
 - [VettEdge](https://www.frostrek.com/products/vettedge): AI-powered financial due diligence, automated valuation, and investment memo platform purpose-built for CAs, investment bankers, and fund managers.

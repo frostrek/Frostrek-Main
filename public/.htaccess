@@ -5,6 +5,10 @@
 # Enable Rewrite Engine
 RewriteEngine On
 
+# ── 0. Single-hop 301 Redirects for Legacy Product URLs ─────────
+# Redirects .ai/.com, apex/www, http/https, and optional trailing slash in one hop (no chains)
+RewriteRule ^products/frosty-agent/?$ https://www.frostrek.com/products/tosmi-ai [L,R=301]
+
 # ── 1. Force HTTPS & Canonical www in a single 301 hop ──────────
 # Fixes FR-05 2-hop redirect chain (http://frostrek.com -> https://www.frostrek.com)
 RewriteCond %{HTTP_HOST} ^frostrek\.com$ [NC,OR]

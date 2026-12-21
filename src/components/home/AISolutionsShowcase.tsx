@@ -190,7 +190,7 @@ const ChatDemo = () => {
         <div className="rounded-2xl p-5 h-[240px] overflow-hidden bg-gradient-to-r from-[#FEF2F2] to-transparent border border-[#E6EFE6]">
             <div className="flex items-center gap-2 mb-4 pb-3 border-b border-[#E6EFE6]">
                 <div className="w-2.5 h-2.5 rounded-full bg-[#2D6A4F] animate-pulse" />
-                <span className="text-xs font-semibold text-gray-600">Frosty AI Agent</span>
+                <span className="text-xs font-semibold text-gray-600">TOSMI AI</span>
             </div>
             <div className="space-y-4">
                 {messages.map((msg, i) => (

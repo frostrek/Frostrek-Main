@@ -41,7 +41,7 @@ const routes = [
   // Products
   '/products/hiyring',
   '/products/vedashi-ecommerce',
-  '/products/frosty-agent',
+  '/products/tosmi-ai',
   '/products/vettedge',
 
   // Solutions

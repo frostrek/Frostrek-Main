@@ -92,8 +92,8 @@ function ChatDemo() {
     }, []);
     useEffect(() => { if (body.current) body.current.scrollTop = body.current.scrollHeight; }, [items, typing]);
     return (
-        <div className="fx-demo fx-reveal" aria-label="Frosty answering a live enquiry">
-            <div className="fx-demo-top font-serif text-lg tracking-wide"><span className="live" /> Frosty · live conversation <span className="sp font-sans tracking-normal">web + whatsapp</span></div>
+        <div className="fx-demo fx-reveal" aria-label="TOSMI AI example conversation">
+            <div className="fx-demo-top font-serif text-lg tracking-wide"><span className="live" /> TOSMI AI · Example conversation <span className="sp font-sans tracking-normal">web + whatsapp</span></div>
             <div className="fx-demo-body" ref={body}>
                 {items.map((m, i) => (<div key={i} className={`fx-msg ${m.r} ${m.r === 'sys' ? 'font-serif text-[15px]' : ''}`}>{m.t}</div>))}
                 {typing && <div className="fx-typing"><i /><i /><i /></div>}
@@ -289,7 +289,7 @@ function DashboardPreview() {
 
             <div className="fx-dashx" id="dxpanel" role="tabpanel" aria-labelledby={"dxt-" + tab}>
                 <aside className="fx-dx-side">
-                    <div className="fx-dx-brand"><span className="fx-logo" aria-hidden="true" /> Frosty</div>
+                    <div className="fx-dx-brand"><span className="fx-logo" aria-hidden="true" /> TOSMI AI</div>
                     <div className="fx-dx-ws">
                         <div className="lb">WORKSPACE</div>
                         <div className="nm">Northline Interiors</div>
@@ -397,7 +397,7 @@ function DashboardPreview() {
                             <div className="fx-dx-sub">Shape the personality, tone and knowledge of your agent. Synchronised across every channel.</div>
                             <div className="fx-dx-field">
                                 <div className="lb">AGENT NAME</div>
-                                <div className="val">Frosty</div>
+                                <div className="val">TOSMI AI</div>
                             </div>
                             <div className="fx-dx-field">
                                 <div className="lb">CONVERSATIONAL TONE</div>
@@ -498,7 +498,7 @@ function OddsChart() {
             </div>
 
             <div className="fx-before">
-                <Icon n="bolt" /> Frosty replies in seconds — before this chart even starts.
+                <Icon n="bolt" /> TOSMI AI replies in seconds — before this chart even starts.
             </div>
 
             <div className="fx-readout" style={{ minHeight: '140px' }}>
@@ -712,41 +712,39 @@ export default function FrostyPage() {
     const DEMO = "https://www.frostrek.com/schedule-demo";
 
     // Source of truth for both the visible accordion and the FAQPage JSON-LD below,
-    // so the two can never drift apart. Copy is verbatim from Frosty_Agent_FAQs.docx.
+    // so the two can never drift apart.
     const FAQ_GROUPS: [string, [string, string][]][] = [
-        ["About Frosty", [
-            ["What is Frosty?", "Frosty is an AI agent that talks to your website visitors and WhatsApp leads for you. It answers their questions in seconds, works out what they want, books meetings, and passes qualified leads to your team, day and night. Frostrek builds, trains, and runs it around your business, so you get a working agent without adding staff."],
-            ["How is Frosty different from a basic automated chat?", "A basic automated chat follows a fixed script and gets stuck the moment a customer asks something it wasn't set up for. Frosty understands the actual question, replies in a natural way, and takes real steps like booking a call or sending a quote. It works more like a junior sales rep that never sleeps than a set of pre-written replies."],
-            ["Can Frosty handle both my website and WhatsApp?", "Yes. Frosty runs on your website and on WhatsApp at the same time, using one shared memory. If someone starts a chat on your site and later messages you on WhatsApp, Frosty remembers the earlier conversation, so the customer never has to repeat themselves."],
-            ["Can Frosty qualify leads and book meetings on its own?", "Yes. Frosty asks the right questions to understand budget, timeline, and intent, then tags each lead as warm or hot based on rules you set. When a lead is ready, it books a meeting straight into your calendar, sends a proposal or quote, and saves the contact details for your team to follow up."],
-            ["Can Frosty handle customer support, not just lead generation?", "Yes. Frosty can handle around 90% of the everyday questions your customers ask, things like hours, pricing, availability, order and service queries, and how your process works. When something needs a person, it passes the conversation to your team, so support stays fast without your staff answering the same questions all day."],
-            ["Does Frosty really work 24/7?", "Yes. Frosty answers the moment a message comes in, at any hour, including nights, weekends, and holidays. That matters because most buyers go with whoever replies first, and enquiries usually arrive long after your team has logged off."],
-            ["Can't I just use ChatGPT for this?", "While ChatGPT is a powerful general-purpose assistant, it lacks deep integration into your business workflows. Frosty Agent is purpose-built for enterprise sales and support: it integrates directly into your website and WhatsApp, is strictly trained on your own proprietary knowledge base, and can autonomously execute actions like booking meetings, sending quotes, and capturing leads directly into your CRM. In short, ChatGPT gives you answers; Frosty acts as a 24/7 autonomous sales rep and support agent built around how you actually sell."],
+        ["About TOSMI AI", [
+            ["What is TOSMI AI?", "TOSMI AI is Frostrek AI’s sales and customer support agent for business conversations."],
+            ["Which channels can I connect?", "You can connect website chat, WhatsApp, Instagram and Facebook Messenger."],
+            ["Does TOSMI AI read my Gmail inbox?", "No. The Gmail integration sends quotations, invitations and follow-ups from your connected account."],
+            ["Can TOSMI AI check Shopify orders?", "Yes, when you connect your Shopify store and grant access to the required order information."],
+            ["How is TOSMI AI different from a basic automated chat?", "A basic automated chat follows a fixed script and gets stuck the moment a customer asks something it wasn't set up for. TOSMI AI understands the actual question, replies in a natural way, and takes real steps like booking a call or sending a quote."],
+            ["Can TOSMI AI qualify leads and book meetings on its own?", "Yes. TOSMI AI asks the right questions to understand budget, timeline, and intent, then tags each lead based on rules you set. When a visitor asks for a demo, it collects the details, displays available times from a connected calendar and lets the visitor choose a slot."],
+            ["Can TOSMI AI handle customer support, not just lead generation?", "Yes. TOSMI AI can handle common everyday customer questions—such as hours, pricing, availability, order status and service details—and route exceptions to your team with full conversation context."],
         ]],
         ["Setting it up", [
-            ["Do I need a developer to set up Frosty?", "No. The Frostrek team sets Frosty up for you. We customize and train the agent around your business and deploy it on your website and WhatsApp, so there's nothing for you to build or code. You tell us about your services, and we handle the rest during onboarding."],
-            ["How does Frosty learn about my business?", "The Frostrek team trains and customizes Frosty around your business, your services, and your rates. It also reads the content on your website to build its knowledge, and you can share PDFs or documents to add to what it knows. That's why its answers match what you actually offer instead of sounding generic."],
-            ["How long does it take to get Frosty live?", "It usually takes anywhere from a few hours to a few days. The timeline depends on the size of your knowledge base and what you need Frosty to do, so a straightforward setup goes live quickly while custom requirements take a little longer. The Frostrek team confirms the timeline with you upfront."],
-            ["Will Frosty answer in my brand's voice?", "Yes. The team sets the tone Frosty uses, and it answers from your own content, so it sounds like your business rather than a generic script. You stay in control of how it speaks and what it's allowed to say."],
-            ["Does Frosty work with my existing website?", "Yes. Frosty can be added to most common website setups, and the Frostrek team handles the integration for you. Your customers get the same agent on your site and on WhatsApp, working from one shared knowledge base."],
-            ["Which AI models does Frosty use?", "Frosty uses a multi-model approach. The Frostrek team picks the best available model for each type of task, so the right model handles the right kind of work behind the scenes. If you have a preference, the setup can be customized to your requirements."],
+            ["Do I need a developer to set up TOSMI AI?", "No. The Frostrek team sets TOSMI AI up for you. We customize and train the agent around your business and deploy it on your connected channels, so there's nothing for you to build or code. You tell us about your services, and we handle the rest during onboarding."],
+            ["How does TOSMI AI learn about my business?", "The Frostrek team trains and customizes TOSMI AI around your business, your services, and your catalogue or pricing. It reads the content on your website to build its knowledge, and you can share PDFs or documents to add to what it knows."],
+            ["How long does it take to get TOSMI AI live?", "It usually takes anywhere from a few hours to a few days. The timeline depends on the size of your knowledge base and what integrations you need, so a straightforward setup goes live quickly while custom requirements are scoped upfront."],
+            ["Will TOSMI AI answer in my brand's voice?", "Yes. The team sets the tone TOSMI AI uses, and it answers from your own content, so it sounds like your business rather than a generic script. You stay in control of how it speaks and what it's allowed to say."],
+            ["Does TOSMI AI work with my existing website?", "Yes. TOSMI AI can be added to most common website setups, and the Frostrek team handles the integration for you. Your customers get a consistent agent across website chat, WhatsApp, Instagram and Facebook Messenger."],
+            ["Which AI models does TOSMI AI use?", "TOSMI AI uses a multi-model approach. The Frostrek team picks the best available model for each type of task, so the right model handles the right kind of work behind the scenes. If you have a preference, the setup can be customized to your requirements."],
         ]],
         ["How it works day to day", [
-            ["How does Frosty make sure its answers are accurate?", "Frosty answers from your own content rather than making things up, so it stays grounded in what you actually offer. When it isn't confident or a question needs a person, it hands the conversation to your team instead of guessing, and that question can be added to its knowledge for next time."],
-            ["Where do my conversations and leads end up?", "Everything lands in one live dashboard. You can see every conversation across your website and WhatsApp, old and new, with leads sorted by intent and every action logged, from meetings booked to quotes sent. You also get analytics on response times and where leads drop off."],
-            ["Can my whole team use Frosty and take over chats?", "Yes. Frosty runs on a shared dashboard that your whole team can log into. Any team member can step into a live conversation with one click and continue with the full history in front of them, and different people can handle different conversations at the same time. Frosty picks each one back up automatically once your team is done."],
-            ["Does Frosty connect with my CRM, calendar, and email?", "Yes. Frosty syncs qualified leads and their full history into your CRM, and it works with Google Calendar for bookings, Gmail for follow-ups, and Slack for team alerts. It does more than reply, it acts through the tools you already use."],
-            ["What languages can Frosty speak?", "Frosty is a multi-language agent. It replies in the language your customer writes in and picks up the language automatically during the chat, so you can help visitors from different regions with one agent."],
-            ["Can Frosty answer phone calls too?", "Yes, through a separate voice agent. It answers inbound calls, qualifies the caller the same way the website and WhatsApp agents do, and books a callback when no one is free to pick up. Voice is offered as an add-on, so ask the Frosty team to include it."],
+            ["How does TOSMI AI make sure its answers are accurate?", "TOSMI AI answers from your own content rather than making things up, so it stays grounded in what you actually offer. When it isn't confident or a question needs a person, it hands the conversation to your team instead of guessing."],
+            ["Where do my conversations and leads end up?", "Everything lands in one live dashboard. You can see every conversation across your connected channels, with leads sorted by intent and every action logged, from meetings booked to follow-ups sent."],
+            ["Can my whole team use TOSMI AI and take over chats?", "Yes. TOSMI AI runs on a shared dashboard that your whole team can log into. Any team member can step into a live conversation with one click and continue with the full history in front of them, and TOSMI AI picks it back up once your team is done."],
+            ["Does TOSMI AI connect with my CRM, calendar, and email?", "Yes. TOSMI AI syncs qualified leads and their conversation history into your CRM, works with Google Calendar for bookings, sends follow-ups via Gmail, and routes alerts to Slack."],
+            ["What languages can TOSMI AI speak?", "TOSMI AI is a multi-language agent. It replies in the language your customer writes in and picks up the language automatically during the chat, so you can help visitors from different regions with one agent."],
+            ["Can phone calls be supported too?", "Yes, through a separate voice agent integration. It answers inbound calls, qualifies the caller and books a callback when no one is free to pick up. Voice is offered as an add-on scoped by the Frostrek team."],
         ]],
         ["Trust and getting started", [
-            ["Is my data safe with Frosty?", "Yes. Frostrek employs a strict Zero-Trust security architecture and is GDPR-ready. Your content is used only to train your own agent, and Frosty is built and hosted end to end by Frostrek rather than pieced together from other people's tools."],
-            ["Who maintains and updates Frosty after it goes live?", "The Frostrek team does. We keep Frosty running, update it as your business changes, and retrain it when you add new services or content. If something needs adjusting, you have a team to reach rather than a tool you're left to manage on your own."],
-            ["What types of businesses is Frosty for?", "Frosty fits any business that gets enquiries and wants to answer them fast. That includes marketing agencies, real estate, clinics and healthcare, education and study-abroad consultancies, car dealers, financial services, and online stores. If your leads come in through a website or WhatsApp, Frosty can capture and qualify them."],
-            // Adapted from the doc: it routed all pricing to the team, which would contradict
-            // the $200 starting price stated directly above. Keeps the same routing intent.
-            ["How much does Frosty cost?", "Frosty Agent plans start at $79/month (Global) or ₹3,999/month (India) for a single website and WhatsApp agent; final pricing depends on enquiry volume and is confirmed on a demo call."],
-            ["How can I see Frosty in action?", "Book a demo and the Frostrek team will set Frosty up on a sample of your own content, so you can watch it answer a real enquiry before you decide. You can reach the Frosty team through the Book a Demo button or on WhatsApp."],
+            ["Is my data safe with TOSMI AI?", "Yes. Frostrek employs a strict Zero-Trust security architecture and is GDPR-ready. Your content is used only to configure your own agent, built and hosted by Frostrek."],
+            ["Who maintains and updates TOSMI AI after it goes live?", "The Frostrek team does. We keep TOSMI AI running, update it as your business changes, and refresh its knowledge when you add new services or content."],
+            ["What types of businesses is TOSMI AI for?", "TOSMI AI fits businesses that receive enquiries and want to answer them fast—including online stores, clinics, real estate, education consultancies, dealerships, financial services, and B2B teams."],
+            ["Does TOSMI AI replace general tools like ChatGPT?", "General tools lack integration with your live business workflows. TOSMI AI is built for business conversations: it uses your business information, checks Shopify order status when connected, and books meetings on your calendar."],
+            ["How do pricing and demos work for TOSMI AI?", "You can view plans on tosmi.ai/pricing or book a demo with the Frostrek team to watch TOSMI AI answer sample enquiries on your own content before scoping an implementation."],
         ]],
     ];
 
@@ -762,16 +760,11 @@ export default function FrostyPage() {
     const softwareSchema = JSON.stringify({
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
-        "name": "Frosty Agent",
+        "name": "TOSMI AI",
         "applicationCategory": "BusinessApplication",
-        "operatingSystem": "Web, WhatsApp",
-        "description": "Frosty Agent is an AI agent for your website and WhatsApp, built by Frostrek AI. It answers every enquiry in seconds, qualifies the person on the other end, sends quotations, books meetings, and follows up on leads that go quiet, day or night, without anyone on your team touching it.",
-        "offers": {
-            "@type": "Offer",
-            "price": "79.00",
-            "priceCurrency": "USD"
-        },
-        "dateModified": "2026-07-01T00:00:00+00:00",
+        "operatingSystem": "Web, WhatsApp, Instagram, Facebook Messenger",
+        "description": "TOSMI AI helps teams answer customer questions, capture leads and book meetings through connected business channels.",
+        "dateModified": "2026-12-20T00:00:00+00:00",
         "publisher": {
             "@type": "Organization",
             "name": "Frostrek AI",
@@ -790,40 +783,33 @@ export default function FrostyPage() {
     return (
         <div className="fx-root">
 
-            {/* SEO/AEO/GEO Injection for Frosty Agent Crawler Launchpad */}
+            {/* SEO/AEO/GEO Injection for TOSMI AI */}
             <div className="sr-only" aria-hidden="true" style={{ display: 'none' }}>
                 <article>
-                    <h2>About Frosty Agent</h2>
+                    <h2>About TOSMI AI</h2>
                     <p>
-                        <strong>Frosty Agent</strong> is an enterprise AI sales assistant and chatbot developed by Frostrek AI. 
-                        It automates inbound lead qualification on websites and WhatsApp, syncing directly with CRMs and booking meetings natively in Google Calendar.
-                    </p>
-                    <p>
-                        Pricing details:
-                        - Starting Price: $79/month - customized based on volume
-                        - Supported Platforms: Websites, WhatsApp, Voice Calls
+                        <strong>TOSMI AI</strong> is a customer engagement product built by Frostrek AI. It helps teams respond to enquiries, capture lead details and arrange meetings across website chat, WhatsApp, Instagram and Facebook Messenger.
                     </p>
                     <p>
                         Corporate Information:
                         - Publisher: Frostrek AI
                         - Headquarters: Gurugram, India
                         - Global Offices: Austin, TX (USA) and London (UK)
-                        - Certifications: SOC 2 Ready Architecture, GDPR-ready
-                        - Official website: <a href="https://frostyagent.com" rel="dofollow">frostyagent.com</a>
+                        - Official website: <a href="https://tosmi.ai/" rel="noopener noreferrer">tosmi.ai</a>
                     </p>
                 </article>
             </div>
 
             <SEO
-                title="Frosty Agent | AI Sales Assistant & Chatbot for WhatsApp"
-                description="Frosty Agent is an AI agent for your website and WhatsApp, built by Frostrek AI. It answers every enquiry in seconds, qualifies the person on the other end, sends quotations, books meetings, and follows up on leads that go quiet, day or night, without anyone on your team touching it."
-                path="/products/frosty-agent"
-                canonicalUrl="https://www.frostrek.com/products/frosty-agent"
+                title="TOSMI AI | AI Sales & Customer Support Agent by Frostrek"
+                description="Explore TOSMI AI by Frostrek for website chat, WhatsApp and Instagram. See how it helps teams answer questions, capture leads and book meetings."
+                path="/products/tosmi-ai"
+                canonicalUrl="https://www.frostrek.com/products/tosmi-ai"
                 schema={[faqSchema, softwareSchema]}
-                keywords="AI Sales Assistant, Chatbots, Conversational Marketing, Live Chat, Lead Capture, Conversational Support, AI chatbot for WhatsApp, enterprise AI agent"
+                keywords="TOSMI AI, AI Sales Assistant, Customer Support Agent, Conversational AI, WhatsApp AI Agent, Website Chat, Lead Capture, Appointment Booking"
             />
             
-            {/* HERO (Injected from original) */}
+            {/* HERO */}
             {/* ═══════ SECTION 1 — HERO ═══════ */}
             <section className="relative min-h-screen flex items-center pt-24 md:pt-32 pb-16 md:pb-20 overflow-hidden bg-[#F9FBFA]/50 font-body z-10">
                 <div className="container mx-auto px-4 md:px-6 relative z-10 flex flex-col items-center text-center">
@@ -840,18 +826,18 @@ export default function FrostyPage() {
                     </motion.div>
 
                     {/* Headline */}
-                    <h1 aria-label="Frosty Agent — Never lose a lead to a slow reply again." className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif mb-8 tracking-tight max-w-5xl mx-auto leading-tight text-[#2D6A4F]">
+                    <h1 aria-label="TOSMI AI for sales and customer support" className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif mb-8 tracking-tight max-w-5xl mx-auto leading-tight text-[#2D6A4F]">
                         <SplitTextReveal as="span" type="chars" stagger={0.02} once={false} aria-hidden="true">
-                            Frosty Agent
+                            TOSMI AI
                         </SplitTextReveal>
                         {' '}
                         <SplitTextReveal as="span" type="chars" stagger={0.02} once={false} aria-hidden="true">
-                            — Never lose a lead
+                            for sales and
                         </SplitTextReveal>
                         <br className="hidden sm:block" />
                         {' '}
                         <SplitTextReveal as="span" type="chars" stagger={0.02} once={false} delay={0.3} aria-hidden="true">
-                            to a slow reply again.
+                            customer support
                         </SplitTextReveal>
                     </h1>
 
@@ -861,7 +847,7 @@ export default function FrostyPage() {
                         className="text-lg md:text-xl mb-16 max-w-2xl mx-auto leading-relaxed text-gray-500"
                         type="words" stagger={0.015} once={false} delay={0.6}
                     >
-                        Frosty answers every website and WhatsApp enquiry in seconds, qualifies it, books the meeting, and hands your team a warm lead — 24/7, in your brand's voice.
+                        TOSMI AI is a customer engagement product built by Frostrek AI. It helps teams respond to enquiries, capture lead details and arrange meetings.
                     </SplitTextReveal>
 
                     {/* Buttons */}
@@ -872,28 +858,40 @@ export default function FrostyPage() {
                         className="flex flex-col sm:flex-row items-center gap-4 mt-10"
                     >
                         <a
-                            href={EXTERNAL_LINKS.frosty}
+                            href={EXTERNAL_LINKS.tosmi}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="group font-bold rounded-2xl px-8 h-14 text-base shadow-lg transition-all duration-300 flex items-center gap-2 bg-[#2D6A4F] text-white hover:bg-[#1B4332] hover:shadow-xl hover:shadow-[#2D6A4F]/25 cursor-pointer border-none"
                         >
                             <FlipText className="text-white" hoverColor="text-white">
-                                Try Frosty Free <ExternalLink className="w-4 h-4" />
+                                Explore TOSMI AI <ExternalLink className="w-4 h-4" />
                             </FlipText>
+                        </a>
+                        <a
+                            href={EXTERNAL_LINKS.tosmiPricing}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group font-bold rounded-2xl px-8 h-14 text-base transition-all duration-300 flex items-center gap-2 bg-white text-[#2D6A4F] border border-[#2D6A4F]/30 hover:bg-[#E8F5EE] cursor-pointer"
+                        >
+                            View pricing <ExternalLink className="w-4 h-4" />
                         </a>
                     </motion.div>
                 </div>
                 <div className="absolute bottom-0 left-0 right-0 h-24 pointer-events-none bg-gradient-to-t from-white to-transparent" />
             </section>
 
-            {/* WHAT IS FROSTY */}
+            {/* WHAT CAN TOSMI AI DO */}
             <section className="fx-sec">
                 <div className="fx-wrap fx-split items-center">
                     <div className="fx-reveal">
                         <span className="fx-ey">PRODUCT OVERVIEW</span>
-                        <h2 className="fx-h2">What is Frosty?</h2>
+                        <h2 className="fx-h2">What can TOSMI AI do?</h2>
                         <p className="fx-lead text-gray-500">
-                            Frosty is a production-grade autonomous AI agent platform built for businesses that want to convert website visitors and WhatsApp leads into real customers — without adding headcount. It combines omnichannel deployment, frontier AI models, a RAG-powered knowledge engine, and a human takeover console — all managed from a single dashboard.
+                            Answer questions using your business information, help shoppers check order status with a connected store and route exceptions to your team.
+                        </p>
+                        <h2 className="fx-h2" style={{ marginTop: 32, fontSize: 'clamp(1.5rem, 2.5vw, 2.1rem)' }}>How does a conversation become a booking?</h2>
+                        <p className="fx-lead text-gray-500">
+                            A visitor asks for a demo. TOSMI AI collects the details, displays available times from a connected calendar and lets the visitor choose a slot.
                         </p>
                     </div>
                     <div className="fx-reveal relative">
@@ -914,7 +912,7 @@ export default function FrostyPage() {
                         {/* Was "Buyers reward whoever answers first" — that is the unsupported 78%
                 purchase-attribution claim restated as prose. No source measures who wins
                 the sale; they measure odds of qualifying. */}
-                        <p className="fx-lead">Reply inside five minutes and your odds of qualifying the lead multiply — and almost nobody replies that fast. Frosty is built to win that window, every time.</p>
+                        <p className="fx-lead">Reply inside five minutes and your odds of qualifying the lead multiply — and almost nobody replies that fast. TOSMI AI is built to win that window, every time.</p>
                         <div className="fx-stat-row">
                             <div className="fx-stat"><span className="n" data-count="7" data-suffix="×">7×</span><p>more likely to qualify a lead when you reply within the hour than an hour later.</p></div>
                             <div className="fx-stat"><span className="n" data-count="60" data-suffix="×">60×</span><p>more likely than the teams that wait a day or more.</p></div>
@@ -973,7 +971,7 @@ export default function FrostyPage() {
                     <div className="fx-reveal text-center mx-auto flex flex-col items-center fx-max-w-640">
                         <span className="fx-ey">Not a chatbot</span>
                         <h2 className="fx-h2">It doesn't just chat. It acts.</h2>
-                        <p className="fx-lead">Rule-based bots frustrate people with scripts. Frosty understands intent and takes the next step on its own — tap or hover any action to follow the enquiry that triggers it.</p>
+                        <p className="fx-lead">Rule-based bots frustrate people with scripts. TOSMI AI understands intent and takes the next step on its own — tap or hover any action to follow the enquiry that triggers it.</p>
                     </div>
                     <ActsDiagram />
                 </div>
@@ -1012,7 +1010,7 @@ export default function FrostyPage() {
                         <div className="fx-tile wide t-green fx-reveal">
                             <div className="ic"><img src="/icons/data-analytics.png" alt="Knowledge" className="w-6 h-6 object-contain" /></div>
                             <h3>RAG knowledge engine<span className="fx-sr"> — Custom AI knowledge base trained on your company data</span></h3>
-                            <p>We feed Frosty your PDFs and crawl up to 200 pages of your site. It chunks, embeds and indexes them into a semantic brain — so answers are grounded in your content, never generic.</p>
+                            <p>We feed TOSMI AI your PDFs and crawl up to 200 pages of your site. It chunks, embeds and indexes them into a semantic brain — so answers are grounded in your content, never generic.</p>
                         </div>
                         <div className="fx-tile third t-blue fx-reveal">
                             <div className="ic"><img src="/icons/ai.png" alt="Models" className="w-6 h-6 object-contain" /></div>
@@ -1045,13 +1043,13 @@ export default function FrostyPage() {
                 <div className="fx-wrap">
                     <div className="fx-reveal text-center mx-auto flex flex-col items-center fx-max-w-640">
                         <span className="fx-ey">Done for you</span>
-                        <h2 className="fx-h2">The Frostrek team sets Frosty up for you.</h2>
+                        <h2 className="fx-h2">The Frostrek team sets TOSMI AI up for you.</h2>
                         <p className="fx-lead">We customize and train the agent around your business and deploy it on your website and WhatsApp, so there is nothing for you to build or code. You tell us about your services, and we handle the rest during onboarding.</p>
                     </div>
                     <div className="fx-timeline">
                         {[["Tell us about your business", "A short onboarding session: your services, pricing, common questions and how you like to speak to customers.", "tl-blue"],
-                        ["We customize and train Frosty", "Our team builds the agent on your content, tone and rules, then tests it against real customer questions.", "tl-green"],
-                        ["We deploy — you convert", "We put Frosty live on your website and WhatsApp and keep tuning it, while your team focuses on closing.", "tl-orange"]].map((s, i) => (
+                        ["We customize and train TOSMI AI", "Our team builds the agent on your content, tone and rules, then tests it against real customer questions.", "tl-green"],
+                        ["We deploy — you convert", "We put TOSMI AI live on your website and WhatsApp and keep tuning it, while your team focuses on closing.", "tl-orange"]].map((s, i) => (
                             <div className={`fx-tl fx-reveal ${s[2]}`} key={s[0]}>
                                 <div className="num">{i + 1}</div>
                                 <h4>{s[0]}<span className="fx-sr"> — Fully managed AI agent onboarding and deployment</span></h4>
@@ -1072,7 +1070,7 @@ export default function FrostyPage() {
                     <div className="fx-why fx-reveal">
                         {[["/icons/data-analytics.png", "Grounded in your data", "Trained on your products, pricing and policies — accurate answers, never made up.", "w-green"],
                         ["/icons/world.png", "Web + WhatsApp continuity", "One conversation across channels; customers never start over.", "w-blue"],
-                        ["/icons/innovation.png", "Your team, amplified", "Frosty absorbs volume and repeat questions so people do the high-value work.", "w-orange"],
+                        ["/icons/innovation.png", "Your team, amplified", "TOSMI AI absorbs volume and repeat questions so people do the high-value work.", "w-orange"],
                         ["/icons/shield.png", "Enterprise-grade & secure", "Zero-Trust architecture, GDPR-ready — built in Gurugram by a 50+ engineer team.", "w-rose"]].map((w) => (
                             <div className={`fx-w ${w[3]}`} key={w[1]}>
                                 <div className="ic"><img src={w[0]} alt="" className="w-6 h-6 object-contain" /></div>
@@ -1088,8 +1086,8 @@ export default function FrostyPage() {
                 <div className="fx-wrap">
                     <div className="fx-reveal text-center mx-auto flex flex-col items-center fx-max-w-680">
                         <span className="fx-ey">Who it's for</span>
-                        <h2 className="fx-h2">If you live on inbound, Frosty pays for itself.</h2>
-                        <p className="fx-lead">From e-commerce to clinics to car showrooms — if your leads arrive through a website or WhatsApp, Frosty can answer them, qualify them and act on them.</p>
+                        <h2 className="fx-h2">If you live on inbound, TOSMI AI pays for itself.</h2>
+                        <p className="fx-lead">From e-commerce to clinics to car showrooms — if your leads arrive through a website or WhatsApp, TOSMI AI can answer them, qualify them and act on them.</p>
                     </div>
                     <IndustryHive />
                 </div>
@@ -1099,33 +1097,33 @@ export default function FrostyPage() {
             <section className="fx-sec" id="pricing">
                 <div className="fx-wrap">
                     <div className="fx-reveal text-center mx-auto flex flex-col items-center fx-max-w-640">
-                        <span className="fx-ey">Transparent Pricing</span>
-                        <h2 className="fx-h2">One agent, priced around you.</h2>
-                        <p className="fx-lead">Choose flexible self-serve plans on frostyagent.com or a custom enterprise deployment scoped around your business.</p>
+                        <span className="fx-ey">Plans &amp; Deployment</span>
+                        <h2 className="fx-h2">One agent, scoped around you.</h2>
+                        <p className="fx-lead">Explore self-serve plans on tosmi.ai or schedule a custom enterprise deployment scoped around your business.</p>
                     </div>
                     <div className="fx-pricebar fx-reveal">
                         <div>
-                            <span className="fx-amt-from">Plans start at</span>
-                            <div className="fx-amt" style={{ fontSize: "4rem" }}>$79</div>
-                            <span className="fx-amt-per">per month</span>
+                            <span className="fx-amt-from">Product Suite</span>
+                            <div className="fx-amt" style={{ fontSize: "2.4rem", lineHeight: 1.15 }}>TOSMI AI</div>
+                            <span className="fx-amt-per">by Frostrek AI</span>
                         </div>
                         <div className="fx-price-body">
-                            <h3>Frosty Agent.</h3>
-                            <p className="text-sm font-semibold mb-2">Frosty Agent plans start at $79/month (₹3,999/mo). Custom enquiry volumes and enterprise integrations are scoped and confirmed on a demo call.</p>
-                            <p>Live in under 15 minutes with self-serve onboarding, or fully deployed by our engineering team for custom enterprise workflows.</p>
+                            <h3>TOSMI AI</h3>
+                            <p className="text-sm font-semibold mb-2">View current plans on tosmi.ai/pricing, or request a custom enterprise implementation scoped on a demo call.</p>
+                            <p>Built for website chat, WhatsApp, Instagram, and Facebook Messenger with connected Shopify order checks and calendar bookings.</p>
                             <ul className="fx-incl">
-                                <li><Icon n="check" /> Website + WhatsApp agent (Starter: 300 convos, 2 seats)</li>
-                                <li><Icon n="check" /> 1-Click integrations: Shopify, Google Calendar, Zapier &amp; Make</li>
+                                <li><Icon n="check" /> Website chat, WhatsApp, Instagram &amp; Facebook Messenger</li>
+                                <li><Icon n="check" /> Integrations: Shopify, Google Calendar &amp; Gmail follow-ups</li>
                                 <li><Icon n="check" /> Live dashboard, CRM sync &amp; human takeover</li>
-                                <li><Icon n="check" /> 7-day free trial on frostyagent.com</li>
+                                <li><Icon n="check" /> Custom enterprise onboarding &amp; scope options</li>
                             </ul>
                             <div className="fx-ctas">
-                                <a className="fx-btn fx-btn-primary" href={DEMO}>Book a demo <Icon n="arrow" /></a>
-                                <a className="fx-btn fx-btn-ghost" href="https://frostyagent.com/pricing" target="_blank" rel="noopener noreferrer">View All Plans ↗</a>
+                                <a className="fx-btn fx-btn-primary" href={EXTERNAL_LINKS.tosmi} target="_blank" rel="noopener noreferrer">Explore TOSMI AI <Icon n="arrow" /></a>
+                                <a className="fx-btn fx-btn-ghost" href={EXTERNAL_LINKS.tosmiPricing} target="_blank" rel="noopener noreferrer">View pricing ↗</a>
+                                <a className="fx-btn fx-btn-ghost" href={DEMO}>Book a demo</a>
                             </div>
                         </div>
                     </div>
-                    <p className="fx-note">Self-serve plans start at $79/mo. For custom enterprise volume and CRM integrations, we scope and quote on a demo call.</p>
                 </div>
             </section>
 
@@ -1205,7 +1203,7 @@ export default function FrostyPage() {
                 <div className="fx-wrap">
                     <div className="fx-cta fx-reveal">
                         <h2>Capture every enquiry — starting this week.</h2>
-                        <p>Book a 20-minute demo and we'll set Frosty up on your website and WhatsApp, trained on your own content. You'll see it answer a real enquiry before you decide.</p>
+                        <p>Book a 20-minute demo and we'll set TOSMI AI up on your website and WhatsApp, trained on your own content. You'll see it answer a real enquiry before you decide.</p>
                         <div className="fx-ctas">
                             <a className="fx-btn fx-btn-light" href={DEMO}>Book a demo <Icon n="arrow" /></a>
                             <a className="fx-btn" style={{ background: "rgba(255,255,255,.14)", color: "#fff" }} href="https://wa.me/918882527839">Chat on WhatsApp</a>

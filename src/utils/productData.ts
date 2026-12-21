@@ -400,12 +400,12 @@ export const PRODUCT_DATA: Record<string, ProductData> = {
         ],
     },
 
-    '/products/frosty-agent': {
-        id: 'frosty-agent',
+    '/products/tosmi-ai': {
+        id: 'tosmi-ai',
         tagline: 'AUTOMATE CUSTOMER SUPPORT',
-        title: 'Frosty Agent',
+        title: 'TOSMI AI',
         subtitle: 'Intelligent Conversations, Infinite Scale',
-        description: 'Empower your support team with a next-gen AI agent that understands context, sentiment, and intent. Resolve up to 80% of inquiries instantly without human intervention.',
+        description: 'TOSMI AI is a customer engagement product built by Frostrek AI. It helps teams respond to enquiries, capture lead details and arrange meetings.',
         badge: 'Top Rated Support AI',
         keywords: 'enterprise customer support AI bots USA, automated ticket triage system UK, multilingual conversational AI agents India, custom knowledge base chatbots globally',
         heroImage: '/agent1.webp',
