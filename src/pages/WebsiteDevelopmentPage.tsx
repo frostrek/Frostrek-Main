@@ -102,6 +102,69 @@ const WHAT_WE_BUILD = [
     },
 ];
 
+const B2B_ORDERING_STEPS = [
+    {
+        step: '01',
+        title: 'Dealer Login',
+        description: 'An approved dealer signs in to their business account.',
+    },
+    {
+        step: '02',
+        title: 'Product Selection',
+        description: 'The dealer browses the catalogue and selects quantities.',
+    },
+    {
+        step: '03',
+        title: 'Trade Pricing',
+        description: 'Applicable dealer prices or quotation options are displayed.',
+    },
+    {
+        step: '04',
+        title: 'Order Review',
+        description: 'The sales team reviews pricing, availability and applicable terms.',
+    },
+    {
+        step: '05',
+        title: 'Order Confirmation',
+        description: 'The buyer confirms the agreed order details.',
+    },
+    {
+        step: '06',
+        title: 'Order Tracking',
+        description: 'The dealer can check order progress where supported.',
+    },
+];
+
+const WEBSITE_COST_FACTORS = [
+    {
+        label: 'Business websites',
+        detail: 'Number of pages, content preparation and enquiry forms.',
+    },
+    {
+        label: 'Ecommerce websites',
+        detail: 'Product catalogue size, payment gateways, shipping and checkout requirements.',
+    },
+    {
+        label: 'Custom websites',
+        detail: 'Customer accounts, business workflows, dashboards and third-party integrations.',
+    },
+];
+
+const SHOPIFY_THEME_VS_CUSTOM = [
+    {
+        theme: 'Your current layout supports most requirements.',
+        custom: 'Your buying journey needs a different structure.',
+    },
+    {
+        theme: 'You need changes to branding, sections or product pages.',
+        custom: 'You need tailored product discovery or ordering experiences.',
+    },
+    {
+        theme: 'Existing theme features and apps meet your needs.',
+        custom: 'Standard theme features cannot support key business requirements.',
+    },
+];
+
 const OUR_PROCESS = [
     {
         step: '1',
@@ -296,9 +359,10 @@ const WebsiteDevelopmentPage = () => {
     const techRef = useRef<HTMLDivElement>(null);
     const ctaButtonsRef = useRef<HTMLDivElement>(null);
 
-    // FAQ State
+    // FAQ & Interactive Stepper State
     const [openIndex, setOpenIndex] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
+    const [activeB2BStep, setActiveB2BStep] = useState(0);
 
     const toggleFaq = (index: number) => {
         setOpenIndex(openIndex === index ? null : index);
@@ -755,6 +819,56 @@ const WebsiteDevelopmentPage = () => {
                             </SpotlightCard>
                         ))}
                     </div>
+
+                    {/* SVC-01 2A — Shopify Theme vs Custom Storefront */}
+                    <div className="mt-12 rounded-3xl border border-[#FEF3C7] bg-[#FFFBEB]/40 p-6 sm:p-10 shadow-xs space-y-6">
+                        <h3 className="font-serif text-2xl sm:text-3xl font-bold text-gray-900">
+                            Should You Customize Your Shopify Theme or Build a Custom Storefront?
+                        </h3>
+                        <div className="hidden md:block overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+                            <table className="w-full text-left border-collapse text-sm">
+                                <thead className="bg-[#FFF7ED] text-[#9A3412]">
+                                    <tr>
+                                        <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200 w-1/2">
+                                            Customize Your Existing Theme
+                                        </th>
+                                        <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200 w-1/2">
+                                            Consider a Custom Storefront
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100 text-gray-700">
+                                    {SHOPIFY_THEME_VS_CUSTOM.map((row, idx) => (
+                                        <tr key={idx}>
+                                            <td className="px-5 py-3.5 align-top">{row.theme}</td>
+                                            <td className="px-5 py-3.5 align-top">{row.custom}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div className="grid grid-cols-1 gap-3 md:hidden">
+                            {SHOPIFY_THEME_VS_CUSTOM.map((row, idx) => (
+                                <div key={idx} className="rounded-2xl border border-gray-200 bg-white p-4 space-y-3">
+                                    <div>
+                                        <div className="text-xs font-bold uppercase tracking-wider text-[#B45309] mb-1">
+                                            Customize Your Existing Theme
+                                        </div>
+                                        <p className="text-sm text-gray-700">{row.theme}</p>
+                                    </div>
+                                    <div className="pt-2 border-t border-gray-100">
+                                        <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F] mb-1">
+                                            Consider a Custom Storefront
+                                        </div>
+                                        <p className="text-sm text-gray-700">{row.custom}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            Frostrek AI can review your existing store, identify design and functionality limitations, and recommend an approach based on your business priorities and budget.
+                        </p>
+                    </div>
                 </div>
             </section>
 
@@ -782,13 +896,37 @@ const WebsiteDevelopmentPage = () => {
                                 We review your business requirements, existing systems and customer journey before recommending an approach.
                             </p>
                         </div>
-                        <a
-                            href="/contact"
+
+                        {/* SVC-01 1A — How Much Does Website Development Cost in Gurgaon? */}
+                        <div className="rounded-2xl bg-white border border-[#C8E6DA] p-6 sm:p-8 mb-8 space-y-4">
+                            <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                How Much Does Website Development Cost in Gurgaon?
+                            </h3>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                Website development costs depend on what your business needs customers to do online.
+                            </p>
+                            <ul className="space-y-2.5 text-sm sm:text-base text-gray-600 list-disc pl-5">
+                                {WEBSITE_COST_FACTORS.map((item) => (
+                                    <li key={item.label}>
+                                        <strong className="text-gray-900">{item.label}:</strong> {item.detail}
+                                    </li>
+                                ))}
+                            </ul>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                When comparing proposals, check what is included in the initial development cost and which expenses will continue after launch.
+                            </p>
+                            <p className="text-sm sm:text-base font-medium text-gray-800">
+                                Share your requirements with Frostrek AI to discuss a project-specific estimate.
+                            </p>
+                        </div>
+
+                        <Link
+                            to="/contact"
                             className="group inline-flex items-center gap-2.5 px-7 py-3.5 bg-[#2D6A4F] text-white rounded-full font-medium text-sm sm:text-base transition-all hover:bg-[#1B4332] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
                         >
                             Discuss Your Website Project
                             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                        </a>
+                        </Link>
                     </div>
                 </div>
             </section>
@@ -874,6 +1012,108 @@ const WebsiteDevelopmentPage = () => {
                             </a>{' '}
                             for size, stock and pricing mismatches.
                         </p>
+                    </div>
+
+                    {/* SVC-01 3A — Interactive B2B Dealer Ordering Workflow */}
+                    <div className="mt-10 p-6 sm:p-10 rounded-3xl bg-white border border-[#2D6A4F]/20 shadow-xs space-y-6">
+                        <div className="space-y-3">
+                            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-gray-900">
+                                How a B2B Dealer Ordering Website Can Work
+                            </h3>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                A manufacturer or distributor may need different buying experiences for retail customers and registered dealers.
+                            </p>
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                Illustrative dealer ordering workflow
+                            </div>
+                        </div>
+
+                        {/* Interactive Stepper */}
+                        <div className="rounded-2xl border border-gray-200 bg-[#FAFCFB] p-4 sm:p-6 space-y-5">
+                            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Dealer ordering workflow steps">
+                                {B2B_ORDERING_STEPS.map((s, idx) => {
+                                    const active = activeB2BStep === idx;
+                                    return (
+                                        <button
+                                            key={s.step}
+                                            type="button"
+                                            role="tab"
+                                            aria-selected={active}
+                                            onClick={() => setActiveB2BStep(idx)}
+                                            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                active
+                                                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                    : 'bg-white text-gray-700 border-gray-200 hover:border-[#2D6A4F]/50'
+                                            }`}
+                                        >
+                                            {s.step}. {s.title}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            <div
+                                role="tabpanel"
+                                aria-live="polite"
+                                className="rounded-xl bg-white border border-[#2D6A4F]/20 p-5 space-y-2"
+                            >
+                                <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
+                                    Step {B2B_ORDERING_STEPS[activeB2BStep].step} of 06 — {B2B_ORDERING_STEPS[activeB2BStep].title}
+                                </div>
+                                <p className="text-sm sm:text-base font-medium text-gray-900">
+                                    {B2B_ORDERING_STEPS[activeB2BStep].description}
+                                </p>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveB2BStep((prev) => Math.max(0, prev - 1))}
+                                    disabled={activeB2BStep === 0}
+                                    className="px-4 py-2 rounded-lg border border-gray-300 bg-white text-xs sm:text-sm font-semibold text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Previous
+                                </button>
+                                <span className="text-xs text-gray-500 font-medium">
+                                    Simulation only — no account login or transaction is active
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveB2BStep((prev) => Math.min(B2B_ORDERING_STEPS.length - 1, prev + 1))}
+                                    disabled={activeB2BStep === B2B_ORDERING_STEPS.length - 1}
+                                    className="px-4 py-2 rounded-lg border border-[#2D6A4F] bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#1B4332] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Next
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Readable Ordered-List Fallback in HTML */}
+                        <details className="rounded-2xl border border-gray-200 bg-[#FAFCFB] p-4 sm:p-5" open>
+                            <summary className="text-sm font-semibold text-[#2D6A4F] cursor-pointer">
+                                Complete step-by-step summary (Steps 01–06)
+                            </summary>
+                            <ol className="mt-3 space-y-2 text-xs sm:text-sm text-gray-700 list-decimal pl-5">
+                                {B2B_ORDERING_STEPS.map((s) => (
+                                    <li key={s.step}>
+                                        <strong className="text-gray-900">{s.step}. {s.title}:</strong> {s.description}
+                                    </li>
+                                ))}
+                            </ol>
+                        </details>
+
+                        <p className="text-xs sm:text-sm text-gray-500 italic">
+                            The final workflow depends on your pricing rules, customer accounts, inventory systems, platform capabilities and integration requirements.
+                        </p>
+
+                        <div>
+                            <Link
+                                to="/contact"
+                                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
+                            >
+                                Discuss Your B2B Website <ArrowRight className="w-4 h-4" />
+                            </Link>
+                        </div>
                     </div>
 
                     {/* Surat Textile Businesses Section (LOC-02) */}

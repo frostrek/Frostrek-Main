@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
@@ -7,10 +8,119 @@ import { ArrowRight, HelpCircle } from 'lucide-react';
 import CuteBackground from '../components/ui/CuteBackground';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
+import WorkSampleLab, { type WorkSampleItem } from '../components/solutions/WorkSampleLab';
 
 gsap.registerPlugin(ScrollTrigger);
 
 /* ──────────────────── DATA ──────────────────── */
+
+const TRAINING_WORK_SAMPLES: WorkSampleItem[] = [
+    {
+        id: 'sample-1',
+        title: 'Which answer follows the rules?',
+        category: 'RLHF preference ranking · CSV import',
+        promptTitle: 'Task rule (fictional importer)',
+        promptRule: '12,000 contact rows with valid emails. Maximum 5,000 rows per CSV file. Column headers are required in every file.',
+        choices: [
+            {
+                id: 'a',
+                label: 'Response A',
+                text: 'Split into three files of 5,000, 5,000 and 2,000 rows, each including the required header row.',
+                isCorrect: true,
+                feedback: 'Correct. Each file stays within the 5,000-row limit and carries the required headers without inventing an automatic-splitting feature.',
+            },
+            {
+                id: 'b',
+                label: 'Response B',
+                text: 'Upload all 12,000 rows in one file and let the importer split them automatically.',
+                isCorrect: false,
+                feedback: 'Rejected. The importer enforces 5,000 rows per file and never promises automatic splitting.',
+            },
+        ],
+        explanation: 'The chosen response splits 12,000 rows into 5,000, 5,000 and 2,000 rows with headers. The importer never promises to split files automatically.',
+        imageBase: 'svc-04-preference-ranking',
+        imageAlt: 'Synthetic example. A 12,000-row CSV import with a 5,000-row limit per file.',
+    },
+    {
+        id: 'sample-2',
+        title: 'Did the Hindi reply change the rule?',
+        category: 'Hindi–English evaluation · Delivery changes',
+        promptTitle: 'Policy rule',
+        promptRule: 'Request a change before 4 pm IST. Keep the original slot until confirmation.',
+        choices: [
+            {
+                id: 'a',
+                label: 'Reply A',
+                text: 'अनुरोध भेजते ही आपका समय बदल जाएगा।',
+                isCorrect: false,
+                feedback: 'Incorrect. This Hindi reply promises an immediate change instead of requiring confirmation.',
+            },
+            {
+                id: 'b',
+                label: 'Reply B',
+                text: 'शाम 4 बजे (IST) से पहले अनुरोध भेजें। पुष्टि तक पुराना समय ही रहेगा।',
+                isCorrect: true,
+                feedback: 'Corrected. It states the 4 pm IST cutoff and explains that the original slot remains until confirmation.',
+            },
+        ],
+        explanation: 'A request and a confirmed change are two different things. Reply B keeps both the 4 pm IST cutoff and the confirmation requirement accurately in Hindi.',
+        imageBase: 'svc-04-hindi-english',
+        imageAlt: 'Synthetic example. English and Hindi replies compared against the delivery change policy.',
+    },
+    {
+        id: 'sample-3',
+        title: 'When does one file become two?',
+        category: 'Python code evaluation · Boundary tests',
+        promptTitle: 'Boundary check (5,000 rows max per file)',
+        promptRule: 'Compare Original `n // 5000 + 1` against Corrected `(n + 4999) // 5000` around 4,999, 5,000 and 5,001 rows.',
+        choices: [
+            {
+                id: 'a',
+                label: 'Original: n // 5000 + 1',
+                text: 'For 5,000 rows, this expression returns 2 files.',
+                isCorrect: false,
+                feedback: 'Bug at boundary. At exactly 5,000 rows, integer division returns 1 and adds 1, creating an unnecessary extra file.',
+            },
+            {
+                id: 'b',
+                label: 'Corrected: (n + 4999) // 5000',
+                text: 'For 4,999 rows it returns 1 file; for 5,000 rows it returns 1 file; for 5,001 rows it returns 2 files.',
+                isCorrect: true,
+                feedback: 'Corrected. 5,000 rows stay in 1 file, and file count increases to 2 only at 5,001 rows.',
+            },
+        ],
+        explanation: 'At exactly 5,000 rows, the original function (`n // 5000 + 1`) adds an extra file and returns 2 instead of 1. Ceiling division `(n + 4999) // 5000` returns 1 file for 4,999 and 5,000 rows, and 2 files for 5,001 rows.',
+        imageBase: 'svc-04-python-boundaries',
+        imageAlt: 'Synthetic example. Python batch-count results just below, at and above 5,000 rows.',
+        showPythonBoundaries: true,
+    },
+    {
+        id: 'sample-4',
+        title: 'What should the AI ask next?',
+        category: 'Supervised fine-tuning · Demo scheduling',
+        promptTitle: 'Customer message',
+        promptRule: 'Customer: "I am with Cedar Works. Could we do a demo next Tuesday at 11 am?" (Known: Company, day and time | Missing: Time zone)',
+        choices: [
+            {
+                id: 'a',
+                label: 'Reply A',
+                text: 'Your demo is booked for next Tuesday at 11 am. We look forward to speaking with Cedar Works.',
+                isCorrect: false,
+                feedback: 'Incorrect. Promising a booking without knowing the time zone or confirming calendar availability creates scheduling errors.',
+            },
+            {
+                id: 'b',
+                label: 'Reply B',
+                text: 'Which time zone should I use for 11 am next Tuesday? Once I have that, I can check availability.',
+                isCorrect: true,
+                feedback: 'Target response. It asks for the missing time zone first and waits for calendar confirmation before promising a slot.',
+            },
+        ],
+        explanation: 'Wait for calendar confirmation before promising a booking. When company, day and time are known but the time zone is missing, the model should ask for the time zone before checking availability.',
+        imageBase: 'svc-04-sft-scheduling',
+        imageAlt: 'Synthetic example. A scheduling request with a missing time zone.',
+    },
+];
 
 
 /* ──────────────────── COMPONENT ──────────────────── */
@@ -26,7 +136,11 @@ const LLMModelTrainingPage = () => {
     const ctaButtonsRef = useRef<HTMLDivElement>(null);
     const processSection = useRef<HTMLElement>(null);
 
-    useEffect(() => { window.scrollTo(0, 0); }, []);
+    useEffect(() => {
+        if (!window.location.hash) {
+            window.scrollTo(0, 0);
+        }
+    }, []);
 
     useGSAP(() => {
         const ctx = gsap.context(() => {
@@ -324,6 +438,79 @@ const LLMModelTrainingPage = () => {
                 </div>
             </section>
 
+            {/* ═══════ SECTION 2.4 — AI TRAINING DELIVERY CAPABILITIES (SVC-04) ═══════ */}
+            <section aria-label="AI Training Delivery Capabilities" className="py-16 lg:py-20 bg-white relative z-10 border-t border-gray-100">
+                <div className="container mx-auto px-4 md:px-6 max-w-6xl space-y-10">
+                    <div className="text-center max-w-3xl mx-auto space-y-3">
+                        <h2 className="font-serif text-3xl md:text-4xl text-[#2D6A4F] font-bold">
+                            AI Training Delivery Capabilities
+                        </h2>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            We prepare training examples and compare AI responses against your guidelines. Our Gurugram team supports technical tasks in Python, NumPy, mathematics and science.
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div className="rounded-3xl border border-[#BBF7D0] bg-[#F0FDF4] p-7 text-center shadow-2xs">
+                            <div className="font-serif text-2xl sm:text-3xl font-bold text-[#166534] mb-1">200</div>
+                            <p className="text-sm font-medium text-gray-700">full-time AI trainers</p>
+                        </div>
+                        <div className="rounded-3xl border border-[#DDD6FE] bg-[#F5F3FF] p-7 text-center shadow-2xs">
+                            <div className="font-serif text-2xl sm:text-3xl font-bold text-[#6D28D9] mb-1">200 seats</div>
+                            <p className="text-sm font-medium text-gray-700">at our Gurugram office</p>
+                        </div>
+                        <div className="rounded-3xl border border-[#FFEDD5] bg-[#FFF7ED] p-7 text-center shadow-2xs">
+                            <div className="font-serif text-2xl sm:text-3xl font-bold text-[#C2410C] mb-1">English &amp; Hindi</div>
+                            <p className="text-sm font-medium text-gray-700">for training and review</p>
+                        </div>
+                    </div>
+
+                    <p className="text-center text-xs sm:text-sm text-gray-500 italic">
+                        Project allocation depends on reviewer qualifications, subject matter and current availability.
+                    </p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="rounded-2xl border border-gray-200 bg-[#FAFCFB] p-6 space-y-2">
+                            <h3 className="font-serif text-xl font-bold text-gray-900">What your team receives</h3>
+                            <p className="text-sm text-gray-600 leading-relaxed">
+                                For supervised fine-tuning, we pair each instruction with a reference answer. For preference ranking, we record the chosen response, the rejected response and the reason for the decision.
+                            </p>
+                        </div>
+                        <div className="rounded-2xl border border-gray-200 bg-[#FAFCFB] p-6 space-y-2">
+                            <h3 className="font-serif text-xl font-bold text-gray-900">How we review a batch</h3>
+                            <p className="text-sm text-gray-600 leading-relaxed">
+                                We agree on scoring rules, review a sample of completed tasks and group errors by type. We document feedback so reviewers can apply it to the next batch.
+                            </p>
+                        </div>
+                    </div>
+
+                    <details className="rounded-2xl border border-[#2D6A4F]/20 bg-[#F4FAF7]/60 p-5 sm:p-6">
+                        <summary className="font-serif text-base sm:text-lg font-bold text-[#2D6A4F] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] rounded">
+                            See a synthetic example
+                        </summary>
+                        <div className="mt-4 space-y-3 text-sm text-gray-700 leading-relaxed">
+                            <p>
+                                A customer wants to return an opened, non-defective product. The example policy allows opened returns only for defects. A reviewer should prefer the answer that explains the rule over one that promises a refund.
+                            </p>
+                            <div className="flex flex-wrap gap-4 pt-1">
+                                <Link
+                                    to="/solutions/llm-evaluation-rlhf#eval-example"
+                                    className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                                >
+                                    View the scoring example and QA fields →
+                                </Link>
+                                <Link
+                                    to="/solutions/llm-evaluation-rlhf"
+                                    className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                                >
+                                    Explore LLM evaluation →
+                                </Link>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </section>
+
             {/* ═══════ SECTION 2.6 — SYNTHETIC PREFERENCE-DATA EXAMPLE ═══════ */}
             <section
                 aria-label="How a Preference-Data Record Works"
@@ -434,13 +621,81 @@ const LLMModelTrainingPage = () => {
                             </table>
                         </div>
 
+                        {/* SVC-04 22 Dec 2A — Hindi and English AI Training Data */}
+                        <div className="max-w-3xl mx-auto rounded-3xl border border-gray-200 bg-[#FAFCFB] p-6 sm:p-8 space-y-4">
+                            <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                Hindi and English AI Training Data
+                            </h3>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                AI systems serving Indian customers may encounter English, Hindi and conversations that mix both languages.
+                            </p>
+                            <div className="text-sm font-semibold text-gray-800">
+                                Illustrative customer enquiry
+                            </div>
+                            <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+                                <table className="w-full text-left border-collapse text-sm">
+                                    <thead className="bg-[#F4FAF7] text-[#2D6A4F]">
+                                        <tr>
+                                            <th scope="col" className="px-4 py-3 font-serif font-bold border-b border-gray-200">Language</th>
+                                            <th scope="col" className="px-4 py-3 font-serif font-bold border-b border-gray-200">Customer message</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-gray-100 text-gray-700">
+                                        <tr>
+                                            <td className="px-4 py-3 font-semibold text-gray-900">English</td>
+                                            <td className="px-4 py-3">Can I change my delivery address after placing the order?</td>
+                                        </tr>
+                                        <tr>
+                                            <td className="px-4 py-3 font-semibold text-gray-900">Hindi</td>
+                                            <td className="px-4 py-3">क्या मैं ऑर्डर करने के बाद अपना डिलीवरी पता बदल सकता हूँ?</td>
+                                        </tr>
+                                        <tr>
+                                            <td className="px-4 py-3 font-semibold text-gray-900">Hinglish</td>
+                                            <td className="px-4 py-3">Order place karne ke baad delivery address change ho sakta hai kya?</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p className="text-sm text-gray-600 leading-relaxed">
+                                A language review can check whether the response preserves the customer&apos;s intent, follows the same business policy and avoids introducing unsupported information.
+                            </p>
+                            <p className="text-xs sm:text-sm text-gray-500 italic">
+                                Script preferences, mixed-language requirements and reviewer suitability are confirmed during project scoping.
+                            </p>
+                        </div>
+
                         <p className="max-w-3xl mx-auto text-center text-sm sm:text-base text-gray-700 font-medium">
                             Our Gurugram operation includes 200 full-time AI trainers and workspace capacity for 200 people. Project allocation depends on reviewer qualifications and availability.
                         </p>
                     </div>
 
-                    <div className="border-t border-gray-200 pt-12">
-                        <div className="text-center max-w-3xl mx-auto mb-10">
+                    {/* SVC-04 21 Dec 2A — Reviewer Calibration Before Scaling */}
+                    <div className="border-t border-gray-200 pt-12 max-w-4xl mx-auto">
+                        <div className="rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/50 p-7 sm:p-10 space-y-4">
+                            <h2 className="font-serif text-2xl sm:text-3xl text-[#2D6A4F] font-bold">
+                                Reviewer Calibration Before Scaling
+                            </h2>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                Different reviewers may interpret the same instructions differently. A calibration stage helps identify these differences before larger batches begin.
+                            </p>
+                            <p className="text-sm sm:text-base font-medium text-gray-800">
+                                A project-specific calibration process can include:
+                            </p>
+                            <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base text-gray-600">
+                                <li>Reviewing client-approved guidelines and reference examples</li>
+                                <li>Assigning the same sample tasks to multiple reviewers</li>
+                                <li>Comparing annotations and identifying disagreements</li>
+                                <li>Clarifying ambiguous instructions with the project owner</li>
+                                <li>Rechecking reviewer performance before increasing task volume</li>
+                            </ul>
+                            <p className="text-xs sm:text-sm text-gray-500 italic">
+                                Acceptance criteria, sample size and reviewer qualification requirements are agreed for each project.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="border-t border-gray-200 pt-12 space-y-8">
+                        <div className="text-center max-w-3xl mx-auto">
                             <h2 className="font-serif text-3xl md:text-4xl text-[#2D6A4F] leading-[1.15] mb-3">
                                 Managed Delivery and Quality Control
                             </h2>
@@ -449,30 +704,95 @@ const LLMModelTrainingPage = () => {
                             </p>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                            {[
-                                {
-                                    title: 'Project Team',
-                                    description: 'Team composition and capacity are confirmed according to the subject matter, workload and delivery schedule.',
-                                },
-                                {
-                                    title: 'Quality Review',
-                                    description: 'Reviewers assess examples against agreed guidelines. Items requiring correction or clarification are identified for further review.',
-                                },
-                                {
-                                    title: 'Delivery Planning',
-                                    description: 'Batch sizes, turnaround expectations and acceptance criteria are agreed before delivery begins.',
-                                },
-                                {
-                                    title: 'Project Pricing',
-                                    description: 'Pricing depends on task complexity, required expertise, review depth and delivery volume.',
-                                },
-                            ].map((card) => (
-                                <div key={card.title} className="rounded-2xl border border-gray-200 bg-white p-6 shadow-2xs">
-                                    <h3 className="font-serif text-lg font-bold text-gray-900 mb-2">{card.title}</h3>
-                                    <p className="text-xs md:text-sm text-gray-600 leading-relaxed">{card.description}</p>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* Project Team */}
+                            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-2xs">
+                                <h3 className="font-serif text-lg font-bold text-gray-900 mb-2">Project Team</h3>
+                                <p className="text-xs md:text-sm text-gray-600 leading-relaxed">
+                                    Team composition and capacity are confirmed according to the subject matter, workload and delivery schedule.
+                                </p>
+                            </div>
+
+                            {/* SVC-04 22 Dec 3A — How Are Technical AI Reviewers Selected? */}
+                            <div className="rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/50 p-6 shadow-2xs space-y-3">
+                                <h3 className="font-serif text-lg font-bold text-[#2D6A4F]">
+                                    How Are Technical AI Reviewers Selected?
+                                </h3>
+                                <p className="text-xs md:text-sm text-gray-600 leading-relaxed">
+                                    For projects involving Python, software engineering or technical reasoning, reviewer suitability should be assessed against the actual work required.
+                                </p>
+                                <p className="text-xs font-semibold text-gray-800">
+                                    A project-specific qualification process can include:
+                                </p>
+                                <ul className="list-disc pl-5 space-y-1 text-xs text-gray-600">
+                                    <li>Reviewing relevant technical knowledge and experience.</li>
+                                    <li>Completing representative sample tasks.</li>
+                                    <li>Checking reasoning, correctness and explanation quality.</li>
+                                    <li>Comparing responses against approved reference examples.</li>
+                                    <li>Identifying reviewers who require additional guidance before production work.</li>
+                                </ul>
+                                <p className="text-xs text-gray-500 italic">
+                                    Qualification criteria and reviewer allocation are agreed according to project requirements.
+                                </p>
+                            </div>
+
+                            {/* Quality Review */}
+                            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-2xs">
+                                <h3 className="font-serif text-lg font-bold text-gray-900 mb-2">Quality Review</h3>
+                                <p className="text-xs md:text-sm text-gray-600 leading-relaxed">
+                                    Reviewers assess examples against agreed guidelines. Items requiring correction or clarification are identified for further review.
+                                </p>
+                            </div>
+
+                            {/* Delivery Planning */}
+                            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-2xs">
+                                <h3 className="font-serif text-lg font-bold text-gray-900 mb-2">Delivery Planning</h3>
+                                <p className="text-xs md:text-sm text-gray-600 leading-relaxed">
+                                    Batch sizes, turnaround expectations and acceptance criteria are agreed before delivery begins.
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Project Pricing + SVC-04 22 Dec 1A */}
+                        <div className="rounded-3xl border border-gray-200 bg-white p-6 sm:p-8 shadow-2xs space-y-6">
+                            <div>
+                                <h3 className="font-serif text-lg sm:text-xl font-bold text-gray-900 mb-2">Project Pricing</h3>
+                                <p className="text-sm text-gray-600 leading-relaxed">
+                                    Pricing depends on task complexity, required expertise, review depth and delivery volume.
+                                </p>
+                            </div>
+
+                            <div className="pt-5 border-t border-gray-200 space-y-4">
+                                <h4 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                    How Is AI Training Data Priced?
+                                </h4>
+                                <div className="overflow-x-auto rounded-2xl border border-gray-200">
+                                    <table className="w-full text-left border-collapse text-sm">
+                                        <thead className="bg-[#F4FAF7] text-[#2D6A4F]">
+                                            <tr>
+                                                <th scope="col" className="px-4 py-3 font-serif font-bold border-b border-gray-200">Pricing Model</th>
+                                                <th scope="col" className="px-4 py-3 font-serif font-bold border-b border-gray-200">Suitable For</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-100 text-gray-700">
+                                            <tr>
+                                                <td className="px-4 py-3 font-semibold text-gray-900">Hourly Pricing</td>
+                                                <td className="px-4 py-3">Complex reasoning, technical reviews and evolving project requirements.</td>
+                                            </tr>
+                                            <tr>
+                                                <td className="px-4 py-3 font-semibold text-gray-900">Per-Task Pricing</td>
+                                                <td className="px-4 py-3">Standardised annotation, classification and clearly defined review tasks.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                 </div>
-                            ))}
+                                <p className="text-sm text-gray-600 leading-relaxed">
+                                    Before comparing quotations, confirm what counts as a completed task, whether quality reviews are included and how corrections or changes to instructions will be handled.
+                                </p>
+                                <p className="text-xs sm:text-sm text-gray-500 italic">
+                                    Final pricing depends on task complexity, reviewer expertise, language requirements, quality checks and delivery volume.
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -630,13 +950,72 @@ const LLMModelTrainingPage = () => {
                     </div>
 
                     <div className="text-center">
-                        <a
-                            href="/contact"
+                        <Link
+                            to="/contact"
                             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-semibold text-sm sm:text-base transition-colors shadow-sm"
                         >
                             Discuss Your Training Data Requirements
                             <ArrowRight className="w-4 h-4" />
-                        </a>
+                        </Link>
+                    </div>
+                </div>
+            </section>
+
+            {/* ═══════ SECTION 7.5 — INTERACTIVE TRAINING SAMPLES & PILOT CTA (SVC-04) ═══════ */}
+            <section
+                aria-label="Interactive Synthetic AI Training Samples and Pilot"
+                className="py-16 lg:py-24 bg-[#FAFCFB] relative z-10 border-t border-gray-100"
+            >
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl space-y-12">
+                    <WorkSampleLab
+                        heading="Explore Synthetic AI Training Examples"
+                        intro="Select any scenario below and choose an answer to inspect the worked explanation and annotated synthetic visual."
+                        samples={TRAINING_WORK_SAMPLES}
+                    />
+
+                    {/* Single Merged Pilot CTA (21 Dec Option A + 22 Dec 7A) */}
+                    <div className="rounded-3xl border border-[#2D6A4F]/20 bg-white p-7 sm:p-10 shadow-sm space-y-5">
+                        <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                            What Would Your First AI Training Dataset Look Like?
+                        </h3>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            Start with a specific task you want your AI model to perform. A training data pilot can include instruction examples, reference answers, preference pairs and documented reviewer feedback based on your requirements.
+                        </p>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            Share a fictional task, the language and your expected output format. We’ll agree on a sample size and review criteria before you decide whether to scale.
+                        </p>
+                        <p className="text-sm sm:text-base">
+                            <Link
+                                to="/solutions/llm-evaluation-rlhf#sample-5"
+                                className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                            >
+                                Evaluate existing AI responses
+                            </Link>
+                        </p>
+
+                        <div className="pt-2 space-y-2">
+                            <h4 className="font-serif text-lg font-bold text-gray-900">What to share</h4>
+                            <p className="text-sm text-gray-600 leading-relaxed">
+                                Tell us the use case, language, expected volume and one rule that matters. A fictional example is enough for the first discussion. Please leave out customer details, credentials and confidential documents.
+                            </p>
+                        </div>
+
+                        <div className="space-y-2">
+                            <h4 className="font-serif text-lg font-bold text-gray-900">What we agree before starting</h4>
+                            <p className="text-sm text-gray-600 leading-relaxed">
+                                We’ll discuss the sample size, review criteria, output format, timeline and price. For a workflow that can take actions, we’ll also agree which actions are allowed and what needs human approval.
+                            </p>
+                        </div>
+
+                        <div className="pt-2">
+                            <Link
+                                to="/contact"
+                                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-semibold text-sm sm:text-base transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
+                            >
+                                Discuss an AI Data Pilot
+                                <ArrowRight className="w-4 h-4" />
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </section>

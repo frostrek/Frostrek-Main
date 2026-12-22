@@ -103,7 +103,7 @@ const KEY_CAPABILITIES = [
     },
     {
         title: 'Retrieval-Augmented Generation (RAG)',
-        description: 'Agents query your knowledge base, documents, and internal data in real time to give accurate, grounded answers — not hallucinated ones. Your data stays yours.',
+        description: 'AI agents can retrieve relevant information from approved documents, knowledge bases and connected business systems to support their responses. Retrieval can improve grounding, but answers still require testing, monitoring and appropriate safeguards.',
         icon: '/icons/data-analytics.png',
         bgColor: 'bg-[#F5F3FF]',
         border: 'border-[#DDD6FE]',
@@ -352,6 +352,24 @@ const TECH_STACK_MARQUEE = [
     { category: 'Infrastructure', name: 'Kubernetes', image: '/techstack/Kubernetes.svg' },
 ];
 
+const WHATSAPP_QUOTATION_BUBBLES = [
+    { speaker: 'Customer', text: 'I need a quotation for 500 steel brackets.' },
+    { speaker: 'AI Agent', text: 'Could you share the required dimensions, material grade and delivery location?' },
+    { speaker: 'Customer', text: 'Stainless steel, 50 mm, delivery in Faridabad.' },
+    { speaker: 'AI Agent', text: 'Thank you. Do you have a drawing or specification document for the brackets?' },
+    { speaker: 'Customer', text: 'Yes, I can share the drawing.' },
+    { speaker: 'AI Agent', text: 'Please share it through the approved channel. Your sales team can then review the specifications and confirm pricing.' },
+];
+
+const CRM_WORKFLOW_STEPS = [
+    { step: '01', title: 'Capture Enquiry', activity: 'Collect the customer\'s business requirement.' },
+    { step: '02', title: 'Understand Requirements', activity: 'Ask relevant questions about scope, timeline and budget.' },
+    { step: '03', title: 'Check Existing Records', activity: 'Look for matching customer records through authorised CRM access.' },
+    { step: '04', title: 'Apply Qualification Rules', activity: 'Assess the enquiry against agreed business criteria.' },
+    { step: '05', title: 'Assign Follow-Up', activity: 'Route the enquiry to the appropriate sales representative.' },
+    { step: '06', title: 'Record the Outcome', activity: 'Update permitted CRM fields after successful confirmation.' },
+];
+
 const LOCAL_FAQS = [
     {
         q: 'How much does AI agent development cost in Gurgaon?',
@@ -361,10 +379,47 @@ const LOCAL_FAQS = [
         q: 'Can you integrate an AI agent with our existing customer support system?',
         a: 'Yes, where the required APIs and permissions are available. An AI agent can retrieve approved customer information, record interactions, create support tickets and transfer complex requests to your team.',
     },
+    {
+        q: 'What happens if an AI agent cannot access your business system?',
+        a: 'An AI agent should only confirm an action when the connected system provides a reliable confirmation. For example, if an order management system is temporarily unavailable, the agent could respond: “I’m unable to confirm your order status right now. Would you like me to connect you with our support team?” Depending on the configured workflow, the agent can offer a retry, request human assistance or record the issue for follow-up. It should avoid confirming an order change or support ticket that has not been successfully recorded.',
+    },
+    {
+        q: 'What happens if an AI agent finds conflicting or outdated information?',
+        a: 'An AI agent can be configured to prioritise approved sources, check available document versions and flag conflicting information. If the correct answer cannot be established, the agent should explain the limitation and request clarification or human assistance instead of making an unsupported commitment.',
+    },
 ];
 
 export default function AIAgentsPage() {
     const [openFaq, setOpenFaq] = useState<number | null>(null);
+    const [waStep, setWaStep] = useState<number>(1);
+    const [crmStepIdx, setCrmStepIdx] = useState<number>(0);
+    const [crmMatchMode, setCrmMatchMode] = useState<'clear' | 'uncertain'>('clear');
+
+    const handleResetCrm = () => {
+        setCrmStepIdx(0);
+        setCrmMatchMode('clear');
+    };
+
+    const crmRecordMatchStatus =
+        crmStepIdx < 2
+            ? 'Pending record lookup (Step 03)'
+            : crmMatchMode === 'clear'
+                ? 'Clear match verified (1 existing record)'
+                : 'Uncertain / duplicate match flagged — Human review required';
+
+    const crmAssignedTeam =
+        crmStepIdx >= 4
+            ? crmMatchMode === 'uncertain'
+                ? 'Human review queue (automated routing held)'
+                : 'Enterprise Sales Desk (North India)'
+            : 'Pending assignment';
+
+    const crmUpdateStatus =
+        crmMatchMode === 'uncertain' && crmStepIdx >= 2
+            ? 'Automated CRM write blocked — routed for human review'
+            : crmStepIdx === 5
+                ? 'Permitted CRM fields updated after simulated confirmation'
+                : 'No write action performed yet';
 
     const faqSchema = JSON.stringify({
         '@context': 'https://schema.org',
@@ -875,6 +930,135 @@ export default function AIAgentsPage() {
                             </SpotlightCard>
                         ))}
                     </div>
+
+                    {/* SVC-06 22 Dec 2A — How Can AI Agents Qualify Leads and Update Your CRM? */}
+                    <div className="mt-14 rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-6 sm:p-10 space-y-6">
+                        <div className="space-y-3">
+                            <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                Illustrative lead qualification workflow
+                            </span>
+                            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                How Can AI Agents Qualify Leads and Update Your CRM?
+                            </h3>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                An AI agent can help organise incoming enquiries and prepare relevant information for your sales team.
+                            </p>
+                        </div>
+
+                        <div className="rounded-2xl bg-white border border-gray-200 p-5 sm:p-6 space-y-5">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <div className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                                        Synthetic enquiry card
+                                    </div>
+                                    <div className="font-serif text-base sm:text-lg font-bold text-gray-900">
+                                        Enquiry #SYN-204 · Support Automation Scope
+                                    </div>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Record match scenario">
+                                    <button
+                                        type="button"
+                                        aria-pressed={crmMatchMode === 'clear'}
+                                        onClick={() => setCrmMatchMode('clear')}
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                                            crmMatchMode === 'clear'
+                                                ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                                        }`}
+                                    >
+                                        Clear match path
+                                    </button>
+                                    <button
+                                        type="button"
+                                        aria-pressed={crmMatchMode === 'uncertain'}
+                                        onClick={() => setCrmMatchMode('uncertain')}
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                                            crmMatchMode === 'uncertain'
+                                                ? 'bg-amber-700 text-white border-amber-700'
+                                                : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                                        }`}
+                                    >
+                                        Uncertain / duplicate match
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-wrap gap-2" role="tablist" aria-label="CRM qualification workflow steps">
+                                {CRM_WORKFLOW_STEPS.map((item, idx) => (
+                                    <button
+                                        key={item.step}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={crmStepIdx === idx}
+                                        onClick={() => setCrmStepIdx(idx)}
+                                        className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                            crmStepIdx === idx
+                                                ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                : 'bg-[#FAFCFB] text-gray-700 border-gray-200 hover:border-[#2D6A4F]/50'
+                                        }`}
+                                    >
+                                        {item.step}. {item.title}
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div aria-live="polite" className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                                <div className="rounded-xl bg-[#FAFCFB] border border-gray-200 p-3.5">
+                                    <div className="font-bold text-gray-500 uppercase text-[11px] mb-1">Active Stage</div>
+                                    <div className="font-semibold text-gray-900">
+                                        {CRM_WORKFLOW_STEPS[crmStepIdx].step}. {CRM_WORKFLOW_STEPS[crmStepIdx].title}
+                                    </div>
+                                    <p className="text-gray-600 mt-1">{CRM_WORKFLOW_STEPS[crmStepIdx].activity}</p>
+                                </div>
+                                <div className="rounded-xl bg-[#FAFCFB] border border-gray-200 p-3.5 space-y-1.5">
+                                    <div>
+                                        <span className="font-bold text-gray-500 uppercase text-[11px] block">Record-match status</span>
+                                        <span className="font-medium text-gray-900">{crmRecordMatchStatus}</span>
+                                    </div>
+                                    <div>
+                                        <span className="font-bold text-gray-500 uppercase text-[11px] block">Assigned team</span>
+                                        <span className="font-medium text-gray-900">{crmAssignedTeam}</span>
+                                    </div>
+                                    <div>
+                                        <span className="font-bold text-gray-500 uppercase text-[11px] block">Update status</span>
+                                        <span className="font-medium text-[#2D6A4F]">{crmUpdateStatus}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setCrmStepIdx((prev) => Math.max(0, prev - 1))}
+                                        disabled={crmStepIdx === 0}
+                                        className="px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-50"
+                                    >
+                                        Previous
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setCrmStepIdx((prev) => Math.min(CRM_WORKFLOW_STEPS.length - 1, prev + 1))}
+                                        disabled={crmStepIdx === CRM_WORKFLOW_STEPS.length - 1}
+                                        className="px-3.5 py-2 rounded-lg bg-[#2D6A4F] text-white text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#1B4332]"
+                                    >
+                                        Next
+                                    </button>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={handleResetCrm}
+                                    className="px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                                >
+                                    Reset
+                                </button>
+                            </div>
+                        </div>
+
+                        <p className="text-xs sm:text-sm text-gray-600 italic">
+                            Duplicate records, uncertain matches and exceptions can be routed for human review.
+                        </p>
+                    </div>
                 </div>
             </section>
 
@@ -945,6 +1129,109 @@ export default function AIAgentsPage() {
                     <p className="text-xs sm:text-sm text-gray-500 italic">
                         These are illustrative applications. Actual capabilities depend on approved integrations, data access and business rules.
                     </p>
+
+                    {/* SVC-06 22 Dec 1A — Can an AI Agent Handle WhatsApp Quotation Requests? */}
+                    <div className="mt-10 rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-6 sm:p-10 space-y-6">
+                        <div className="space-y-3">
+                            <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                Illustrative conversation — synthetic example
+                            </span>
+                            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                Can an AI Agent Handle WhatsApp Quotation Requests?
+                            </h3>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                A WhatsApp AI agent can help collect product requirements, identify missing information and prepare a structured enquiry for your sales team.
+                            </p>
+                        </div>
+
+                        <div className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 space-y-4">
+                            <div className="flex items-center justify-between gap-2 pb-3 border-b border-gray-100">
+                                <span className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
+                                    WhatsApp Quotation Transcript
+                                </span>
+                                <span aria-live="polite" className="text-xs font-semibold text-gray-600">
+                                    Message {waStep} of {WHATSAPP_QUOTATION_BUBBLES.length}
+                                </span>
+                            </div>
+
+                            <div className="space-y-3">
+                                {WHATSAPP_QUOTATION_BUBBLES.slice(0, waStep).map((bubble, idx) => {
+                                    const isAgent = bubble.speaker === 'AI Agent';
+                                    return (
+                                        <div
+                                            key={idx}
+                                            className={`flex ${isAgent ? 'justify-end' : 'justify-start'}`}
+                                        >
+                                            <div
+                                                className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs sm:text-sm ${
+                                                    isAgent
+                                                        ? 'bg-[#E8F5EE] border border-[#C8E6DA] text-[#1B4332]'
+                                                        : 'bg-gray-100 border border-gray-200 text-gray-800'
+                                                }`}
+                                            >
+                                                <div className="text-[11px] font-bold uppercase tracking-wider opacity-75 mb-1">
+                                                    {bubble.speaker}
+                                                </div>
+                                                <p>{bubble.text}</p>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gray-100">
+                                <div className="flex gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setWaStep((prev) => Math.max(1, prev - 1))}
+                                        disabled={waStep === 1}
+                                        className="px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-50"
+                                    >
+                                        Previous
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setWaStep((prev) => Math.min(WHATSAPP_QUOTATION_BUBBLES.length, prev + 1))}
+                                        disabled={waStep === WHATSAPP_QUOTATION_BUBBLES.length}
+                                        className="px-3.5 py-2 rounded-lg bg-[#2D6A4F] text-white text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#1B4332]"
+                                    >
+                                        Next
+                                    </button>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setWaStep(1)}
+                                    className="px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                                >
+                                    Restart
+                                </button>
+                            </div>
+
+                            <details className="rounded-xl border border-gray-200 bg-[#FAFCFB] p-3.5">
+                                <summary className="text-xs font-semibold text-[#2D6A4F] cursor-pointer">
+                                    Full transcript fallback (3 exchanges)
+                                </summary>
+                                <div className="mt-2.5 space-y-1.5 text-xs text-gray-700">
+                                    {WHATSAPP_QUOTATION_BUBBLES.map((b, i) => (
+                                        <p key={i}><strong>{b.speaker}:</strong> {b.text}</p>
+                                    ))}
+                                </div>
+                            </details>
+                        </div>
+
+                        <p className="text-xs sm:text-sm text-gray-600 italic">
+                            Final pricing, stock availability, delivery commitments and discounts remain subject to authorised business rules and approvals.
+                        </p>
+
+                        <div>
+                            <Link
+                                to="/contact"
+                                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
+                            >
+                                Discuss WhatsApp Automation <ArrowRight className="w-4 h-4" />
+                            </Link>
+                        </div>
+                    </div>
                 </div>
             </section>
 

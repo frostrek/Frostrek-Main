@@ -222,7 +222,34 @@ const SCENARIOS = [
     }
 ];
 
-const FAQS = [
+interface ConsultingFaqItem {
+    q: string;
+    a: string;
+    bullets?: string[];
+    outro?: string;
+    tableRows?: { engagement: string; scope: string }[];
+}
+
+const BUY_VS_BUILD_ROWS = [
+    {
+        buy: 'Standard business requirements',
+        build: 'Business-specific workflows',
+    },
+    {
+        buy: 'Available features meet most needs',
+        build: 'Specialised functionality is required',
+    },
+    {
+        buy: 'Existing integrations are sufficient',
+        build: 'Custom CRM or ERP integrations are needed',
+    },
+    {
+        buy: 'Subscription-based pricing',
+        build: 'Development and ongoing operating costs',
+    },
+];
+
+const FAQS: ConsultingFaqItem[] = [
     {
         q: 'What is included in AI consulting?',
         a: 'AI consulting can include workflow discovery, opportunity assessment, data and system readiness, risk review, architecture options and a prioritized implementation roadmap. The exact deliverables are set in the project scope.'
@@ -230,6 +257,18 @@ const FAQS = [
     {
         q: 'Do we need a clear AI use case before contacting Frostrek?',
         a: 'No. A discovery discussion can begin with a business process or recurring operational problem. The first objective is to determine whether AI, conventional automation or a software change is appropriate.'
+    },
+    {
+        q: 'What Should You Prepare for an AI Consulting Session?',
+        a: 'You can start with one business problem that takes too much time, creates repeated manual work or affects customer experience. Useful information includes: A brief description of your current workflow; The software and business systems you already use; Approximate monthly task or enquiry volumes; Common errors, delays or repetitive activities; The business outcome you want to achieve. You can begin with anonymised examples or a process description. Confidential customer data is not required for an initial discussion.',
+        bullets: [
+            'A brief description of your current workflow',
+            'The software and business systems you already use',
+            'Approximate monthly task or enquiry volumes',
+            'Common errors, delays or repetitive activities',
+            'The business outcome you want to achieve',
+        ],
+        outro: 'You can begin with anonymised examples or a process description. Confidential customer data is not required for an initial discussion.',
     },
     {
         q: 'How do you select the first use case?',
@@ -252,8 +291,15 @@ const FAQS = [
         a: 'Timelines depend on how many workflows and systems are included, data availability, decision-maker access and technical complexity. A schedule should be agreed after discovery rather than promised universally.'
     },
     {
-        q: 'How is AI consulting priced?',
-        a: 'Commercial terms depend on scope, depth of analysis and the agreed deliverables. Request a project discussion for a tailored proposal.'
+        q: 'How much does AI consulting cost?',
+        a: 'AI consulting costs depend on the number of business processes, systems, stakeholders and technical requirements involved. AI Readiness Assessment: Review workflows, data availability and implementation barriers. AI Strategy & Roadmap: Prioritise opportunities and define implementation phases. AI Pilot Planning: Define a use case, technical requirements and success criteria. Implementation Support: Provide technical guidance, testing and rollout planning. Consulting fees, software development, third-party subscriptions and ongoing infrastructure costs should be identified separately in the proposal.',
+        tableRows: [
+            { engagement: 'AI Readiness Assessment', scope: 'Review workflows, data availability and implementation barriers.' },
+            { engagement: 'AI Strategy & Roadmap', scope: 'Prioritise opportunities and define implementation phases.' },
+            { engagement: 'AI Pilot Planning', scope: 'Define a use case, technical requirements and success criteria.' },
+            { engagement: 'Implementation Support', scope: 'Provide technical guidance, testing and rollout planning.' },
+        ],
+        outro: 'Consulting fees, software development, third-party subscriptions and ongoing infrastructure costs should be identified separately in the proposal.',
     },
     {
         q: 'How do you address AI risks and human oversight?',
@@ -420,6 +466,79 @@ export default function AIConsultingPage() {
     const heroRef = useRef<HTMLDivElement>(null);
     const [openFaq, setOpenFaq] = useState<number | null>(null);
     const [faqSearch, setFaqSearch] = useState('');
+    const [buyBuildView, setBuyBuildView] = useState<'both' | 'buy' | 'build'>('both');
+
+    // SVC-05 3A Business Value Calculator defaults (K23)
+    const [monthlyEnquiries, setMonthlyEnquiries] = useState('3000');
+    const [handlingMinutes, setHandlingMinutes] = useState('10');
+    const [savedMinutes, setSavedMinutes] = useState('4');
+    const [hourlyStaffCost, setHourlyStaffCost] = useState('300');
+    const [monthlyAiCost, setMonthlyAiCost] = useState('20000');
+    const [initialCost, setInitialCost] = useState('200000');
+
+    const formatInr = (n: number) => `₹${Math.round(n * 100) / 100 === Math.round(n) ? Math.round(n).toLocaleString('en-IN') : n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+
+    const calcResult = useMemo(() => {
+        const parse = (raw: string) => {
+            if (raw.trim() === '') return NaN;
+            return Number(raw);
+        };
+        const enq = parse(monthlyEnquiries);
+        const cur = parse(handlingMinutes);
+        const sav = parse(savedMinutes);
+        const costHr = parse(hourlyStaffCost);
+        const opCost = parse(monthlyAiCost);
+        const setup = parse(initialCost);
+
+        const errors: string[] = [];
+        if (!Number.isFinite(enq) || enq < 0 || !Number.isInteger(enq)) {
+            errors.push('Monthly enquiries must be a non-negative whole number.');
+        }
+        if (!Number.isFinite(cur) || cur < 0) {
+            errors.push('Current handling time must be a valid non-negative number.');
+        }
+        if (!Number.isFinite(sav) || sav < 0) {
+            errors.push('Estimated time saved per enquiry must be a valid non-negative number.');
+        }
+        if (Number.isFinite(cur) && Number.isFinite(sav) && sav > cur) {
+            errors.push('Estimated time saved per enquiry cannot exceed current handling time.');
+        }
+        if (!Number.isFinite(costHr) || costHr < 0) {
+            errors.push('Staff cost per hour must be a valid non-negative number.');
+        }
+        if (!Number.isFinite(opCost) || opCost < 0) {
+            errors.push('Monthly AI operating cost must be a valid non-negative number.');
+        }
+        if (!Number.isFinite(setup) || setup < 0) {
+            errors.push('Initial implementation cost must be a valid non-negative number.');
+        }
+
+        if (errors.length > 0) {
+            return { valid: false as const, errors };
+        }
+
+        const hoursSaved = (enq * sav) / 60;
+        const capacityValue = hoursSaved * costHr;
+        const netValue = capacityValue - opCost;
+        const paybackMonths = netValue > 0 ? setup / netValue : null;
+
+        return {
+            valid: true as const,
+            hoursSaved,
+            capacityValue,
+            netValue,
+            paybackMonths,
+        };
+    }, [monthlyEnquiries, handlingMinutes, savedMinutes, hourlyStaffCost, monthlyAiCost, initialCost]);
+
+    const handleResetCalculator = () => {
+        setMonthlyEnquiries('3000');
+        setHandlingMinutes('10');
+        setSavedMinutes('4');
+        setHourlyStaffCost('300');
+        setMonthlyAiCost('20000');
+        setInitialCost('200000');
+    };
 
     useGSAP(() => {
         const ctx = gsap.context(() => {
@@ -864,6 +983,95 @@ export default function AIConsultingPage() {
                         </a>{' '}
                         to compare proposals, estimate first-year costs and assess implementation readiness.
                     </p>
+
+                    {/* SVC-05 22 Dec 2A — Should You Buy AI Software or Build a Custom AI Solution? */}
+                    <div className="mt-12 rounded-3xl border border-gray-200 bg-[#FAFCFB] p-6 sm:p-10 shadow-2xs space-y-6">
+                        <div className="flex flex-wrap items-center justify-between gap-4">
+                            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                Should You Buy AI Software or Build a Custom AI Solution?
+                            </h3>
+                            <div className="flex flex-wrap gap-2" role="group" aria-label="Comparison view filter">
+                                {([
+                                    { id: 'both', label: 'Both options' },
+                                    { id: 'buy', label: 'Existing AI Software' },
+                                    { id: 'build', label: 'Custom AI Development' },
+                                ] as const).map((opt) => (
+                                    <button
+                                        key={opt.id}
+                                        type="button"
+                                        aria-pressed={buyBuildView === opt.id}
+                                        onClick={() => setBuyBuildView(opt.id)}
+                                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                            buyBuildView === opt.id
+                                                ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                : 'bg-white text-gray-700 border-gray-300 hover:border-[#2D6A4F]/50'
+                                        }`}
+                                    >
+                                        {opt.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="hidden md:block overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+                            <table className="w-full text-left border-collapse text-sm">
+                                <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                    <tr>
+                                        {buyBuildView !== 'build' && (
+                                            <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">
+                                                Existing AI Software
+                                            </th>
+                                        )}
+                                        {buyBuildView !== 'buy' && (
+                                            <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">
+                                                Custom AI Development
+                                            </th>
+                                        )}
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100 text-gray-700">
+                                    {BUY_VS_BUILD_ROWS.map((row, idx) => (
+                                        <tr key={idx}>
+                                            {buyBuildView !== 'build' && <td className="px-5 py-3.5">{row.buy}</td>}
+                                            {buyBuildView !== 'buy' && <td className="px-5 py-3.5">{row.build}</td>}
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-3 md:hidden">
+                            {BUY_VS_BUILD_ROWS.map((row, idx) => (
+                                <div key={idx} className="rounded-2xl border border-gray-200 bg-white p-4 space-y-2.5">
+                                    {buyBuildView !== 'build' && (
+                                        <div>
+                                            <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
+                                                Existing AI Software
+                                            </div>
+                                            <p className="text-sm text-gray-700">{row.buy}</p>
+                                        </div>
+                                    )}
+                                    {buyBuildView !== 'buy' && (
+                                        <div className={buyBuildView === 'both' ? 'pt-2 border-t border-gray-100' : ''}>
+                                            <div className="text-xs font-bold uppercase tracking-wider text-gray-900">
+                                                Custom AI Development
+                                            </div>
+                                            <p className="text-sm text-gray-700">{row.build}</p>
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="space-y-2 text-sm text-gray-600 leading-relaxed">
+                            <p>
+                                A hybrid approach may also be suitable. Businesses can use existing AI platforms while developing custom integrations around their internal processes.
+                            </p>
+                            <p>
+                                The decision should consider implementation cost, data requirements, operational control and long-term maintenance.
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -1026,6 +1234,169 @@ export default function AIConsultingPage() {
                 </div>
             </section>
 
+            {/* ══════════════ SECTION 7.5: IS AI AUTOMATION WORTH THE INVESTMENT? (SVC-05 3A) ══════════════ */}
+            <section
+                aria-label="Is AI Automation Worth the Investment?"
+                className="py-16 md:py-20 bg-white relative z-10 border-t border-gray-100"
+            >
+                <div className="container mx-auto px-4 md:px-6 max-w-4xl">
+                    <div className="rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-6 sm:p-10 shadow-xs space-y-6">
+                        <div className="space-y-2">
+                            <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-[#2D6A4F]">
+                                Is AI Automation Worth the Investment?
+                            </h2>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                Estimate the potential value of automating a repetitive business process before committing to development.
+                            </p>
+                        </div>
+
+                        <div className="rounded-2xl bg-white border border-gray-200 p-5 sm:p-7 space-y-6">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <h3 className="font-serif text-lg sm:text-xl font-bold text-gray-900">
+                                    Illustrative AI Business Value Calculator
+                                </h3>
+                                <button
+                                    type="button"
+                                    onClick={handleResetCalculator}
+                                    className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Reset
+                                </button>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                    <span>Monthly enquiries (count)</span>
+                                    <input
+                                        type="number"
+                                        inputMode="numeric"
+                                        min={0}
+                                        step={1}
+                                        value={monthlyEnquiries}
+                                        onChange={(e) => setMonthlyEnquiries(e.target.value)}
+                                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    />
+                                </label>
+                                <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                    <span>Current handling time (minutes per enquiry)</span>
+                                    <input
+                                        type="number"
+                                        inputMode="decimal"
+                                        min={0}
+                                        step="any"
+                                        value={handlingMinutes}
+                                        onChange={(e) => setHandlingMinutes(e.target.value)}
+                                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    />
+                                </label>
+                                <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                    <span>Estimated time saved per enquiry (minutes)</span>
+                                    <input
+                                        type="number"
+                                        inputMode="decimal"
+                                        min={0}
+                                        step="any"
+                                        value={savedMinutes}
+                                        onChange={(e) => setSavedMinutes(e.target.value)}
+                                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    />
+                                </label>
+                                <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                    <span>Staff cost per hour (₹)</span>
+                                    <input
+                                        type="number"
+                                        inputMode="decimal"
+                                        min={0}
+                                        step="any"
+                                        value={hourlyStaffCost}
+                                        onChange={(e) => setHourlyStaffCost(e.target.value)}
+                                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    />
+                                </label>
+                                <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                    <span>Monthly AI operating cost (₹)</span>
+                                    <input
+                                        type="number"
+                                        inputMode="decimal"
+                                        min={0}
+                                        step="any"
+                                        value={monthlyAiCost}
+                                        onChange={(e) => setMonthlyAiCost(e.target.value)}
+                                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    />
+                                </label>
+                                <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                    <span>Initial implementation cost (₹)</span>
+                                    <input
+                                        type="number"
+                                        inputMode="decimal"
+                                        min={0}
+                                        step="any"
+                                        value={initialCost}
+                                        onChange={(e) => setInitialCost(e.target.value)}
+                                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    />
+                                </label>
+                            </div>
+
+                            <div aria-live="polite" className="rounded-2xl bg-[#0b3040] text-white p-5 space-y-3">
+                                <div className="text-xs font-bold uppercase tracking-wider text-[#96f2d7]">
+                                    Illustrative results
+                                </div>
+                                {!calcResult.valid ? (
+                                    <ul className="list-disc pl-5 space-y-1 text-sm text-amber-200">
+                                        {calcResult.errors.map((err) => (
+                                            <li key={err}>{err}</li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <ul className="space-y-1.5 text-sm">
+                                        <li>
+                                            Monthly time saved — <strong>{Number(calcResult.hoursSaved.toFixed(2))} hours</strong>
+                                        </li>
+                                        <li>
+                                            Monthly capacity value — <strong>{formatInr(calcResult.capacityValue)}</strong>
+                                        </li>
+                                        <li>
+                                            Net monthly capacity value — <strong>{formatInr(calcResult.netValue)}</strong>
+                                        </li>
+                                        <li>
+                                            {calcResult.paybackMonths !== null ? (
+                                                <>
+                                                    Estimated payback period —{' '}
+                                                    <strong>
+                                                        {Number.isInteger(calcResult.paybackMonths)
+                                                            ? calcResult.paybackMonths
+                                                            : calcResult.paybackMonths.toFixed(1).replace(/\.0$/, '')}{' '}
+                                                        months
+                                                    </strong>
+                                                    , if the full capacity value translates into financial savings.
+                                                </>
+                                            ) : (
+                                                <strong>No payback at these inputs</strong>
+                                            )}
+                                        </li>
+                                    </ul>
+                                )}
+                            </div>
+
+                            <p className="text-xs sm:text-sm text-gray-500">
+                                These figures are hypothetical. Time saved does not automatically translate to cash savings. Actual business value depends on adoption, operating costs, review requirements and how recovered capacity is used.
+                            </p>
+                        </div>
+
+                        <div>
+                            <Link
+                                to="/contact"
+                                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
+                            >
+                                Discuss Your AI Business Case <ArrowRight className="w-4 h-4" />
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             {/* ══════════════ SECTION 8: 9 FAQS ══════════════ */}
             <section
                 id="ai-consulting-faq"
@@ -1137,8 +1508,43 @@ export default function AIConsultingPage() {
                                             role="region"
                                             aria-labelledby={`faq-consulting-${idx}`}
                                         >
-                                            <div className="px-6 pb-6 pt-2 md:pl-[5.5rem] leading-relaxed text-[15px] text-gray-500 max-w-prose">
-                                                <p itemProp="text">{faq.a}</p>
+                                            <div className="px-6 pb-6 pt-2 md:pl-[5.5rem] leading-relaxed text-[15px] text-gray-500 max-w-prose space-y-3">
+                                                {faq.bullets ? (
+                                                    <>
+                                                        <p>You can start with one business problem that takes too much time, creates repeated manual work or affects customer experience. Useful information includes:</p>
+                                                        <ul className="list-disc pl-5 space-y-1">
+                                                            {faq.bullets.map((b) => (
+                                                                <li key={b}>{b}</li>
+                                                            ))}
+                                                        </ul>
+                                                        {faq.outro && <p>{faq.outro}</p>}
+                                                    </>
+                                                ) : faq.tableRows ? (
+                                                    <>
+                                                        <p>AI consulting costs depend on the number of business processes, systems, stakeholders and technical requirements involved.</p>
+                                                        <div className="overflow-x-auto rounded-xl border border-gray-200">
+                                                            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                                                                <thead className="bg-[#F4FAF7] text-[#2D6A4F]">
+                                                                    <tr>
+                                                                        <th scope="col" className="px-4 py-2.5 font-semibold border-b border-gray-200">Engagement</th>
+                                                                        <th scope="col" className="px-4 py-2.5 font-semibold border-b border-gray-200">Typical scope</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody className="divide-y divide-gray-100 text-gray-700">
+                                                                    {faq.tableRows.map((tr) => (
+                                                                        <tr key={tr.engagement}>
+                                                                            <td className="px-4 py-2.5 font-medium text-gray-900">{tr.engagement}</td>
+                                                                            <td className="px-4 py-2.5">{tr.scope}</td>
+                                                                        </tr>
+                                                                    ))}
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                        {faq.outro && <p>{faq.outro}</p>}
+                                                    </>
+                                                ) : (
+                                                    <p itemProp="text">{faq.a}</p>
+                                                )}
                                             </div>
                                         </motion.div>
                                         {!isOpen && (

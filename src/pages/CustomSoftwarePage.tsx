@@ -346,10 +346,66 @@ const STAGE_THEMES = [
     },
 ];
 
+const RFQ_STEPS = [
+    'Sales records the quantity and delivery date.',
+    'The team attaches the latest drawing.',
+    'Engineering confirms feasibility.',
+    'Sales prepares the quote against the reviewed drawing.',
+    'A manager approves the quote before sales shares it.',
+    'Order tracking starts only after buyer acceptance or a purchase order.',
+];
+
 export default function CustomSoftwarePage() {
     const heroRef = useRef<HTMLDivElement>(null);
     const [openFaq, setOpenFaq] = useState<number | null>(null);
     const [faqSearch, setFaqSearch] = useState('');
+    const [rfqRevision, setRfqRevision] = useState<'Rev A' | 'Rev B'>('Rev A');
+    const [rfqStage, setRfqStage] = useState<0 | 1 | 2 | 3 | 4>(0);
+    const [rfqSuperseded, setRfqSuperseded] = useState(false);
+
+    const rfqStatusText = useMemo(() => {
+        if (rfqStage === 0) {
+            return rfqSuperseded
+                ? 'Rev B • Engineering review required. Rev A is superseded. Any earlier quote is on hold.'
+                : `${rfqRevision} • Engineering review required.`;
+        }
+        if (rfqStage === 1) return `${rfqRevision} • Feasibility confirmed. Pricing pending.`;
+        if (rfqStage === 2) return `${rfqRevision} • Quote drafted. Manager approval required.`;
+        if (rfqStage === 3) return `${rfqRevision} • Quote approved. Awaiting buyer acceptance.`;
+        return `${rfqRevision} • Buyer acceptance recorded. Order tracking started.`;
+    }, [rfqRevision, rfqStage, rfqSuperseded]);
+
+    const rfqAdvanceLabel =
+        rfqStage === 0
+            ? 'Confirm feasibility'
+            : rfqStage === 1
+                ? 'Draft quote'
+                : rfqStage === 2
+                    ? 'Approve quote'
+                    : rfqStage === 3
+                        ? 'Simulate buyer acceptance'
+                        : 'Order recorded';
+
+    const handleAdvanceRfq = () => {
+        if (rfqStage < 4) {
+            setRfqSuperseded(false);
+            setRfqStage((prev) => (prev + 1) as 0 | 1 | 2 | 3 | 4);
+        }
+    };
+
+    const handleReceiveRevB = () => {
+        if (rfqRevision === 'Rev A' && rfqStage < 4) {
+            setRfqRevision('Rev B');
+            setRfqStage(0);
+            setRfqSuperseded(true);
+        }
+    };
+
+    const handleResetRfq = () => {
+        setRfqRevision('Rev A');
+        setRfqStage(0);
+        setRfqSuperseded(false);
+    };
 
     useGSAP(() => {
         const ctx = gsap.context(() => {
@@ -560,12 +616,90 @@ export default function CustomSoftwarePage() {
                     <p className="text-xs sm:text-sm text-gray-500 italic">
                         These are illustrative use cases. Features and integrations depend on project requirements and available system access.
                     </p>
+
+                    {/* SVC-03 Option A — RFQ and Quotation Management Software for Manufacturers */}
+                    <div className="mt-10 rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-6 sm:p-10 space-y-6">
+                        <div className="space-y-3">
+                            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                RFQ and Quotation Management Software for Manufacturers
+                            </h3>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                When a buyer sends a revised drawing, which version is your team quoting against? Frostrek can design a custom request for quotation (RFQ) workflow for manufacturers in Delhi NCR. Keep the buyer’s requirements, drawing revisions, engineering checks and pricing approvals together in one enquiry record.
+                            </p>
+                        </div>
+
+                        <div className="rounded-2xl bg-white border border-gray-200 p-5 sm:p-6 space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h4 className="font-serif text-lg sm:text-xl font-bold text-gray-900">
+                                    What happens when the drawing changes?
+                                </h4>
+                                <span className="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                    Illustrative example · 500 steel brackets · RFQ 014
+                                </span>
+                            </div>
+
+                            <ol className="list-decimal pl-5 space-y-2 text-sm text-gray-700">
+                                {RFQ_STEPS.map((stepText, idx) => (
+                                    <li key={idx}>{stepText}</li>
+                                ))}
+                            </ol>
+
+                            {/* Interactive Rev A / Rev B Simulation */}
+                            <div className="pt-4 border-t border-gray-200 space-y-4">
+                                <div
+                                    role="status"
+                                    aria-live="polite"
+                                    className="rounded-xl bg-[#0b3040] text-white px-4 py-3 text-sm font-medium"
+                                >
+                                    {rfqStatusText}
+                                </div>
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={handleAdvanceRfq}
+                                        disabled={rfqStage === 4}
+                                        className="px-4 py-2.5 rounded-xl bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                    >
+                                        {rfqAdvanceLabel}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={handleReceiveRevB}
+                                        disabled={rfqRevision === 'Rev B' || rfqStage === 4}
+                                        className="px-4 py-2.5 rounded-xl border border-amber-600 bg-amber-50 text-amber-900 text-xs sm:text-sm font-semibold hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                    >
+                                        Receive Rev B
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={handleResetRfq}
+                                        className="px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-700 text-xs sm:text-sm font-semibold hover:bg-gray-50 transition-colors"
+                                    >
+                                        Reset
+                                    </button>
+                                </div>
+                            </div>
+
+                            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                In this example, a revised drawing puts the previous quote on hold until engineering and pricing are reviewed again.
+                            </p>
+                        </div>
+
+                        <div>
+                            <Link
+                                to="/contact"
+                                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
+                            >
+                                Discuss Your RFQ Workflow <ArrowRight className="w-4 h-4" />
+                            </Link>
+                        </div>
+                    </div>
                 </div>
             </section>
 
             {/* ══════════════ SECTION 2.5: FROM WORKFLOW TO WORKING SOFTWARE ══════════════ */}
             <section aria-label="From Workflow to Working Software" className="py-20 bg-brand-light-bg relative z-10">
-                <div className="container mx-auto px-4 md:px-6 max-w-5xl">
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl space-y-8">
                     <div className="p-8 sm:p-10 rounded-3xl bg-white border border-gray-200/90 shadow-sm">
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F5EE] text-[#2D6A4F] text-xs font-bold uppercase tracking-wider mb-3">
                             <Workflow className="w-3.5 h-3.5" />
@@ -576,6 +710,29 @@ export default function CustomSoftwarePage() {
                         </h2>
                         <p className="text-sm sm:text-base text-gray-600 leading-relaxed max-w-3xl">
                             We start by mapping the current process, the people who use it and the information they need. We agree which steps the software should support, what systems it needs to connect to and how we will test it. We then build the agreed workflow and document how the team will use and maintain it.
+                        </p>
+                    </div>
+
+                    {/* SVC-03 21 Dec 2A — Modernise Your Existing Software in Stages */}
+                    <div className="p-8 sm:p-10 rounded-3xl bg-white border border-[#2D6A4F]/20 shadow-sm space-y-4">
+                        <h3 className="font-serif text-2xl sm:text-3xl text-gray-900 font-bold">
+                            Modernise Your Existing Software in Stages
+                        </h3>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            You may be able to improve your business software without replacing every system at once.
+                        </p>
+                        <p className="text-sm sm:text-base font-medium text-gray-800">
+                            A phased modernisation plan can include:
+                        </p>
+                        <ul className="list-disc pl-5 space-y-2 text-sm sm:text-base text-gray-600">
+                            <li>Reviewing existing applications and dependencies</li>
+                            <li>Identifying workflows that need improvement</li>
+                            <li>Connecting existing systems through available APIs</li>
+                            <li>Testing one workflow alongside the current process</li>
+                            <li>Expanding the rollout after validation and approval</li>
+                        </ul>
+                        <p className="text-xs sm:text-sm text-gray-500 italic">
+                            The right approach depends on your existing technology, system access, data quality and operational requirements.
                         </p>
                     </div>
                 </div>

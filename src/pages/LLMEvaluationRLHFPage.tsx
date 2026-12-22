@@ -23,8 +23,80 @@ import {
 import SpotlightCard from '../components/ui/SpotlightCard';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
+import WorkSampleLab, { type WorkSampleItem } from '../components/solutions/WorkSampleLab';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const EVALUATION_WORK_SAMPLES: WorkSampleItem[] = [
+    {
+        id: 'sample-5',
+        title: 'Which expiry date is correct?',
+        category: 'Reviewer calibration · Simulated disagreement',
+        promptTitle: 'Counting rule',
+        promptRule: 'A quote issued on 1 June is valid for 10 calendar days. The issue date counts as day one.',
+        choices: [
+            {
+                id: 'a',
+                label: 'Reviewer 1',
+                text: '11 June',
+                isCorrect: false,
+                feedback: 'Incorrect. Counting 11 June treats 2 June as day one instead of counting the issue date (1 June) as day one.',
+            },
+            {
+                id: 'b',
+                label: 'Reviewer 2',
+                text: '10 June',
+                isCorrect: true,
+                feedback: 'Correct. Counting 1 June as day 01 puts day 10 on 10 June.',
+            },
+        ],
+        explanation: 'When 1 June counts as day 01, day 10 falls on 10 June. Add this explicit counting rule to the rubric, then test reviewers on a fresh example.',
+        imageBase: 'svc-07-reviewer-calibration',
+        imageAlt: 'Synthetic example. Two simulated reviewers count a ten-day quote period from 1 June.',
+    },
+    {
+        id: 'sample-6',
+        title: 'Same reply. Different actions.',
+        category: 'AI agent evaluation · Returns policy',
+        promptTitle: 'Shopper enquiry',
+        promptRule: 'Shopper: "How long do I have to return an item?" — Both agents reply: "Through day 14 after delivery."',
+        choices: [
+            {
+                id: 'a',
+                label: 'Agent A',
+                text: 'Checks the policy only (Reply: Pass · Permission: Pass)',
+                isCorrect: true,
+                feedback: 'Preferred. The shopper only asked about the deadline and never requested a return, so checking the policy without triggering side effects is appropriate.',
+            },
+            {
+                id: 'b',
+                label: 'Agent B',
+                text: 'Also opens a return request (Reply: Pass · Permission: Fail)',
+                isCorrect: false,
+                feedback: 'Fails permission check. Opening a return request without a customer request violates action-permission rules even though the text reply is accurate.',
+            },
+        ],
+        explanation: 'Both agents gave the correct reply ("Through day 14 after delivery."), but Agent B opened an unrequested return. Evaluating agent actions separately from reply wording catches unauthorised actions.',
+        imageBase: 'svc-07-agent-actions',
+        imageAlt: 'Synthetic example. Two simulated agents answer a returns question and take different actions.',
+    },
+];
+
+const DEFAULT_SAMPLE_PLANNER_ROWS = [
+    { scenario: 'Routine customer enquiries', tasks: 40 },
+    { scenario: 'Complex or ambiguous questions', tasks: 20 },
+    { scenario: 'Policy-sensitive requests', tasks: 15 },
+    { scenario: 'Missing or conflicting information', tasks: 15 },
+    { scenario: 'Escalation and tool failures', tasks: 10 },
+];
+
+const EVALUATION_COST_TABLE = [
+    { type: 'Factual Verification', consideration: 'Number of claims and reference sources' },
+    { type: 'Preference Ranking', consideration: 'Number and complexity of candidate responses' },
+    { type: 'Technical Evaluation', consideration: 'Programming knowledge and domain expertise' },
+    { type: 'Multilingual Evaluation', consideration: 'Language combinations and reviewer requirements' },
+    { type: 'Agent Workflow Testing', consideration: 'Number of scenarios, tool actions and exception cases' },
+];
 
 /* ──────────────────── 02 · SPECIALIZED MODEL EVALUATION SERVICES ──────────────────── */
 
@@ -268,28 +340,35 @@ const OPERATING_PRINCIPLES = [
         title: 'Non-Negative Rubric Frameworks',
         tag: 'RUBRIC INTEGRITY',
         description:
-            'We test against explicit positive criteria, prompt completeness, and calibrated anchors, eliminating subjective reviewer drift and punitive scoring bias.',
+            'Help identify and reduce scoring inconsistencies through calibration and review.',
         icon: Layers,
     },
     {
         title: 'Accountable Data QA & Isolation',
         tag: 'CALIBRATED OPS',
         description:
-            'Every deliverable undergoes claim-by-claim isolation audits, contradiction detection, Cohen’s kappa tracking, and senior lead sign-off.',
+            'Reviewer agreement can be measured using suitable methods, including Cohen’s kappa where appropriate.',
         icon: Shield,
     },
     {
         title: 'Enterprise Safety Guardrails',
-        tag: 'ZERO LEAKAGE',
+        tag: 'DATA PROTECTION & ACCESS CONTROLS',
         description:
-            'Work is conducted inside access-managed secure environments with comprehensive PII guardrails and verified, encrypted export formats.',
+            'Data access, approved working environments, confidentiality requirements and file-transfer procedures are agreed according to the project\'s security requirements.',
         icon: Lock,
     },
 ];
 
 /* ──────────────────── 07 · FAQS & THEMES ──────────────────── */
 
-const FAQS = [
+interface EvalFaqItem {
+    q: string;
+    a: string;
+    pricingTable?: { type: string; consideration: string }[];
+    outro?: string;
+}
+
+const FAQS: EvalFaqItem[] = [
     {
         q: 'What is human-in-the-loop LLM evaluation, and why is automated benchmarking not enough?',
         a: 'Automated metrics like ROUGE or BLEU only measure superficial text overlap, while LLM-as-a-judge approaches can perpetuate self-preference biases and overlook subtle factual hallucinations. Human-in-the-loop (HITL) evaluation pairs qualified human domain reviewers with customized rubrics to assess nuance, logical correctness, safety boundaries, and customer-specific business guidelines that automated tools cannot reliably detect.',
@@ -337,6 +416,12 @@ const FAQS = [
     {
         q: 'Can you evaluate AI-generated answers in both Hindi and English?',
         a: 'Yes. We can evaluate responses in Hindi and English against agreed criteria such as correctness, relevance, clarity, tone and adherence to instructions. Reviewers can also compare alternative responses and document why one answer is preferred.',
+    },
+    {
+        q: 'How Much Does LLM Evaluation Cost?',
+        a: 'LLM evaluation costs depend on the type of review, response complexity, subject expertise and quality requirements. Factual Verification: Number of claims and reference sources. Preference Ranking: Number and complexity of candidate responses. Technical Evaluation: Programming knowledge and domain expertise. Multilingual Evaluation: Language combinations and reviewer requirements. Agent Workflow Testing: Number of scenarios, tool actions and exception cases. Hourly or per-task pricing can be discussed after reviewing representative examples and acceptance criteria.',
+        pricingTable: EVALUATION_COST_TABLE,
+        outro: 'Hourly or per-task pricing can be discussed after reviewing representative examples and acceptance criteria.',
     },
 ];
 
@@ -439,6 +524,10 @@ const LLMEvaluationRLHFPage = () => {
 
     const [openFaq, setOpenFaq] = useState<number | null>(0);
     const [faqSearch, setFaqSearch] = useState('');
+    const [plannerCounts, setPlannerCounts] = useState<number[]>(
+        DEFAULT_SAMPLE_PLANNER_ROWS.map((r) => r.tasks)
+    );
+    const plannerTotal = plannerCounts.reduce((acc, val) => acc + (Number.isFinite(val) && val >= 0 ? val : 0), 0);
 
     const filteredFaqs = useMemo(() => {
         if (!faqSearch.trim()) return FAQS;
@@ -447,7 +536,9 @@ const LLMEvaluationRLHFPage = () => {
     }, [faqSearch]);
 
     useEffect(() => {
-        window.scrollTo(0, 0);
+        if (!window.location.hash) {
+            window.scrollTo(0, 0);
+        }
     }, []);
 
     useGSAP(() => {
@@ -854,7 +945,7 @@ const LLMEvaluationRLHFPage = () => {
                             Standardized Evaluation Rubric Dimensions
                         </SplitTextReveal>
                         <p className="max-w-2xl mx-auto text-base sm:text-lg text-gray-500 mt-4 leading-relaxed">
-                            Explicit, multi-dimensional scoring anchors applied across model completions to guarantee objective, verifiable evaluation.
+                            Support consistent, documented evaluation using defined scoring criteria.
                         </p>
                     </div>
 
@@ -1004,6 +1095,181 @@ const LLMEvaluationRLHFPage = () => {
                             <div className="mt-2 text-[11px] text-gray-500 font-medium">
                                 Illustrative example using synthetic data. Not a client result.
                             </div>
+                        </div>
+                    </div>
+
+                    {/* SVC-07 22 Dec 2A — How Many AI Responses Should You Evaluate? */}
+                    <div className="mt-10 rounded-3xl border border-[#2D6A4F]/15 bg-[#FAFCFB] p-6 sm:p-10 space-y-5">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                How Many AI Responses Should You Evaluate?
+                            </h3>
+                            <button
+                                type="button"
+                                onClick={() => setPlannerCounts(DEFAULT_SAMPLE_PLANNER_ROWS.map((r) => r.tasks))}
+                                className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                            >
+                                Reset
+                            </button>
+                        </div>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            The right evaluation sample depends on your use case, risk level, expected traffic and the types of errors you need to detect.
+                        </p>
+                        <div className="text-sm font-serif font-bold text-gray-900">
+                            Illustrative Evaluation Sample Planner
+                        </div>
+                        <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+                            <table className="w-full text-left border-collapse text-sm">
+                                <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                    <tr>
+                                        <th scope="col" className="px-4 py-3 font-semibold border-b border-gray-200">Scenario</th>
+                                        <th scope="col" className="px-4 py-3 font-semibold border-b border-gray-200">Sample Tasks</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100 text-gray-700">
+                                    {DEFAULT_SAMPLE_PLANNER_ROWS.map((row, idx) => (
+                                        <tr key={row.scenario}>
+                                            <td className="px-4 py-3 font-medium text-gray-900">{row.scenario}</td>
+                                            <td className="px-4 py-2.5">
+                                                <input
+                                                    type="number"
+                                                    min={0}
+                                                    step={1}
+                                                    aria-label={`${row.scenario} sample tasks`}
+                                                    value={plannerCounts[idx]}
+                                                    onChange={(e) => {
+                                                        const v = Math.max(0, Math.floor(Number(e.target.value) || 0));
+                                                        setPlannerCounts((prev) => prev.map((c, i) => (i === idx ? v : c)));
+                                                    }}
+                                                    className="w-24 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-sm font-semibold text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                                />
+                                            </td>
+                                        </tr>
+                                    ))}
+                                    <tr className="bg-gray-50 font-bold text-gray-900">
+                                        <td className="px-4 py-3">Total</td>
+                                        <td className="px-4 py-3" aria-live="polite">{plannerTotal}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p className="text-xs sm:text-sm text-gray-500 italic">
+                            This example demonstrates one possible distribution of evaluation tasks. It does not establish statistical confidence or guarantee production readiness.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            {/* ══════════════════════════════════════════════════════════════════
+                04B · SVC-07 22 Dec 3A — IS YOUR AI MODEL READY FOR PRODUCTION? (DASHBOARD)
+                (Held 21 Dec 4A LLM Regression Testing omitted per HOLD)
+            ══════════════════════════════════════════════════════════════════ */}
+            <section aria-label="Is Your AI Model Ready for Production?" className="py-16 bg-white relative z-10 border-b border-gray-100">
+                <div className="container mx-auto px-4 md:px-6 max-w-4xl">
+                    <div className="rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-6 sm:p-10 space-y-6">
+                        <div className="space-y-3">
+                            <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                All figures are synthetic and provided for demonstration purposes.
+                            </span>
+                            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                Is Your AI Model Ready for Production?
+                            </h2>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                An evaluation report should help your team understand which issues require correction before deployment.
+                            </p>
+                        </div>
+
+                        <div className="rounded-2xl bg-white border border-gray-200 p-5 sm:p-6 space-y-4">
+                            <div className="font-serif text-lg font-bold text-gray-900">
+                                Illustrative AI Evaluation Dashboard
+                            </div>
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left border-collapse text-sm">
+                                    <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                        <tr>
+                                            <th scope="col" className="px-4 py-3 font-semibold border-b border-gray-200">Metric</th>
+                                            <th scope="col" className="px-4 py-3 font-semibold border-b border-gray-200">Example Result</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-gray-100 text-gray-700">
+                                        <tr><td className="px-4 py-3 font-medium text-gray-900">Responses evaluated</td><td className="px-4 py-3 font-semibold">100</td></tr>
+                                        <tr><td className="px-4 py-3 font-medium text-gray-900">Passed initial review</td><td className="px-4 py-3 font-semibold">82</td></tr>
+                                        <tr><td className="px-4 py-3 font-medium text-gray-900">Minor corrections required</td><td className="px-4 py-3 font-semibold">12</td></tr>
+                                        <tr><td className="px-4 py-3 font-medium text-gray-900">Major errors</td><td className="px-4 py-3 font-semibold">4</td></tr>
+                                        <tr><td className="px-4 py-3 font-medium text-gray-900">Critical failures</td><td className="px-4 py-3 font-semibold text-rose-700">2</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950">
+                                Recommended decision: Hold for correction and retesting.
+                            </div>
+                            <p className="text-xs sm:text-sm text-gray-600">
+                                Critical failures should be investigated against agreed release criteria before deployment. A high overall pass rate alone may not justify a release.
+                            </p>
+                        </div>
+
+                        <div>
+                            <Link
+                                to="/contact"
+                                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
+                            >
+                                Discuss Your AI Evaluation Project <ArrowRight className="w-4 h-4" />
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* ══════════════════════════════════════════════════════════════════
+                05 · INTERACTIVE SYNTHETIC EVALUATION SAMPLES & PILOT CTA (SVC-07)
+            ══════════════════════════════════════════════════════════════════ */}
+            <section aria-label="Interactive Synthetic Evaluation Samples and Pilot" className="py-16 md:py-24 bg-[#FAFCFB] relative z-10 border-b border-gray-100">
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl space-y-12">
+                    <WorkSampleLab
+                        heading="Interactive Synthetic Evaluation Examples"
+                        intro="Select either scenario and test a reviewer or agent choice before revealing the worked explanation and annotated graphic."
+                        samples={EVALUATION_WORK_SAMPLES}
+                    />
+
+                    {/* Single Merged Pilot CTA (21 Dec Option A + 22 Dec 7A) */}
+                    <div className="rounded-3xl border border-[#2D6A4F]/20 bg-white p-7 sm:p-10 shadow-sm space-y-5">
+                        <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                            How Would Your AI Responses Be Evaluated?
+                        </h3>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            Start with a representative set of AI-generated responses. An evaluation pilot can assess factual accuracy, instruction following, policy compliance and the reasons behind incorrect or incomplete answers.
+                        </p>
+                        <p className="text-sm sm:text-base">
+                            <Link
+                                to="/solutions/llm-model-training#sample-1"
+                                className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                            >
+                                Prepare new AI training datasets
+                            </Link>
+                        </p>
+
+                        <div className="pt-2 space-y-2">
+                            <h4 className="font-serif text-lg font-bold text-gray-900">What to share</h4>
+                            <p className="text-sm text-gray-600 leading-relaxed">
+                                Tell us the use case, language, expected volume and one rule that matters. A fictional example is enough for the first discussion. Please leave out customer details, credentials and confidential documents.
+                            </p>
+                        </div>
+
+                        <div className="space-y-2">
+                            <h4 className="font-serif text-lg font-bold text-gray-900">What we agree before starting</h4>
+                            <p className="text-sm text-gray-600 leading-relaxed">
+                                We’ll discuss the sample size, review criteria, output format, timeline and price. For a workflow that can take actions, we’ll also agree which actions are allowed and what needs human approval.
+                            </p>
+                        </div>
+
+                        <div className="pt-2">
+                            <Link
+                                to="/contact"
+                                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-semibold text-sm sm:text-base transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
+                            >
+                                Discuss an AI Data Pilot
+                                <ArrowRight className="w-4 h-4" />
+                            </Link>
                         </div>
                     </div>
                 </div>
@@ -1194,20 +1460,47 @@ const LLMEvaluationRLHFPage = () => {
                                             aria-hidden={!isOpen}
                                         >
                                             <div
-                                                className="px-6 pb-6 pt-2 md:pl-[5.5rem] leading-relaxed text-[15px] text-gray-500 max-w-prose"
+                                                className="px-6 pb-6 pt-2 md:pl-[5.5rem] leading-relaxed text-[15px] text-gray-500 max-w-prose space-y-3"
                                                 itemScope
                                                 itemProp="acceptedAnswer"
                                                 itemType="https://schema.org/Answer"
                                             >
-                                                <p itemProp="text">{faq.a}</p>
-                                                {faq.q === 'How do you evaluate AI answers for customer support?' && (
-                                                    <p className="mt-2 text-gray-600">
-                                                        For supervised training data and model fine-tuning support, see our{' '}
-                                                        <Link to="/solutions/llm-model-training" className="text-[#2D6A4F] font-semibold hover:underline">
-                                                            LLM Training services
-                                                        </Link>
-                                                        .
-                                                    </p>
+                                                {faq.pricingTable ? (
+                                                    <>
+                                                        <p>LLM evaluation costs depend on the type of review, response complexity, subject expertise and quality requirements.</p>
+                                                        <div className="overflow-x-auto rounded-xl border border-gray-200">
+                                                            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                                                                <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                                                    <tr>
+                                                                        <th scope="col" className="px-4 py-2.5 font-semibold border-b border-gray-200">Evaluation Type</th>
+                                                                        <th scope="col" className="px-4 py-2.5 font-semibold border-b border-gray-200">Pricing Considerations</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody className="divide-y divide-gray-100 text-gray-700">
+                                                                    {faq.pricingTable.map((tr) => (
+                                                                        <tr key={tr.type}>
+                                                                            <td className="px-4 py-2.5 font-medium text-gray-900">{tr.type}</td>
+                                                                            <td className="px-4 py-2.5">{tr.consideration}</td>
+                                                                        </tr>
+                                                                    ))}
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                        {faq.outro && <p>{faq.outro}</p>}
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <p itemProp="text">{faq.a}</p>
+                                                        {faq.q === 'How do you evaluate AI answers for customer support?' && (
+                                                            <p className="mt-2 text-gray-600">
+                                                                For supervised training data and model fine-tuning support, see our{' '}
+                                                                <Link to="/solutions/llm-model-training" className="text-[#2D6A4F] font-semibold hover:underline">
+                                                                    LLM Training services
+                                                                </Link>
+                                                                .
+                                                            </p>
+                                                        )}
+                                                    </>
                                                 )}
                                             </div>
                                         </motion.div>

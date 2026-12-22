@@ -185,11 +185,11 @@ const FAQ_THEMES = [
 ];
 
 const FAQ_CATEGORIES = [
-    { id: 'all', label: 'All Questions', count: 28 },
+    { id: 'all', label: 'All Questions', count: 29 },
     { id: 'seo', label: 'SEO & Technical', count: 9 },
     { id: 'geo', label: 'GEO & AI Citations', count: 7 },
     { id: 'aeo', label: 'AEO & Direct Answers', count: 5 },
-    { id: 'governance', label: 'Pricing & Governance', count: 7 },
+    { id: 'governance', label: 'Pricing & Governance', count: 8 },
 ];
 
 const FAQ_CATEGORY_MAP: Record<number, 'seo' | 'geo' | 'aeo' | 'governance'> = {
@@ -221,6 +221,7 @@ const FAQ_CATEGORY_MAP: Record<number, 'seo' | 'geo' | 'aeo' | 'governance'> = {
     26: 'governance',
     27: 'geo',
     28: 'seo',
+    29: 'governance',
 };
 
 const faqSchema = JSON.stringify({
@@ -710,19 +711,82 @@ export default function AIVisibilityPage() {
                 className="py-12 bg-white relative z-10 border-t border-gray-100"
             >
                 <div className="container mx-auto px-4 md:px-6 max-w-4xl">
-                    <div className="rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-7 sm:p-10 shadow-xs space-y-4">
-                        <div className="inline-block rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900">
-                            Illustrative example — not a client result.
+                    <div className="rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-7 sm:p-10 shadow-xs space-y-6">
+                        <div className="space-y-4">
+                            <div className="inline-block rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900">
+                                Illustrative example — not a client result.
+                            </div>
+                            <h2 className="font-serif text-2xl sm:text-3xl text-[#2D6A4F] font-bold">
+                                How Customers Find Your Business in Gurugram
+                            </h2>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                Imagine a manufacturer in Gurugram looking for a software development partner. The buyer might search Google for “custom software development company in Gurgaon”, explore nearby providers on Google Maps or ask ChatGPT to recommend suitable companies.
+                            </p>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                We check these discovery paths separately to identify where your business appears, which competitors are mentioned and which sources support their recommendations.
+                            </p>
                         </div>
-                        <h2 className="font-serif text-2xl sm:text-3xl text-[#2D6A4F] font-bold">
-                            How Customers Find Your Business in Gurugram
-                        </h2>
-                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-                            Imagine a manufacturer in Gurugram looking for a software development partner. The buyer might search Google for “custom software development company in Gurgaon”, explore nearby providers on Google Maps or ask ChatGPT to recommend suitable companies.
-                        </p>
-                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-                            We check these discovery paths separately to identify where your business appears, which competitors are mentioned and which sources support their recommendations.
-                        </p>
+
+                        {/* SVC-02 1A — How Visible Is Your Business Across Gurgaon? */}
+                        <div className="pt-6 border-t border-[#C8E6DA] space-y-4">
+                            <h3 className="font-serif text-xl sm:text-2xl font-bold text-gray-900">
+                                How Visible Is Your Business Across Gurgaon?
+                            </h3>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                Your business may appear prominently in one neighbourhood and be less visible to customers searching from another.
+                            </p>
+                            <p className="text-sm sm:text-base text-gray-700 font-medium">
+                                A local visibility assessment can include:
+                            </p>
+                            <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base text-gray-600">
+                                <li>Service-specific searches across selected neighbourhoods.</li>
+                                <li>Google Maps and local search comparisons.</li>
+                                <li>Competitor categories, reviews and business information.</li>
+                                <li>Opportunities to improve relevant business profiles and location-specific website content.</li>
+                            </ul>
+
+                            <div className="rounded-2xl bg-white border border-gray-200 p-5 space-y-4">
+                                <div className="text-base font-serif font-bold text-[#2D6A4F]">
+                                    Illustrative Local Visibility Report
+                                </div>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left border-collapse text-sm">
+                                        <thead>
+                                            <tr className="bg-[#E8F5EE]/70 border-b border-gray-200">
+                                                <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Search location</th>
+                                                <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Example buyer search</th>
+                                                <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">What to check</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-200">
+                                            <tr>
+                                                <td className="px-4 py-3 font-medium text-gray-900">Golf Course Road</td>
+                                                <td className="px-4 py-3 text-gray-600">Website development company</td>
+                                                <td className="px-4 py-3 text-gray-600">Maps presence</td>
+                                            </tr>
+                                            <tr>
+                                                <td className="px-4 py-3 font-medium text-gray-900">Cyber City</td>
+                                                <td className="px-4 py-3 text-gray-600">AI consulting company</td>
+                                                <td className="px-4 py-3 text-gray-600">Local competitors</td>
+                                            </tr>
+                                            <tr>
+                                                <td className="px-4 py-3 font-medium text-gray-900">Sohna Road</td>
+                                                <td className="px-4 py-3 text-gray-600">Software development company</td>
+                                                <td className="px-4 py-3 text-gray-600">Service relevance</td>
+                                            </tr>
+                                            <tr>
+                                                <td className="px-4 py-3 font-medium text-gray-900">Udyog Vihar</td>
+                                                <td className="px-4 py-3 text-gray-600">Business automation services</td>
+                                                <td className="px-4 py-3 text-gray-600">Website and enquiry journey</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p className="text-xs text-gray-500">
+                                    Illustrative assessment framework. Actual results depend on the search location, query and date.
+                                </p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -957,17 +1021,48 @@ export default function AIVisibilityPage() {
                 <div className="container mx-auto px-4 md:px-6 max-w-6xl">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         {/* Order 50: Markets */}
-                        <div className="p-8 rounded-3xl bg-[#F9FCFA] border border-gray-200">
-                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F5EE] text-[#2D6A4F] text-xs font-bold uppercase tracking-wider mb-4">
+                        <div className="p-8 rounded-3xl bg-[#F9FCFA] border border-gray-200 space-y-5">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F5EE] text-[#2D6A4F] text-xs font-bold uppercase tracking-wider">
                                 <Globe className="w-3.5 h-3.5" />
                                 Regional Realities
                             </div>
-                            <h3 className="font-serif text-2xl font-bold text-gray-900 mb-3">
+                            <h3 className="font-serif text-2xl font-bold text-gray-900">
                                 Local Search and International Visibility
                             </h3>
-                            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed space-y-2">
+                            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
                                 We start with the market your buyers actually use. An Indian service provider may need local Maps and English/Hindi query research, while a US SaaS website or UAE clinic may require different terminology, locations and legal checks. We choose language and site structure based on distinct user needs without mass-generating near-identical country URLs.
                             </p>
+
+                            {/* SVC-02 2A — Local SEO for Businesses with Multiple Locations */}
+                            <div className="pt-4 border-t border-gray-200 space-y-3">
+                                <h4 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                    Local SEO for Businesses with Multiple Locations
+                                </h4>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    Managing several branches requires understanding how each location performs independently.
+                                </p>
+                                <p className="text-xs sm:text-sm font-medium text-gray-800">
+                                    A multi-location SEO review can include:
+                                </p>
+                                <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-gray-600">
+                                    <li>Checking eligible Google Business Profiles for each branch.</li>
+                                    <li>Reviewing business names, addresses, phone numbers and opening hours.</li>
+                                    <li>Identifying duplicate listings and inconsistent information.</li>
+                                    <li>Reviewing individual location pages and relevant customer searches.</li>
+                                    <li>Comparing website visits, calls and enquiries by location where reliable data is available.</li>
+                                </ul>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    Each location is assessed against its actual services, customer needs and available evidence.
+                                </p>
+                                <div className="pt-1">
+                                    <Link
+                                        to="/contact"
+                                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors"
+                                    >
+                                        Discuss Your Local SEO Requirements <ArrowRight className="w-3.5 h-3.5" />
+                                    </Link>
+                                </div>
+                            </div>
                         </div>
 
                         {/* Order 51: Measurement */}
@@ -1082,6 +1177,63 @@ export default function AIVisibilityPage() {
                             <li>Whether your services are described accurately.</li>
                             <li>Which content and evidence gaps require attention.</li>
                         </ul>
+                    </div>
+
+                    {/* SVC-02 3A — Why Are AI Platforms Recommending Your Competitors? */}
+                    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 mb-8 space-y-5">
+                        <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                            Why Are AI Platforms Recommending Your Competitors?
+                        </h3>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            An AI citation gap audit examines which businesses appear in selected AI-generated answers, which sources are cited and what information those sources provide.
+                        </p>
+                        <div className="text-base font-serif font-bold text-gray-900">
+                            Illustrative Competitor Citation Gap Analysis
+                        </div>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr className="bg-[#E8F5EE]/70 border-b border-gray-200">
+                                        <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Observation</th>
+                                        <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Evidence to review</th>
+                                        <th scope="col" className="px-4 py-3 font-semibold text-[#1B4332]">Recommended action</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-200">
+                                    <tr>
+                                        <td className="px-4 py-3 font-medium text-gray-900">A competitor is cited for implementation expertise.</td>
+                                        <td className="px-4 py-3 text-gray-600">Published case studies and delivery examples.</td>
+                                        <td className="px-4 py-3 text-gray-600">Add verified implementation evidence.</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-4 py-3 font-medium text-gray-900">A competitor appears in industry directories.</td>
+                                        <td className="px-4 py-3 text-gray-600">Relevant independent business profiles.</td>
+                                        <td className="px-4 py-3 text-gray-600">Review eligibility and profile accuracy.</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-4 py-3 font-medium text-gray-900">Your brand is mentioned without a link.</td>
+                                        <td className="px-4 py-3 text-gray-600">Sources supporting the AI-generated answer.</td>
+                                        <td className="px-4 py-3 text-gray-600">Improve relevant source pages and supporting evidence.</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-4 py-3 font-medium text-gray-900">Your services are described incorrectly.</td>
+                                        <td className="px-4 py-3 text-gray-600">Website content and third-party information.</td>
+                                        <td className="px-4 py-3 text-gray-600">Correct inconsistent business information.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p className="text-xs sm:text-sm text-gray-500">
+                            This example illustrates the audit process. It does not establish why an AI platform selected a particular source or guarantee future citations.
+                        </p>
+                        <div>
+                            <Link
+                                to="/audit"
+                                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors"
+                            >
+                                Request an AI Citation Gap Audit <ArrowRight className="w-4 h-4" />
+                            </Link>
+                        </div>
                     </div>
 
                     {/* From Findings to Implementation */}
@@ -1259,7 +1411,7 @@ export default function AIVisibilityPage() {
                             className="block w-full font-serif text-3xl md:text-4xl lg:text-5xl text-[#2D6A4F] leading-[1.15] tracking-[-0.01em]"
                             type="chars" stagger={0.015} once={false}
                         >
-                            28 Common Questions & Honest Answers
+                            29 Common Questions & Honest Answers
                         </SplitTextReveal>
                         <p className="max-w-2xl mx-auto text-sm sm:text-base text-gray-500 mt-4 leading-relaxed">
                             Practical, human-useful answers regarding search engines, generative AI citations, and our implementation process.

@@ -666,6 +666,12 @@ export const ALL_26_FAQS: FAQItem[] = [
     cluster: 'Audit CTA',
   },
   {
+    id: 29,
+    question: 'Do I need to share website access for an SEO and AI visibility audit?',
+    answer: 'An initial review can begin with your public website URL, target services and business locations. For a more detailed assessment, we may request: • Read-only Google Search Console access • Google Analytics reporting access • Relevant Google Business Profile performance data • Your priority products, services and target markets. You do not need to share your personal passwords. Any additional access required for implementation is discussed and approved separately.',
+    cluster: 'Audit CTA',
+  },
+  {
     id: 24,
     question: 'How is SEO/GEO monthly management priced?',
     answer: 'Pricing is custom. We scope it using your websites, target regions, technical issues, number of pages, content production, monitoring requirements and reporting cadence.',
