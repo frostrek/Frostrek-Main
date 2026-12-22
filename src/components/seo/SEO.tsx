@@ -14,6 +14,11 @@ interface SEOProps {
   canonicalUrl?: string;
   excludeIsoCredentials?: boolean;
 }
+// Preserved across client-side navigations when the served HTML was built for staging.
+const HAS_STAGING_NOINDEX_META =
+  typeof document !== 'undefined' &&
+  document.querySelector('meta[name="robots"][data-staging-noindex="true"]') !== null;
+
 //Function SEO
 export default function SEO({
   title,
@@ -28,6 +33,13 @@ export default function SEO({
   canonicalUrl,
   excludeIsoCredentials: _excludeIsoCredentials = false
 }: SEOProps) {
+  const isStagingHost =
+    typeof window !== 'undefined' &&
+    (Boolean((window as unknown as { __STAGING_NOINDEX__?: boolean }).__STAGING_NOINDEX__) ||
+      window.location.hostname.endsWith('.onrender.com'));
+  const isStagingBuild = import.meta.env.VITE_STAGING_NOINDEX === 'true' || HAS_STAGING_NOINDEX_META;
+  const effectiveNoindex = noindex || isStagingHost || isStagingBuild;
+
   const url = canonicalUrl || `https://www.frostrek.com${path}`;
   // Ensure the image URL is absolute because social crawlers require it
   let ogImage = image || "https://www.frostrek.com/og-image-v2.png";
@@ -165,6 +177,19 @@ export default function SEO({
         }
       }
 
+      // Deduplicate robots meta tags in DOM
+      const robotsMetas = document.querySelectorAll('meta[name="robots"]');
+      if (robotsMetas.length > 1) {
+        for (let i = 0; i < robotsMetas.length - 1; i++) {
+          robotsMetas[i].remove();
+        }
+      }
+      if (effectiveNoindex) {
+        document.querySelectorAll('meta[name="robots"]').forEach((el) => {
+          el.setAttribute('content', 'noindex, nofollow');
+        });
+      }
+
       // Deduplicate titles in DOM
       const titles = document.querySelectorAll('title');
       if (titles.length > 1) {
@@ -177,7 +202,7 @@ export default function SEO({
     deduplicateHead();
     const timer = setTimeout(deduplicateHead, 50);
     return () => clearTimeout(timer);
-  }, [url, schema]);
+  }, [url, schema, effectiveNoindex]);
 
   return (
     <Helmet>
@@ -187,7 +212,14 @@ export default function SEO({
       <meta name="author" content="Frostrek AI" />
       <meta name="publisher" content="Frostrek AI" />
       {keywords && <meta name="keywords" content={keywords} />}
-      {noindex && <meta name="robots" content="noindex" />}
+      <meta
+        name="robots"
+        content={
+          effectiveNoindex
+            ? 'noindex, nofollow'
+            : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+        }
+      />
 
       {/* Canonical Link */}
       <link rel="canonical" href={url} id="canonical-url" />

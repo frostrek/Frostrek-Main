@@ -35,7 +35,16 @@
 
   <!-- Primary Meta Tags -->
   <meta name="author" content="Frostrek AI" />
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta id="meta-robots" name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <script>
+    (function () {
+      var h = window.location && window.location.hostname ? window.location.hostname : '';
+      if (window.__STAGING_NOINDEX__ || h.endsWith('.onrender.com')) {
+        var m = document.getElementById('meta-robots') || document.querySelector('meta[name="robots"]');
+        if (m) m.setAttribute('content', 'noindex, nofollow');
+      }
+    })();
+  </script>
 
   <!-- Canonical URL injected dynamically by react-helmet-async -->
 

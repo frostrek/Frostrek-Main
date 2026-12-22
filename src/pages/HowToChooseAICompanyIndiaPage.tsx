@@ -217,6 +217,13 @@ const HowToChooseAICompanyIndiaPage = () => {
                     .choose-ai-page .cai-secondary { margin:12px 0 0; }
                     .choose-ai-page .cai-cta { display:block; text-align:center; }
                 }
+                @media(max-width:640px) {
+                    .choose-ai-page .cai-tool { margin-right:72px; scroll-margin-top:78px; padding:14px 12px; }
+                    .choose-ai-page .cai-tool h3 { font-size:22px; margin:8px 0; }
+                    .choose-ai-page .cai-line { font-size:13.5px; gap:8px; }
+                    .choose-ai-page .cai-answer { padding:12px; margin-top:14px; }
+                    .choose-ai-page .cai-answer strong { font-size:18px; }
+                }
             `}</style>
 
             <section className="cai-hero">

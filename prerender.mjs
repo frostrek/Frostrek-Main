@@ -18,6 +18,34 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const DIST = join(__dirname, 'dist');
 const PRERENDER_CACHE_DIR = join(__dirname, 'prerender-pages');
 const PORT = 4173;
+const isStagingBuild =
+  process.env.STAGING_NOINDEX === 'true' ||
+  process.env.VITE_STAGING_NOINDEX === 'true' ||
+  process.env.RENDER_GIT_BRANCH === 'v2-new-design-staging' ||
+  (process.env.RENDER_EXTERNAL_HOSTNAME || '').endsWith('.onrender.com');
+
+function normalizeRobotsMeta(html, forceNoindex) {
+  const robotsRegex = /<meta[^>]*\bname=["']robots["'][^>]*>/gi;
+  const matches = html.match(robotsRegex);
+  let out = html;
+  if (matches && matches.length > 1) {
+    const lastIdx = matches.length - 1;
+    let idx = 0;
+    out = out.replace(robotsRegex, (match) => {
+      const keep = idx === lastIdx;
+      idx++;
+      return keep ? match : '';
+    });
+  }
+  if (forceNoindex) {
+    if (/<meta[^>]*\bname=["']robots["'][^>]*>/i.test(out)) {
+      out = out.replace(/<meta[^>]*\bname=["']robots["'][^>]*>/gi, '<meta data-rh="true" data-staging-noindex="true" name="robots" content="noindex, nofollow" />');
+    } else {
+      out = out.replace('</head>', '  <meta data-rh="true" data-staging-noindex="true" name="robots" content="noindex, nofollow" />\n</head>');
+    }
+  }
+  return out;
+}
 
 // Extract blog post slugs dynamically from resources.ts
 const resourcesContent = readFileSync(join(__dirname, 'src/data/resources.ts'), 'utf8');
@@ -127,6 +155,12 @@ function startServer() {
  */
 async function prerenderRoute(browser, route, port) {
   const page = await browser.newPage();
+
+  if (isStagingBuild) {
+    await page.evaluateOnNewDocument(() => {
+      window.__STAGING_NOINDEX__ = true;
+    });
+  }
 
   // Block heavy resources and third-party trackers that crawlers don't need
   // and that block network idle indefinitely
@@ -355,24 +389,28 @@ async function prerenderRoute(browser, route, port) {
     // Any prerendered shell or script tag prevents client re-initialization.
     finalHtml = finalHtml.replace(/<div id="frosty-widget-root"[^>]*>[\s\S]*?<\/div>/gi, '');
     finalHtml = finalHtml.replace(/<script[^>]*frosty-widget\.js[^>]*><\/script>/gi, '');
+    finalHtml = normalizeRobotsMeta(finalHtml, isStagingBuild);
 
     writeFileSync(outFile, finalHtml, 'utf-8');
 
-    // Also cache to git-tracked PRERENDER_CACHE_DIR for environments without Chromium (Vercel)
+    // Also cache to git-tracked PRERENDER_CACHE_DIR for environments without Chromium (Vercel).
+    // Never overwrite git-tracked cache with staging-only noindex markup.
     let cacheOutDir, cacheOutFile, cacheFlatFile;
-    if (route === '/') {
-      cacheOutDir = PRERENDER_CACHE_DIR;
-      cacheOutFile = join(PRERENDER_CACHE_DIR, 'index.html');
-    } else {
-      cacheOutDir = join(PRERENDER_CACHE_DIR, route.slice(1));
-      cacheOutFile = join(cacheOutDir, 'index.html');
-      cacheFlatFile = join(PRERENDER_CACHE_DIR, `${route.slice(1)}.html`);
-    }
+    if (!isStagingBuild) {
+      if (route === '/') {
+        cacheOutDir = PRERENDER_CACHE_DIR;
+        cacheOutFile = join(PRERENDER_CACHE_DIR, 'index.html');
+      } else {
+        cacheOutDir = join(PRERENDER_CACHE_DIR, route.slice(1));
+        cacheOutFile = join(cacheOutDir, 'index.html');
+        cacheFlatFile = join(PRERENDER_CACHE_DIR, `${route.slice(1)}.html`);
+      }
 
-    if (!existsSync(cacheOutDir)) {
-      mkdirSync(cacheOutDir, { recursive: true });
+      if (!existsSync(cacheOutDir)) {
+        mkdirSync(cacheOutDir, { recursive: true });
+      }
+      writeFileSync(cacheOutFile, finalHtml, 'utf-8');
     }
-    writeFileSync(cacheOutFile, finalHtml, 'utf-8');
     
     // Also write a flat .html file for AWS Amplify / S3 clean URL compatibility
     if (flatFile) {
@@ -383,7 +421,7 @@ async function prerenderRoute(browser, route, port) {
       }
       writeFileSync(flatFile, finalHtml, 'utf-8');
 
-      if (cacheFlatFile) {
+      if (!isStagingBuild && cacheFlatFile) {
         const cacheFlatDir = join(PRERENDER_CACHE_DIR, route.slice(1).split('/').slice(0, -1).join('/'));
         if (!existsSync(cacheFlatDir)) {
           mkdirSync(cacheFlatDir, { recursive: true });
@@ -442,6 +480,9 @@ function syncPrerenderCache(sourceDir, targetDir, templateHtml) {
           );
         }
 
+        if (isStagingBuild) {
+          content = normalizeRobotsMeta(content, true);
+        }
         const destDir = dirname(destPath);
         if (!existsSync(destDir)) {
           mkdirSync(destDir, { recursive: true });

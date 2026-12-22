@@ -818,7 +818,7 @@ const VoiceCallWidget: React.FC<VoiceCallWidgetProps> = ({ onCallStateChange }) 
                 return;
             }
 
-            setAiResponse('Voice calling is not enabled for this agent in your Frosty Agent dashboard.');
+            setAiResponse('Voice calling is not enabled for this agent in your TOSMI AI dashboard.');
             endCall();
         } catch (error) {
             console.error('Error starting call:', error);

@@ -113,6 +113,13 @@ const ShopifyAIVisibilityIndiaPage = () => {
                 }
                 @media (max-width:640px) {
                     .shopify-ai-vis-page .sav-nav a { width:100%; text-align:center; }
+                    .shopify-ai-vis-page #scorecard { scroll-margin-top:78px; font-size:24px; }
+                    .shopify-ai-vis-page #qa { padding-right:74px; box-sizing:border-box; }
+                    .shopify-ai-vis-page #qa > p { font-size:15px; line-height:1.45; margin-bottom:14px; }
+                    .shopify-ai-vis-page .qc { gap:10px; margin:14px 0; }
+                    .shopify-ai-vis-page .qc label { padding:12px; font-size:14px; }
+                    .shopify-ai-vis-page .qc select { margin-top:8px; min-height:42px; padding:8px 10px; }
+                    .shopify-ai-vis-page .summary { padding:14px; }
                     .shopify-ai-vis-page .sav-table-wrap tr { display:grid; margin-bottom:12px; }
                     .shopify-ai-vis-page .sav-table-wrap thead { display:none; }
                     .shopify-ai-vis-page .sav-table-wrap td { font-size:16px; padding:12px; overflow-wrap:anywhere; }

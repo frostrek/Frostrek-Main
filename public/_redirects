@@ -1,2 +1,2 @@
-User-agent: *
-Disallow:
+/products/frosty-agent  /products/tosmi-ai  301!
+/products/frosty-agent/ /products/tosmi-ai  301!
