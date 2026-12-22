@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useGSAP } from '@gsap/react';
@@ -467,6 +467,21 @@ export default function AIConsultingPage() {
     const [openFaq, setOpenFaq] = useState<number | null>(null);
     const [faqSearch, setFaqSearch] = useState('');
     const [buyBuildView, setBuyBuildView] = useState<'both' | 'buy' | 'build'>('both');
+    const [logisticsDocOpen, setLogisticsDocOpen] = useState(false);
+
+    useEffect(() => {
+        const syncHash = () => {
+            if (window.location.hash === '#logistics-document-review') {
+                setLogisticsDocOpen(true);
+                setTimeout(() => {
+                    document.getElementById('logistics-document-review')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 60);
+            }
+        };
+        syncHash();
+        window.addEventListener('hashchange', syncHash);
+        return () => window.removeEventListener('hashchange', syncHash);
+    }, []);
 
     // SVC-05 3A Business Value Calculator defaults (K23)
     const [monthlyEnquiries, setMonthlyEnquiries] = useState('3000');
@@ -741,7 +756,62 @@ export default function AIConsultingPage() {
                                 <tr><td className="px-5 py-3 font-semibold text-gray-900">Manufacturing</td><td className="px-5 py-3">Production reporting and operational exception analysis</td></tr>
                                 <tr><td className="px-5 py-3 font-semibold text-gray-900">Ecommerce</td><td className="px-5 py-3">Customer support automation and product discovery</td></tr>
                                 <tr><td className="px-5 py-3 font-semibold text-gray-900">Real Estate</td><td className="px-5 py-3">Enquiry qualification and follow-up workflows</td></tr>
-                                <tr><td className="px-5 py-3 font-semibold text-gray-900">Logistics</td><td className="px-5 py-3">Document processing and shipment exception monitoring</td></tr>
+                                <tr id="logistics-document-review" className="scroll-mt-24">
+                                    <td className="px-5 py-3 font-semibold text-gray-900 align-top">Logistics</td>
+                                    <td className="px-5 py-3 space-y-3">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <span>Document processing and shipment exception monitoring</span>
+                                            <button
+                                                type="button"
+                                                aria-expanded={logisticsDocOpen}
+                                                onClick={() => setLogisticsDocOpen((prev) => !prev)}
+                                                className="text-xs font-bold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] rounded"
+                                            >
+                                                {logisticsDocOpen ? 'Hide' : 'View'} Logistics Document Workflow
+                                            </button>
+                                        </div>
+                                        {logisticsDocOpen && (
+                                            <div className="rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-5 space-y-4">
+                                                <h3 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                                    Can AI Help Review Logistics Documents?
+                                                </h3>
+                                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                                    Logistics teams frequently handle invoices, delivery receipts, consignment notes and proof-of-delivery documents. An AI consulting assessment can identify which document checks are suitable for automation and which require human approval.
+                                                </p>
+                                                <div className="font-serif text-sm font-bold text-gray-900">
+                                                    Illustrative Document Verification Workflow
+                                                </div>
+                                                <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+                                                    <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                                                        <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                                            <tr>
+                                                                <th scope="col" className="px-4 py-2.5 font-semibold border-b border-gray-200">Document</th>
+                                                                <th scope="col" className="px-4 py-2.5 font-semibold border-b border-gray-200">Suggested Check</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody className="divide-y divide-gray-100 text-gray-700">
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Freight invoice</td><td className="px-4 py-2">Compare billed amounts with agreed rates</td></tr>
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Delivery receipt</td><td className="px-4 py-2">Check shipment reference and delivery date</td></tr>
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Proof of delivery</td><td className="px-4 py-2">Identify missing required information</td></tr>
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Consignment note</td><td className="px-4 py-2">Compare shipment and destination details</td></tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                <p className="text-xs text-gray-600">
+                                                    AI-assisted checks can flag discrepancies for human review. Financial approvals and payment decisions remain subject to authorised business controls.
+                                                </p>
+                                                <div>
+                                                    <Link
+                                                        to="/contact"
+                                                        className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs font-semibold hover:bg-[#1B4332]"
+                                                    >
+                                                        Explore AI Document Automation <ArrowRight className="w-3.5 h-3.5" />
+                                                    </Link>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </td>
+                                </tr>
                                 <tr><td className="px-5 py-3 font-semibold text-gray-900">Professional Services</td><td className="px-5 py-3">Knowledge retrieval and document review</td></tr>
                             </tbody>
                         </table>
@@ -889,7 +959,17 @@ export default function AIConsultingPage() {
                         <p className="text-sm sm:text-base text-gray-600 leading-relaxed max-w-2xl mx-auto">
                             Frostrek provides an end-to-end engagement when required: opportunity assessment, AI roadmap, solution architecture, custom development, testing and QA, deployment, and ongoing support. Work can also be scoped to a discovery or roadmap-only engagement. CRM and ERP integrations are available where the client’s systems, permissions and APIs allow them.
                         </p>
-                        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                        <div className="mt-6 flex flex-col items-center gap-3">
+                            <p className="text-xs sm:text-sm text-gray-600 max-w-2xl">
+                                If you are still deciding which business process to automate, start with an AI consulting assessment. If your workflow, permissions and expected outcomes are already defined, explore{' '}
+                                <Link
+                                    to="/solutions/ai-agents"
+                                    className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                                >
+                                    AI agent development and integration
+                                </Link>
+                                .
+                            </p>
                             <Link
                                 to="/solutions/custom-software-ai-integration"
                                 className="text-xs sm:text-sm font-semibold text-[#2D6A4F] hover:underline inline-flex items-center gap-1.5"

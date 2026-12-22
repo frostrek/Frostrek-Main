@@ -253,9 +253,23 @@ export default function AIVisibilityPage() {
     const [openFaq, setOpenFaq] = useState<number | null>(null);
     const [faqCategory, setFaqCategory] = useState<string>('all');
     const [faqSearch, setFaqSearch] = useState<string>('');
+    const [saasOpen, setSaasOpen] = useState<boolean>(false);
 
     useEffect(() => {
-        window.scrollTo(0, 0);
+        if (!window.location.hash) {
+            window.scrollTo(0, 0);
+        }
+        const syncHash = () => {
+            if (window.location.hash === '#saas-visibility') {
+                setSaasOpen(true);
+                setTimeout(() => {
+                    document.getElementById('saas-visibility')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 60);
+            }
+        };
+        syncHash();
+        window.addEventListener('hashchange', syncHash);
+        return () => window.removeEventListener('hashchange', syncHash);
     }, []);
 
     useGSAP(() => {
@@ -812,13 +826,73 @@ export default function AIVisibilityPage() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         {INDUSTRIES_SERVED.map((ind, i) => (
-                            <div key={i} className="bg-white p-6 rounded-2xl border border-gray-200/80 shadow-xs">
+                            <div
+                                key={i}
+                                id={ind.name === 'SaaS & B2B Technology' ? 'saas-visibility' : undefined}
+                                className={`bg-white p-6 rounded-2xl border border-gray-200/80 shadow-xs scroll-mt-24 ${
+                                    ind.name === 'SaaS & B2B Technology' && saasOpen ? 'sm:col-span-2 lg:col-span-3' : ''
+                                }`}
+                            >
                                 <h3 className="font-serif font-bold text-base text-gray-900 mb-2">
                                     {ind.name}
                                 </h3>
                                 <p className="text-xs text-gray-600 leading-relaxed">
                                     {ind.desc}
                                 </p>
+                                {ind.name === 'SaaS & B2B Technology' && (
+                                    <div className="mt-4 pt-3 border-t border-gray-100 space-y-4">
+                                        <button
+                                            type="button"
+                                            aria-expanded={saasOpen}
+                                            onClick={() => setSaasOpen((prev) => !prev)}
+                                            className="text-xs font-bold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] rounded"
+                                        >
+                                            {saasOpen ? 'Hide' : 'View'} SaaS Visibility Assessment Details
+                                        </button>
+
+                                        {saasOpen && (
+                                            <div className="rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-5 sm:p-6 space-y-4">
+                                                <h4 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                                    SEO and AI Search Visibility for SaaS Companies
+                                                </h4>
+                                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                                    SaaS buyers often compare features, pricing, integrations and alternative products before requesting a demonstration.
+                                                </p>
+                                                <div className="text-xs sm:text-sm font-semibold text-gray-800">
+                                                    A SaaS visibility assessment can include:
+                                                </div>
+                                                <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+                                                    <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                                                        <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                                            <tr>
+                                                                <th scope="col" className="px-4 py-2.5 font-semibold border-b border-gray-200">Buyer Search</th>
+                                                                <th scope="col" className="px-4 py-2.5 font-semibold border-b border-gray-200">Content Opportunity</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody className="divide-y divide-gray-100 text-gray-700">
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Best CRM software for small businesses</td><td className="px-4 py-2">Product use-case pages</td></tr>
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Alternatives to existing software</td><td className="px-4 py-2">Evidence-based comparison pages</td></tr>
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Software pricing and implementation costs</td><td className="px-4 py-2">Transparent pricing explanations</td></tr>
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">CRM and accounting integrations</td><td className="px-4 py-2">Integration documentation</td></tr>
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">How to automate customer support</td><td className="px-4 py-2">Practical implementation guides</td></tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                <p className="text-xs text-gray-600">
+                                                    Visibility can be assessed across Google Search and selected AI platforms, with brand mentions, website citations, referral visits and demo enquiries reported separately.
+                                                </p>
+                                                <div>
+                                                    <Link
+                                                        to="/audit"
+                                                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors"
+                                                    >
+                                                        Request a SaaS Visibility Audit <ArrowRight className="w-3.5 h-3.5" />
+                                                    </Link>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
                             </div>
                         ))}
                     </div>

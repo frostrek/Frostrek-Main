@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
@@ -352,6 +352,259 @@ const TECH_STACK_MARQUEE = [
     { category: 'Infrastructure', name: 'Kubernetes', image: '/techstack/Kubernetes.svg' },
 ];
 
+interface ChatMessage {
+    speaker: string;
+    text: string;
+}
+
+interface ChatScenario {
+    id: string;
+    label: string;
+    messages: ChatMessage[];
+}
+
+interface InteractiveChatTranscriptProps {
+    title: string;
+    subtitle?: string;
+    badge: string;
+    scenarios: ChatScenario[];
+    defaultScenarioId: string;
+    caveat: string;
+    ctaLabel: string;
+    extraNote?: React.ReactNode;
+}
+
+function InteractiveChatTranscript({
+    title,
+    subtitle,
+    badge,
+    scenarios,
+    defaultScenarioId,
+    caveat,
+    ctaLabel,
+    extraNote,
+}: InteractiveChatTranscriptProps) {
+    const [scenarioId, setScenarioId] = useState(defaultScenarioId);
+    const activeScenario = scenarios.find((s) => s.id === scenarioId) ?? scenarios[0];
+    const [visibleCount, setVisibleCount] = useState(1);
+
+    const handleScenarioChange = (id: string) => {
+        setScenarioId(id);
+        setVisibleCount(1); // Clear stale replies on scenario change
+    };
+
+    const messages = activeScenario.messages;
+
+    return (
+        <div className="rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-6 sm:p-8 space-y-5 text-left">
+            <div className="space-y-2.5">
+                <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                    {badge}
+                </span>
+                <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                    {title}
+                </h3>
+                {subtitle && <p className="text-sm text-gray-600 leading-relaxed">{subtitle}</p>}
+            </div>
+
+            <div className="rounded-2xl border border-gray-200 bg-white p-5 space-y-4">
+                {scenarios.length > 1 && (
+                    <div className="flex flex-wrap gap-2 pb-3 border-b border-gray-100" role="group" aria-label="Conversation scenario">
+                        {scenarios.map((sc) => (
+                            <button
+                                key={sc.id}
+                                type="button"
+                                aria-pressed={sc.id === activeScenario.id}
+                                onClick={() => handleScenarioChange(sc.id)}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                                    sc.id === activeScenario.id
+                                        ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                        : 'bg-[#FAFCFB] text-gray-700 border-gray-200 hover:border-[#2D6A4F]/50'
+                                }`}
+                            >
+                                {sc.label}
+                            </button>
+                        ))}
+                    </div>
+                )}
+
+                <div className="flex items-center justify-between gap-2 pb-2 border-b border-gray-100">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
+                        {activeScenario.label}
+                    </span>
+                    <span aria-live="polite" className="text-xs font-semibold text-gray-600">
+                        Message {visibleCount} of {messages.length}
+                    </span>
+                </div>
+
+                <div className="space-y-3">
+                    {messages.slice(0, visibleCount).map((bubble, idx) => {
+                        const isAgent = bubble.speaker === 'AI Agent';
+                        return (
+                            <div
+                                key={`${activeScenario.id}-${idx}`}
+                                className={`flex ${isAgent ? 'justify-end' : 'justify-start'}`}
+                            >
+                                <div
+                                    className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs sm:text-sm ${
+                                        isAgent
+                                            ? 'bg-[#E8F5EE] border border-[#C8E6DA] text-[#1B4332]'
+                                            : 'bg-gray-100 border border-gray-200 text-gray-800'
+                                    }`}
+                                >
+                                    <div className="text-[11px] font-bold uppercase tracking-wider opacity-75 mb-1">
+                                        {bubble.speaker}
+                                    </div>
+                                    <p>{bubble.text}</p>
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gray-100">
+                    <div className="flex gap-2">
+                        <button
+                            type="button"
+                            onClick={() => setVisibleCount((prev) => Math.max(1, prev - 1))}
+                            disabled={visibleCount === 1}
+                            className="px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-50"
+                        >
+                            Previous
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setVisibleCount((prev) => Math.min(messages.length, prev + 1))}
+                            disabled={visibleCount === messages.length}
+                            className="px-3.5 py-2 rounded-lg bg-[#2D6A4F] text-white text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#1B4332]"
+                        >
+                            Next
+                        </button>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setVisibleCount(1)}
+                        className="px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                    >
+                        Restart
+                    </button>
+                </div>
+
+                <details className="rounded-xl border border-gray-200 bg-[#FAFCFB] p-3.5">
+                    <summary className="text-xs font-semibold text-[#2D6A4F] cursor-pointer">
+                        Full transcript fallback ({activeScenario.label})
+                    </summary>
+                    <div className="mt-2.5 space-y-1.5 text-xs text-gray-700">
+                        {messages.map((b, i) => (
+                            <p key={i}><strong>{b.speaker}:</strong> {b.text}</p>
+                        ))}
+                    </div>
+                </details>
+            </div>
+
+            <p className="text-xs sm:text-sm text-gray-600 italic">{caveat}</p>
+
+            {extraNote}
+
+            <div>
+                <Link
+                    to="/contact"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
+                >
+                    {ctaLabel} <ArrowRight className="w-4 h-4" />
+                </Link>
+            </div>
+        </div>
+    );
+}
+
+const REAL_ESTATE_SCENARIOS: ChatScenario[] = [
+    {
+        id: 'property',
+        label: 'Illustrative WhatsApp Conversation',
+        messages: [
+            { speaker: 'Property Buyer', text: 'I am looking for a 3BHK in Gurgaon.' },
+            { speaker: 'AI Agent', text: 'Which locations are you considering, and what is your preferred budget?' },
+            { speaker: 'Property Buyer', text: 'Golf Course Extension Road, around ₹2 crore.' },
+            { speaker: 'AI Agent', text: 'Are you looking for a ready-to-move property or an upcoming project?' },
+            { speaker: 'Property Buyer', text: 'Ready-to-move. Can I visit on Saturday?' },
+            { speaker: 'AI Agent', text: 'What time would you prefer? The sales team can confirm availability and arrange your visit.' },
+        ],
+    },
+];
+
+const LOGISTICS_SCENARIOS: ChatScenario[] = [
+    {
+        id: 'delayed',
+        label: 'Delayed',
+        messages: [
+            { speaker: 'Customer', text: 'Where is my shipment?' },
+            { speaker: 'AI Agent', text: 'Could you provide your shipment reference number?' },
+            { speaker: 'Customer', text: 'SHP-1045' },
+            { speaker: 'AI Agent', text: 'After verification, I can check the latest available shipment update.' },
+            { speaker: 'Customer', text: 'Will it arrive today?' },
+            { speaker: 'AI Agent', text: 'The shipment is currently marked as delayed. A revised delivery time has not been confirmed. Would you like me to request a follow-up?' },
+        ],
+    },
+    {
+        id: 'in-transit',
+        label: 'In Transit',
+        messages: [
+            { speaker: 'Customer', text: 'Where is my shipment?' },
+            { speaker: 'AI Agent', text: 'Could you provide your shipment reference number?' },
+            { speaker: 'Customer', text: 'SHP-1045' },
+            { speaker: 'AI Agent', text: 'After verification, I can check the latest available shipment update.' },
+            { speaker: 'Customer', text: 'Will it arrive today?' },
+            { speaker: 'AI Agent', text: 'The shipment is in transit. I don’t have a confirmed delivery time yet.' },
+        ],
+    },
+    {
+        id: 'delivered',
+        label: 'Delivered',
+        messages: [
+            { speaker: 'Customer', text: 'Where is my shipment?' },
+            { speaker: 'AI Agent', text: 'Could you provide your shipment reference number?' },
+            { speaker: 'Customer', text: 'SHP-1045' },
+            { speaker: 'AI Agent', text: 'After verification, I can check the latest available shipment update.' },
+            { speaker: 'Customer', text: 'Will it arrive today?' },
+            { speaker: 'AI Agent', text: 'The shipment is marked as delivered. If you haven’t received it, would you like to request a delivery check?' },
+        ],
+    },
+];
+
+const IT_SAAS_SCENARIOS: ChatScenario[] = [
+    {
+        id: 'access',
+        label: 'Access request',
+        messages: [
+            { speaker: 'Employee', text: 'I cannot access my company dashboard.' },
+            { speaker: 'AI Agent', text: 'Are you unable to sign in, or is a specific feature unavailable?' },
+            { speaker: 'Employee', text: 'I can sign in, but I cannot access the reports.' },
+            { speaker: 'AI Agent', text: 'This may be related to your assigned permissions. Would you like to request an access review?' },
+            { speaker: 'Employee', text: 'Yes, please.' },
+            { speaker: 'AI Agent', text: 'I can prepare a request for your IT administrator. Access will remain unchanged until authorised approval.' },
+        ],
+    },
+    {
+        id: 'software',
+        label: 'Software issue',
+        messages: [
+            { speaker: 'Employee', text: 'The app closes when I open a report.' },
+            { speaker: 'AI Agent', text: 'Does this happen with every report or only one?' },
+            { speaker: 'Employee', text: 'Only one.' },
+            { speaker: 'AI Agent', text: 'I can prepare a support ticket with those details. Please leave out confidential information.' },
+        ],
+    },
+    {
+        id: 'ticket',
+        label: 'Support ticket status',
+        messages: [
+            { speaker: 'Employee', text: 'Has ticket DEMO-104 been resolved?' },
+            { speaker: 'AI Agent', text: 'In this example, the ticket is still under review. No resolution time has been confirmed.' },
+        ],
+    },
+];
+
 const WHATSAPP_QUOTATION_BUBBLES = [
     { speaker: 'Customer', text: 'I need a quotation for 500 steel brackets.' },
     { speaker: 'AI Agent', text: 'Could you share the required dimensions, material grade and delivery location?' },
@@ -394,6 +647,9 @@ export default function AIAgentsPage() {
     const [waStep, setWaStep] = useState<number>(1);
     const [crmStepIdx, setCrmStepIdx] = useState<number>(0);
     const [crmMatchMode, setCrmMatchMode] = useState<'clear' | 'uncertain'>('clear');
+    const [openRealEstateDemo, setOpenRealEstateDemo] = useState<boolean>(false);
+    const [openLogisticsDemo, setOpenLogisticsDemo] = useState<boolean>(false);
+    const [openItSaasDemo, setOpenItSaasDemo] = useState<boolean>(false);
 
     const handleResetCrm = () => {
         setCrmStepIdx(0);
@@ -1076,20 +1332,119 @@ export default function AIAgentsPage() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
                         {INDUSTRIES.map((ind) => (
-                            <SpotlightCard
-                                key={ind.title}
-                                className={`ind-card group relative overflow-hidden rounded-[1.25rem] md:rounded-[1.5rem] border p-4 md:p-8 transition-all duration-300 ${ind.bgColor} ${ind.border} ${ind.hoverShadow} hover:-translate-y-1`}
-                                spotlightColor={ind.spotlight}
-                            >
-                                <div className="relative z-10">
-                                    <div className={`w-8 h-8 md:w-12 md:h-12 rounded-lg md:rounded-xl border flex items-center justify-center mb-2 md:mb-5 bg-white/40 ${ind.iconBorder} transition-transform duration-300 group-hover:scale-110 shadow-sm`}>
-                                        <img src={ind.icon} alt={ind.title} className="w-3.5 h-3.5 md:w-5 md:h-5 object-contain" loading="lazy" width={512} height={512} />
+                            <Fragment key={ind.title}>
+                                <SpotlightCard
+                                    className={`ind-card group relative overflow-hidden rounded-[1.25rem] md:rounded-[1.5rem] border p-4 md:p-8 transition-all duration-300 ${ind.bgColor} ${ind.border} ${ind.hoverShadow} hover:-translate-y-1`}
+                                    spotlightColor={ind.spotlight}
+                                >
+                                    <div className="relative z-10">
+                                        <div className={`w-8 h-8 md:w-12 md:h-12 rounded-lg md:rounded-xl border flex items-center justify-center mb-2 md:mb-5 bg-white/40 ${ind.iconBorder} transition-transform duration-300 group-hover:scale-110 shadow-sm`}>
+                                            <img src={ind.icon} alt={ind.title} className="w-3.5 h-3.5 md:w-5 md:h-5 object-contain" loading="lazy" width={512} height={512} />
+                                        </div>
+                                        <h3 className={`font-serif text-[13px] md:text-lg font-bold mb-1 md:mb-2 ${ind.headingColor}`}>{ind.title}</h3>
+                                        <p className="text-gray-600 text-[10px] md:text-xs leading-snug md:leading-relaxed">{ind.description}</p>
                                     </div>
-                                    <h3 className={`font-serif text-[13px] md:text-lg font-bold mb-1 md:mb-2 ${ind.headingColor}`}>{ind.title}</h3>
-                                    <p className="text-gray-600 text-[10px] md:text-xs leading-snug md:leading-relaxed">{ind.description}</p>
-                                </div>
-                            </SpotlightCard>
+                                </SpotlightCard>
+
+                                {ind.title === 'Real Estate' && (
+                                    <div className="col-span-1 md:col-span-2 lg:col-span-3 rounded-3xl border border-[#FECDD3] bg-white p-5 sm:p-6 space-y-4">
+                                        <div className="flex flex-wrap items-center justify-between gap-3">
+                                            <span className="font-serif text-base sm:text-lg font-bold text-gray-900">
+                                                AI Agents for Real Estate Businesses in Gurgaon and Noida
+                                            </span>
+                                            <button
+                                                type="button"
+                                                aria-expanded={openRealEstateDemo}
+                                                onClick={() => setOpenRealEstateDemo((prev) => !prev)}
+                                                className="px-4 py-2 rounded-xl border border-[#2D6A4F]/30 bg-[#F4FAF7] text-xs font-bold text-[#2D6A4F] hover:bg-[#E8F5EE]"
+                                            >
+                                                {openRealEstateDemo ? 'Hide' : 'Open'} Real Estate WhatsApp Demo
+                                            </button>
+                                        </div>
+                                        {openRealEstateDemo && (
+                                            <InteractiveChatTranscript
+                                                title="AI Agents for Real Estate Businesses in Gurgaon and Noida"
+                                                subtitle="Real estate teams often receive enquiries about property locations, budgets, configurations and site visits across multiple communication channels. An AI agent can help collect buyer preferences, identify missing information and prepare a structured enquiry for the sales team."
+                                                badge="Illustrative WhatsApp Conversation — synthetic example"
+                                                scenarios={REAL_ESTATE_SCENARIOS}
+                                                defaultScenarioId="property"
+                                                caveat="Property availability, pricing and appointments must be confirmed through authorised sources."
+                                                ctaLabel="Discuss Real Estate Automation"
+                                                extraNote={
+                                                    <p className="text-sm text-gray-700 leading-relaxed">
+                                                        Connect property enquiries, buyer preferences and site visit requests with a{' '}
+                                                        <Link
+                                                            to="/solutions/custom-software-ai-integration#real-estate-crm"
+                                                            className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                                                        >
+                                                            custom real estate CRM dashboard
+                                                        </Link>
+                                                        .
+                                                    </p>
+                                                }
+                                            />
+                                        )}
+                                    </div>
+                                )}
+                            </Fragment>
                         ))}
+                    </div>
+
+                    {/* Separate Logistics & IT/SaaS Expandable Examples within Industries We Serve */}
+                    <div className="mt-8 space-y-5">
+                        <div className="rounded-3xl border border-[#C8E6DA] bg-white p-5 sm:p-6 space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <span className="font-serif text-base sm:text-lg font-bold text-gray-900">
+                                    AI Agents for Logistics and Delivery Support
+                                </span>
+                                <button
+                                    type="button"
+                                    aria-expanded={openLogisticsDemo}
+                                    onClick={() => setOpenLogisticsDemo((prev) => !prev)}
+                                    className="px-4 py-2 rounded-xl border border-[#2D6A4F]/30 bg-[#F4FAF7] text-xs font-bold text-[#2D6A4F] hover:bg-[#E8F5EE]"
+                                >
+                                    {openLogisticsDemo ? 'Hide' : 'Open'} Logistics Shipment Demo
+                                </button>
+                            </div>
+                            {openLogisticsDemo && (
+                                <InteractiveChatTranscript
+                                    title="AI Agents for Logistics and Delivery Support"
+                                    subtitle="AI agents can help logistics teams respond to shipment enquiries, identify delivery exceptions and prepare follow-up requests."
+                                    badge="Illustrative Customer Conversation — synthetic example"
+                                    scenarios={LOGISTICS_SCENARIOS}
+                                    defaultScenarioId="delayed"
+                                    caveat="Delivery commitments should only be communicated when confirmed by an authorised system or team member."
+                                    ctaLabel="Discuss Logistics Automation"
+                                />
+                            )}
+                        </div>
+
+                        <div className="rounded-3xl border border-[#BAE6FD] bg-white p-5 sm:p-6 space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <span className="font-serif text-base sm:text-lg font-bold text-gray-900">
+                                    Illustrative IT Support Conversation (IT &amp; SaaS)
+                                </span>
+                                <button
+                                    type="button"
+                                    aria-expanded={openItSaasDemo}
+                                    onClick={() => setOpenItSaasDemo((prev) => !prev)}
+                                    className="px-4 py-2 rounded-xl border border-[#2D6A4F]/30 bg-[#F4FAF7] text-xs font-bold text-[#2D6A4F] hover:bg-[#E8F5EE]"
+                                >
+                                    {openItSaasDemo ? 'Hide' : 'Open'} IT Helpdesk Demo
+                                </button>
+                            </div>
+                            {openItSaasDemo && (
+                                <InteractiveChatTranscript
+                                    title="Illustrative IT Support Conversation"
+                                    subtitle="See how an internal AI helpdesk agent routes access requests, software issue tickets and ticket status checks."
+                                    badge="Illustrative demo — synthetic data"
+                                    scenarios={IT_SAAS_SCENARIOS}
+                                    defaultScenarioId="access"
+                                    caveat="Sensitive actions, permission changes and account recovery must follow the organisation's approved security procedures."
+                                    ctaLabel="Discuss IT Support Automation"
+                                />
+                            )}
+                        </div>
                     </div>
                 </div>
             </section>
@@ -1267,6 +1622,18 @@ export default function AIAgentsPage() {
                                 </div>
                                 <h3 className={`font-serif text-[15px] sm:text-lg md:text-xl font-bold mb-2 md:mb-3 ${step.headingColor}`}>{step.title}</h3>
                                 <p className="text-[13px] sm:text-sm leading-relaxed text-gray-500 px-1 sm:px-2 mb-4 md:mb-6 min-h-[5rem] md:min-h-[80px]">{step.description}</p>
+                                {step.title === 'Build, Integrate & Test' && (
+                                    <p className="text-xs text-gray-600 px-2 mb-4 leading-relaxed">
+                                        Before deployment, assess response accuracy, tool usage and escalation behaviour through{' '}
+                                        <Link
+                                            to="/solutions/llm-evaluation-rlhf"
+                                            className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                                        >
+                                            AI agent evaluation and human review
+                                        </Link>
+                                        .
+                                    </p>
+                                )}
 
                                 <div className="mt-auto flex flex-col items-center gap-3 w-full">
                                     <div className="w-7 h-7 md:w-8 md:h-8 rounded-full border border-[#2D6A4F]/30 flex items-center justify-center text-[#2D6A4F] text-xs md:text-sm font-bold bg-[#2D6A4F]/5 shadow-sm">

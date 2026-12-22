@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useGSAP } from '@gsap/react';
@@ -346,6 +346,32 @@ const STAGE_THEMES = [
     },
 ];
 
+const SAAS_SEGMENT_VALUES = {
+    all: { label: 'All Accounts', selectedCountLabel: 'Registered accounts: 1,250' },
+    paid: { label: 'Paid', selectedCountLabel: 'Selected segment — Active paid subscriptions: 850' },
+    trial: { label: 'Trial', selectedCountLabel: 'Selected segment — Trial accounts: 200' },
+    inactive: { label: 'Inactive', selectedCountLabel: 'Selected segment — Inactive accounts: 200' },
+} as const;
+
+type SaasSegmentKey = keyof typeof SAAS_SEGMENT_VALUES;
+
+const REAL_ESTATE_CITY_VALUES = {
+    all: { label: 'All Locations', enquiries: 150, qualified: 65, visits: 28, pending: 22, confirmed: 5 },
+    gurgaon: { label: 'Gurgaon', enquiries: 90, qualified: 40, visits: 17, pending: 13, confirmed: 3 },
+    noida: { label: 'Noida', enquiries: 60, qualified: 25, visits: 11, pending: 9, confirmed: 2 },
+} as const;
+
+type RealEstateCityKey = keyof typeof REAL_ESTATE_CITY_VALUES;
+
+const LOGISTICS_CITY_VALUES = {
+    all: { label: 'All Locations', total: 250, delivered: 185, inTransit: 45, delayed: 20, docsPending: 12 },
+    gurugram: { label: 'Gurugram', total: 100, delivered: 75, inTransit: 18, delayed: 7, docsPending: 5 },
+    faridabad: { label: 'Faridabad', total: 80, delivered: 60, inTransit: 14, delayed: 6, docsPending: 4 },
+    noida: { label: 'Noida', total: 70, delivered: 50, inTransit: 13, delayed: 7, docsPending: 3 },
+} as const;
+
+type LogisticsCityKey = keyof typeof LOGISTICS_CITY_VALUES;
+
 const RFQ_STEPS = [
     'Sales records the quantity and delivery date.',
     'The team attaches the latest drawing.',
@@ -362,6 +388,42 @@ export default function CustomSoftwarePage() {
     const [rfqRevision, setRfqRevision] = useState<'Rev A' | 'Rev B'>('Rev A');
     const [rfqStage, setRfqStage] = useState<0 | 1 | 2 | 3 | 4>(0);
     const [rfqSuperseded, setRfqSuperseded] = useState(false);
+
+    // SVC-03 Batch 3 interactive industry dashboards
+    const [saasOpen, setSaasOpen] = useState(false);
+    const [saasFilter, setSaasFilter] = useState<SaasSegmentKey>('all');
+    const [realEstateCrmOpen, setRealEstateCrmOpen] = useState(false);
+    const [realEstateCity, setRealEstateCity] = useState<RealEstateCityKey>('all');
+    const [logisticsOpen, setLogisticsOpen] = useState(false);
+    const [logisticsCity, setLogisticsCity] = useState<LogisticsCityKey>('all');
+
+    const toggleAndScroll = (
+        currentOpen: boolean,
+        setOpen: React.Dispatch<React.SetStateAction<boolean>>,
+        targetId: string
+    ) => {
+        const nextOpen = !currentOpen;
+        setOpen(nextOpen);
+        if (nextOpen) {
+            setTimeout(() => {
+                document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 60);
+        }
+    };
+
+    useEffect(() => {
+        const syncHash = () => {
+            if (window.location.hash === '#real-estate-crm') {
+                setRealEstateCrmOpen(true);
+                setTimeout(() => {
+                    document.getElementById('real-estate-crm')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 60);
+            }
+        };
+        syncHash();
+        window.addEventListener('hashchange', syncHash);
+        return () => window.removeEventListener('hashchange', syncHash);
+    }, []);
 
     const rfqStatusText = useMemo(() => {
         if (rfqStage === 0) {
@@ -569,6 +631,18 @@ export default function CustomSoftwarePage() {
                                         <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
                                             {item.desc}
                                         </p>
+                                        {item.title === 'Custom web applications and business portals' && (
+                                            <div className="mt-4 pt-3 border-t border-black/10 space-y-3">
+                                                <button
+                                                    type="button"
+                                                    aria-expanded={saasOpen}
+                                                    onClick={() => toggleAndScroll(saasOpen, setSaasOpen, 'saas-product-development')}
+                                                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0284C7] underline underline-offset-4 hover:text-[#2D6A4F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] rounded"
+                                                >
+                                                    {saasOpen ? 'Hide' : 'View'} SaaS Product Development (Delhi NCR)
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
                                     <div className="mt-5 pt-3 border-t border-black/5 flex items-center gap-1.5 text-[11px] font-semibold text-gray-400">
                                         <span>Scoped to business specification</span>
@@ -577,6 +651,124 @@ export default function CustomSoftwarePage() {
                             );
                         })}
                     </div>
+
+                    {/* Expandable SaaS Product Development & Admin Dashboard (IT & SaaS 1A + Link 5A) */}
+                    {saasOpen && (
+                        <div id="saas-product-development" className="scroll-mt-24 mt-8 rounded-3xl border border-[#BAE6FD] bg-[#F0F9FF]/50 p-6 sm:p-10 space-y-6">
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div className="space-y-2 max-w-3xl">
+                                    <h3 className="font-serif text-2xl sm:text-3xl font-bold text-gray-900">
+                                        SaaS Product Development for Startups and Businesses in Delhi NCR
+                                    </h3>
+                                    <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                        Building a SaaS product requires planning how customers register, access features, manage subscriptions and interact with your platform.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setSaasOpen(false)}
+                                    className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                                >
+                                    Collapse
+                                </button>
+                            </div>
+
+                            <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+                                <table className="w-full text-left border-collapse text-sm">
+                                    <thead className="bg-[#F0F9FF] text-[#0369A1]">
+                                        <tr>
+                                            <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">
+                                                Product Requirement
+                                            </th>
+                                            <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">
+                                                Potential Solution
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-gray-100 text-gray-700">
+                                        <tr><td className="px-5 py-3 font-semibold text-gray-900">Customer onboarding</td><td className="px-5 py-3">Account registration and guided setup</td></tr>
+                                        <tr><td className="px-5 py-3 font-semibold text-gray-900">User management</td><td className="px-5 py-3">Role-based access and permissions</td></tr>
+                                        <tr><td className="px-5 py-3 font-semibold text-gray-900">Subscription management</td><td className="px-5 py-3">Plan selection and billing integration</td></tr>
+                                        <tr><td className="px-5 py-3 font-semibold text-gray-900">Multi-tenant architecture</td><td className="px-5 py-3">Separation of customer data and workspaces</td></tr>
+                                        <tr><td className="px-5 py-3 font-semibold text-gray-900">Product analytics</td><td className="px-5 py-3">Usage and subscription reporting</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div className="rounded-2xl bg-white border border-gray-200 p-5 sm:p-6 space-y-4">
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <div>
+                                        <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold mb-2">
+                                            All figures are synthetic. Product architecture, billing and security requirements are agreed during project scoping.
+                                        </span>
+                                        <h4 className="font-serif text-xl font-bold text-gray-900">
+                                            Illustrative SaaS Admin Dashboard
+                                        </h4>
+                                    </div>
+                                    <div className="flex flex-wrap gap-2" role="group" aria-label="SaaS account segment filters">
+                                        {(['all', 'paid', 'trial', 'inactive'] as const).map((seg) => (
+                                            <button
+                                                key={seg}
+                                                type="button"
+                                                aria-pressed={saasFilter === seg}
+                                                onClick={() => setSaasFilter(seg)}
+                                                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
+                                                    saasFilter === seg
+                                                        ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                        : 'bg-[#FAFCFB] text-gray-700 border-gray-300 hover:border-[#2D6A4F]/50'
+                                                }`}
+                                            >
+                                                {SAAS_SEGMENT_VALUES[seg].label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div aria-live="polite" className="rounded-xl bg-[#F4FAF7] border border-[#C8E6DA] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#2D6A4F]">
+                                    {SAAS_SEGMENT_VALUES[saasFilter].selectedCountLabel}
+                                </div>
+
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left border-collapse text-sm">
+                                        <thead className="bg-[#F4FAF7] text-[#2D6A4F]">
+                                            <tr>
+                                                <th scope="col" className="px-4 py-3 font-semibold border-b border-gray-200">Metric (Overall Workspace KPIs)</th>
+                                                <th scope="col" className="px-4 py-3 font-semibold border-b border-gray-200">Example</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-100 text-gray-700">
+                                            <tr><td className="px-4 py-2.5 font-medium text-gray-900">Registered accounts</td><td className="px-4 py-2.5 font-semibold">1,250</td></tr>
+                                            <tr className={saasFilter === 'paid' ? 'bg-[#E8F5EE]/50' : ''}><td className="px-4 py-2.5 font-medium text-gray-900">Active paid subscriptions</td><td className="px-4 py-2.5 font-semibold">850</td></tr>
+                                            <tr className={saasFilter === 'trial' ? 'bg-[#E8F5EE]/50' : ''}><td className="px-4 py-2.5 font-medium text-gray-900">Trial accounts</td><td className="px-4 py-2.5 font-semibold">200</td></tr>
+                                            <tr className={saasFilter === 'inactive' ? 'bg-[#E8F5EE]/50' : ''}><td className="px-4 py-2.5 font-medium text-gray-900">Inactive accounts</td><td className="px-4 py-2.5 font-semibold">200</td></tr>
+                                            <tr><td className="px-4 py-2.5 font-medium text-gray-900">Total monthly recurring revenue (MRR)</td><td className="px-4 py-2.5 font-semibold">₹8,50,000</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            {/* SVC-03 NCR Link 5A */}
+                            <p className="text-sm text-gray-700">
+                                Planning your product launch? Explore{' '}
+                                <Link
+                                    to="/solutions/ai-visibility#saas-visibility"
+                                    className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                                >
+                                    SEO and AI search visibility for SaaS companies
+                                </Link>{' '}
+                                to help potential buyers discover and compare your software.
+                            </p>
+
+                            <div>
+                                <Link
+                                    to="/contact"
+                                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
+                                >
+                                    Discuss Your SaaS Product <ArrowRight className="w-4 h-4" />
+                                </Link>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </section>
 
@@ -606,9 +798,197 @@ export default function CustomSoftwarePage() {
                             <tbody className="divide-y divide-gray-100 text-gray-700">
                                 <tr><td className="px-5 py-3 font-semibold text-gray-900">Manufacturing</td><td className="px-5 py-3">Production monitoring and inventory dashboards</td></tr>
                                 <tr><td className="px-5 py-3 font-semibold text-gray-900">Ecommerce</td><td className="px-5 py-3">Order management and fulfilment integration</td></tr>
-                                <tr><td className="px-5 py-3 font-semibold text-gray-900">Real Estate</td><td className="px-5 py-3">Lead tracking and sales workflows</td></tr>
+                                <tr id="real-estate-crm" className="scroll-mt-24">
+                                    <td className="px-5 py-3 font-semibold text-gray-900 align-top">Real Estate</td>
+                                    <td className="px-5 py-3 space-y-3">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <span>Lead tracking and sales workflows</span>
+                                            <button
+                                                type="button"
+                                                aria-expanded={realEstateCrmOpen}
+                                                onClick={() => toggleAndScroll(realEstateCrmOpen, setRealEstateCrmOpen, 'real-estate-crm-panel')}
+                                                className="text-xs font-bold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] rounded"
+                                            >
+                                                {realEstateCrmOpen ? 'Hide' : 'View'} Real Estate CRM Dashboard
+                                            </button>
+                                        </div>
+                                        {realEstateCrmOpen && (
+                                            <div id="real-estate-crm-panel" className="scroll-mt-24 rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-5 space-y-4">
+                                                <h3 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                                    Custom Real Estate CRM and Lead Management Software
+                                                </h3>
+                                                <p className="text-xs sm:text-sm text-gray-600">
+                                                    Bring property enquiries, buyer preferences, sales assignments and site visit follow-ups into a connected workflow.
+                                                </p>
+                                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                                    <span className="font-serif text-sm font-bold text-gray-900">
+                                                        Illustrative Sales Dashboard
+                                                    </span>
+                                                    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Real Estate city filters">
+                                                        {(['all', 'gurgaon', 'noida'] as const).map((city) => (
+                                                            <button
+                                                                key={city}
+                                                                type="button"
+                                                                aria-pressed={realEstateCity === city}
+                                                                onClick={() => setRealEstateCity(city)}
+                                                                className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-colors ${
+                                                                    realEstateCity === city
+                                                                        ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                                        : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                                                                }`}
+                                                            >
+                                                                {REAL_ESTATE_CITY_VALUES[city].label}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                                <div aria-live="polite" className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+                                                    <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                                                        <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                                            <tr>
+                                                                <th scope="col" className="px-4 py-2.5 font-semibold border-b border-gray-200">
+                                                                    Sales activity ({REAL_ESTATE_CITY_VALUES[realEstateCity].label})
+                                                                </th>
+                                                                <th scope="col" className="px-4 py-2.5 font-semibold border-b border-gray-200">Example</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody className="divide-y divide-gray-100 text-gray-700">
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Total enquiries</td><td className="px-4 py-2 font-semibold">{REAL_ESTATE_CITY_VALUES[realEstateCity].enquiries}</td></tr>
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Qualified buyers</td><td className="px-4 py-2 font-semibold">{REAL_ESTATE_CITY_VALUES[realEstateCity].qualified}</td></tr>
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Site visits scheduled</td><td className="px-4 py-2 font-semibold">{REAL_ESTATE_CITY_VALUES[realEstateCity].visits}</td></tr>
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Follow-ups pending</td><td className="px-4 py-2 font-semibold">{REAL_ESTATE_CITY_VALUES[realEstateCity].pending}</td></tr>
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Bookings confirmed</td><td className="px-4 py-2 font-semibold">{REAL_ESTATE_CITY_VALUES[realEstateCity].confirmed}</td></tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                <p className="text-xs text-gray-500">
+                                                    These figures are synthetic and illustrate a possible dashboard design. They do not represent client performance.
+                                                </p>
+                                                <div>
+                                                    <Link
+                                                        to="/contact"
+                                                        className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs font-semibold hover:bg-[#1B4332]"
+                                                    >
+                                                        Discuss Your Real Estate CRM <ArrowRight className="w-3.5 h-3.5" />
+                                                    </Link>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </td>
+                                </tr>
                                 <tr><td className="px-5 py-3 font-semibold text-gray-900">Distribution</td><td className="px-5 py-3">Dealer portals and bulk ordering</td></tr>
                                 <tr><td className="px-5 py-3 font-semibold text-gray-900">Professional Services</td><td className="px-5 py-3">Client portals and approval workflows</td></tr>
+                                <tr>
+                                    <td className="px-5 py-3 font-semibold text-gray-900 align-top">Logistics</td>
+                                    <td className="px-5 py-3 space-y-3">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <span>Trip planning, shipment monitoring and freight billing workflows</span>
+                                            <button
+                                                type="button"
+                                                aria-expanded={logisticsOpen}
+                                                onClick={() => toggleAndScroll(logisticsOpen, setLogisticsOpen, 'logistics-dashboard-panel')}
+                                                className="text-xs font-bold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] rounded"
+                                            >
+                                                {logisticsOpen ? 'Hide' : 'View'} Logistics Dashboard
+                                            </button>
+                                        </div>
+                                        {logisticsOpen && (
+                                            <div id="logistics-dashboard-panel" className="scroll-mt-24 rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-5 space-y-4">
+                                                <h3 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                                    Custom Logistics and Transport Management Software for Delhi NCR
+                                                </h3>
+                                                <p className="text-xs sm:text-sm text-gray-600">
+                                                    Transporters, manufacturers and distribution businesses often manage shipments, delivery documents and billing across multiple systems. A custom logistics application can bring these workflows together.
+                                                </p>
+                                                <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+                                                    <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                                                        <thead className="bg-[#F4FAF7] text-[#2D6A4F]">
+                                                            <tr>
+                                                                <th scope="col" className="px-4 py-2.5 font-semibold border-b border-gray-200">Business Requirement</th>
+                                                                <th scope="col" className="px-4 py-2.5 font-semibold border-b border-gray-200">Potential Solution</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody className="divide-y divide-gray-100 text-gray-700">
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Trip planning</td><td className="px-4 py-2">Vehicle and driver assignment</td></tr>
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Shipment monitoring</td><td className="px-4 py-2">Delivery status dashboard</td></tr>
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Proof of delivery</td><td className="px-4 py-2">Digital document collection and verification</td></tr>
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Freight billing</td><td className="px-4 py-2">Rate and invoice reconciliation</td></tr>
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Delivery exceptions</td><td className="px-4 py-2">Delayed shipment alerts and follow-up</td></tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+
+                                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                                    <span className="font-serif text-sm font-bold text-gray-900">
+                                                        Illustrative Logistics Dashboard
+                                                    </span>
+                                                    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Logistics location filters">
+                                                        {(['all', 'gurugram', 'faridabad', 'noida'] as const).map((loc) => (
+                                                            <button
+                                                                key={loc}
+                                                                type="button"
+                                                                aria-pressed={logisticsCity === loc}
+                                                                onClick={() => setLogisticsCity(loc)}
+                                                                className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-colors ${
+                                                                    logisticsCity === loc
+                                                                        ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                                        : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                                                                }`}
+                                                            >
+                                                                {LOGISTICS_CITY_VALUES[loc].label}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+
+                                                <div aria-live="polite" className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+                                                    <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                                                        <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                                            <tr>
+                                                                <th scope="col" className="px-4 py-2.5 font-semibold border-b border-gray-200">
+                                                                    Metric ({LOGISTICS_CITY_VALUES[logisticsCity].label})
+                                                                </th>
+                                                                <th scope="col" className="px-4 py-2.5 font-semibold border-b border-gray-200">Example</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody className="divide-y divide-gray-100 text-gray-700">
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Total shipments</td><td className="px-4 py-2 font-semibold">{LOGISTICS_CITY_VALUES[logisticsCity].total}</td></tr>
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Delivered</td><td className="px-4 py-2 font-semibold">{LOGISTICS_CITY_VALUES[logisticsCity].delivered}</td></tr>
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">In transit</td><td className="px-4 py-2 font-semibold">{LOGISTICS_CITY_VALUES[logisticsCity].inTransit}</td></tr>
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Delayed</td><td className="px-4 py-2 font-semibold">{LOGISTICS_CITY_VALUES[logisticsCity].delayed}</td></tr>
+                                                            <tr><td className="px-4 py-2 font-medium text-gray-900">Delivery documents pending (separate flag)</td><td className="px-4 py-2 font-semibold">{LOGISTICS_CITY_VALUES[logisticsCity].docsPending}</td></tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+
+                                                <p className="text-xs text-gray-500">
+                                                    All figures are synthetic. Integration requirements depend on available systems, APIs and operational processes.
+                                                </p>
+
+                                                {/* SVC-03 NCR Link 4A */}
+                                                <p className="text-xs sm:text-sm text-gray-700">
+                                                    Explore how{' '}
+                                                    <Link
+                                                        to="/solutions/ai-consulting#logistics-document-review"
+                                                        className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                                                    >
+                                                        AI-assisted logistics document verification
+                                                    </Link>{' '}
+                                                    can help identify missing delivery information and invoice discrepancies.
+                                                </p>
+
+                                                <div>
+                                                    <Link
+                                                        to="/contact"
+                                                        className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs font-semibold hover:bg-[#1B4332]"
+                                                    >
+                                                        Discuss Your Logistics Software <ArrowRight className="w-3.5 h-3.5" />
+                                                    </Link>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>

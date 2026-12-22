@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useGSAP } from '@gsap/react';
@@ -282,7 +282,54 @@ const TECH_STACK_MARQUEE = [
 
 /* ──────────────────── COMPONENT ──────────────────── */
 
+const PRODUCTION_SHIFTS = {
+    all: {
+        label: 'All shifts',
+        targetLabel: 'Daily production target',
+        target: 10000,
+        actual: 8500,
+        downtime: 95,
+        rejected: 170,
+    },
+    A: {
+        label: 'Shift A',
+        targetLabel: 'Shift production target',
+        target: 4000,
+        actual: 3600,
+        downtime: 25,
+        rejected: 36,
+    },
+    B: {
+        label: 'Shift B',
+        targetLabel: 'Shift production target',
+        target: 3000,
+        actual: 2400,
+        downtime: 40,
+        rejected: 72,
+    },
+    C: {
+        label: 'Shift C',
+        targetLabel: 'Shift production target',
+        target: 3000,
+        actual: 2500,
+        downtime: 30,
+        rejected: 62,
+    },
+} as const;
+
+type ProductionShiftKey = keyof typeof PRODUCTION_SHIFTS;
+
+const formatRate = (num: number, den: number) => {
+    if (!Number.isFinite(den) || den <= 0) return 'N/A';
+    const pct = (num / den) * 100;
+    return `${Number(pct.toFixed(2))}%`;
+};
+
 const ManufacturingIntelligencePage = () => {
+    const [selectedShift, setSelectedShift] = useState<ProductionShiftKey>('all');
+    const shiftData = PRODUCTION_SHIFTS[selectedShift];
+    const achievementPct = formatRate(shiftData.actual, shiftData.target);
+    const rejectionPct = formatRate(shiftData.rejected, shiftData.actual);
     const challengeRef = useRef<HTMLDivElement>(null);
     const buildRef = useRef<HTMLDivElement>(null);
     const processRef = useRef<HTMLDivElement>(null);
@@ -474,12 +521,12 @@ const ManufacturingIntelligencePage = () => {
                             </SplitTextReveal>
                         </h1>
 
-                        {/* Answer-First SEO Subtext */}
+                        {/* Answer-First SEO Subtext (SVC-03 3A factual correction) */}
                         <p
                             className="text-base md:text-lg mb-10 max-w-4xl mx-auto leading-relaxed text-gray-600 font-medium"
                             itemProp="description"
                         >
-                            Our manufacturing intelligence platform connects your existing ERP, PLC, and SCADA systems into a real-time dashboard—without requiring new hardware. Built for plant managers, it eliminates blind spots and manual logs on the factory floor. Unify machine telemetry with live cost engines to instantly increase Overall Equipment Effectiveness (OEE).
+                            Frostrek AI helps manufacturers plan and develop production monitoring software that connects operational data from available ERP, PLC and SCADA systems. We assess existing infrastructure, machine compatibility and data access before recommending an integration approach. Additional hardware or connectivity changes may be required depending on the factory environment.
                         </p>
 
                         {/* Single CTA Button */}
@@ -561,6 +608,153 @@ const ManufacturingIntelligencePage = () => {
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* ═══════ SECTION 2.5 — NCR MANUFACTURING & INTERACTIVE PRODUCTION DASHBOARD (SVC-03 1A, 2A + Link 1A) ═══════ */}
+            <section
+                aria-label="Manufacturing Software for Factories in Gurgaon, Manesar and Faridabad"
+                className="py-16 lg:py-20 bg-white relative z-10 border-b border-gray-100"
+            >
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl space-y-10">
+                    {/* 1A */}
+                    <div className="space-y-5">
+                        <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-[#2D6A4F] font-bold">
+                            Manufacturing Software for Factories in Gurgaon, Manesar and Faridabad
+                        </h2>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            Manufacturers across Delhi NCR may need better visibility into production targets, machine downtime, quality issues and shift performance.
+                        </p>
+                        <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-2xs">
+                            <table className="w-full text-left border-collapse text-sm">
+                                <thead className="bg-[#F4FAF7] text-[#2D6A4F]">
+                                    <tr>
+                                        <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">
+                                            Business requirement
+                                        </th>
+                                        <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">
+                                            Potential software solution
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100 text-gray-700">
+                                    <tr>
+                                        <td className="px-5 py-3 font-semibold text-gray-900">Production delays</td>
+                                        <td className="px-5 py-3">Planned vs actual production dashboard</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-5 py-3 font-semibold text-gray-900">Machine downtime</td>
+                                        <td className="px-5 py-3">Downtime tracking and reason analysis</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-5 py-3 font-semibold text-gray-900">Manual shift reports</td>
+                                        <td className="px-5 py-3">Digital shift reporting</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-5 py-3 font-semibold text-gray-900">Quality issues</td>
+                                        <td className="px-5 py-3">Rejection and defect tracking</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-5 py-3 font-semibold text-gray-900">Disconnected systems</td>
+                                        <td className="px-5 py-3">ERP and production data integration</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p className="text-xs sm:text-sm text-gray-500 italic">
+                            The implementation approach depends on existing machines, available data, connectivity and business requirements.
+                        </p>
+                    </div>
+
+                    {/* 2A — Interactive Production Dashboard */}
+                    <div className="rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-6 sm:p-8 space-y-5">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <div className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold mb-2">
+                                    Synthetic example. Not live factory data or a client result.
+                                </div>
+                                <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                    Illustrative Production Dashboard
+                                </h3>
+                            </div>
+                            <div className="flex flex-wrap gap-2" role="group" aria-label="Production shift selector">
+                                {(['all', 'A', 'B', 'C'] as const).map((key) => {
+                                    const isActive = selectedShift === key;
+                                    return (
+                                        <button
+                                            key={key}
+                                            type="button"
+                                            aria-pressed={isActive}
+                                            onClick={() => setSelectedShift(key)}
+                                            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                isActive
+                                                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                    : 'bg-white text-gray-700 border-gray-300 hover:border-[#2D6A4F]/50'
+                                            }`}
+                                        >
+                                            {PRODUCTION_SHIFTS[key].label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        <div aria-live="polite" className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+                            <table className="w-full text-left border-collapse text-sm">
+                                <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                    <tr>
+                                        <th scope="col" className="px-5 py-3 font-semibold border-b border-gray-200">
+                                            Metric ({shiftData.label})
+                                        </th>
+                                        <th scope="col" className="px-5 py-3 font-semibold border-b border-gray-200">
+                                            Example
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100 text-gray-700">
+                                    <tr>
+                                        <td className="px-5 py-3 font-medium text-gray-900">{shiftData.targetLabel}</td>
+                                        <td className="px-5 py-3 font-semibold">{shiftData.target.toLocaleString('en-US')} units</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-5 py-3 font-medium text-gray-900">Actual production</td>
+                                        <td className="px-5 py-3 font-semibold">{shiftData.actual.toLocaleString('en-US')} units</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-5 py-3 font-medium text-gray-900">Production achievement</td>
+                                        <td className="px-5 py-3 font-semibold text-[#2D6A4F]">{achievementPct}</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-5 py-3 font-medium text-gray-900">Machine downtime</td>
+                                        <td className="px-5 py-3 font-semibold">{shiftData.downtime} minutes</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-5 py-3 font-medium text-gray-900">Rejected units</td>
+                                        <td className="px-5 py-3 font-semibold">{shiftData.rejected.toLocaleString('en-US')}</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="px-5 py-3 font-medium text-gray-900">Rejection rate</td>
+                                        <td className="px-5 py-3 font-semibold">{rejectionPct}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p className="text-xs text-gray-500">
+                            Production achievement reflects actual output against target, not OEE.
+                        </p>
+
+                        {/* NCR Internal Link 1A */}
+                        <p className="pt-2 border-t border-[#C8E6DA] text-sm text-gray-700">
+                            Need to connect production data with inventory, purchasing or customer orders? Explore our{' '}
+                            <Link
+                                to="/solutions/custom-software-ai-integration"
+                                className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                            >
+                                custom software and ERP integration services
+                            </Link>
+                            .
+                        </p>
                     </div>
                 </div>
             </section>

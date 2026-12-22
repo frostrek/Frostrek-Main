@@ -102,6 +102,41 @@ const WHAT_WE_BUILD = [
     },
 ];
 
+const PIN_ZONE_DEMOS = {
+    '000001': {
+        label: 'Sample PIN 000001 (Supported zone · In stock)',
+        zone: 'Supported local zone (Demo Zone A)',
+        stock: 'In stock (24 units)',
+        availability: 'Available for local delivery',
+        fee: '₹60',
+    },
+    '000002': {
+        label: 'Sample PIN 000002 (Supported zone · Out of stock)',
+        zone: 'Supported local zone (Demo Zone A)',
+        stock: 'Insufficient local stock (0 units)',
+        availability: 'Cannot fulfil locally from selected warehouse',
+        fee: 'No fee (unavailable)',
+    },
+    '000003': {
+        label: 'Sample PIN 000003 (Outside coverage)',
+        zone: 'Unsupported delivery zone',
+        stock: 'Not applicable',
+        availability: 'Delivery unavailable for this PIN code',
+        fee: 'No fee (unavailable)',
+    },
+} as const;
+
+type PinDemoKey = keyof typeof PIN_ZONE_DEMOS;
+
+const ORDER_TRACKING_STAGES = [
+    '1. Customer places an order.',
+    '2. Payment or COD status is recorded.',
+    '3. Available inventory is checked.',
+    '4. The confirmed order is shared with the authorised fulfilment system.',
+    '5. Shipment information is received from the delivery partner.',
+    '6. The customer receives an updated order status.',
+];
+
 const B2B_ORDERING_STEPS = [
     {
         step: '01',
@@ -363,6 +398,56 @@ const WebsiteDevelopmentPage = () => {
     const [openIndex, setOpenIndex] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [activeB2BStep, setActiveB2BStep] = useState(0);
+    const [realEstateOpen, setRealEstateOpen] = useState(false);
+
+    // SVC-01 Ecommerce 1A, 2A, 3A interactive simulation state
+    const [selectedPin, setSelectedPin] = useState<PinDemoKey | null>(null);
+    const [checkoutMethod, setCheckoutMethod] = useState<'success' | 'failed' | 'cod' | null>(null);
+    const [codCollected, setCodCollected] = useState(false);
+    const [orderScenario, setOrderScenario] = useState<'paid' | 'cod' | 'failed_payment' | 'no_stock'>('paid');
+    const [orderStageIdx, setOrderStageIdx] = useState(0);
+
+    const isOrderBlocked =
+        (orderScenario === 'failed_payment' && orderStageIdx >= 1) ||
+        (orderScenario === 'no_stock' && orderStageIdx >= 2);
+
+    const orderPaymentStatus =
+        orderScenario === 'failed_payment'
+            ? orderStageIdx === 0
+                ? 'Pending payment'
+                : 'Payment failed — unpaid'
+            : orderScenario === 'cod'
+                ? orderStageIdx === 0
+                    ? 'Cash on Delivery selected'
+                    : 'Confirmed COD (collection pending)'
+                : orderStageIdx === 0
+                    ? 'Awaiting confirmation'
+                    : 'Paid (simulated confirmation)';
+
+    const orderInventoryStatus =
+        orderStageIdx < 2
+            ? 'Pending inventory check (Stage 3)'
+            : orderScenario === 'failed_payment'
+                ? 'Held — payment not confirmed'
+                : orderScenario === 'no_stock'
+                    ? 'Unavailable — insufficient stock'
+                    : 'Stock reserved';
+
+    const orderFulfilmentStatus =
+        orderScenario === 'failed_payment' && orderStageIdx >= 1
+            ? 'Blocked (unpaid order)'
+            : orderScenario === 'no_stock' && orderStageIdx >= 2
+                ? 'Blocked (insufficient stock)'
+                : orderStageIdx >= 3
+                    ? 'Shared with fulfilment system'
+                    : 'Pending confirmation';
+
+    const orderShipmentStatus =
+        isOrderBlocked
+            ? 'Not dispatched (fulfilment blocked)'
+            : orderStageIdx >= 4
+                ? 'Shipment confirmed · Synthetic Tracking ID: TRK-SYN-014'
+                : 'Awaiting dispatch';
 
     const toggleFaq = (index: number) => {
         setOpenIndex(openIndex === index ? null : index);
@@ -815,9 +900,135 @@ const WebsiteDevelopmentPage = () => {
                                     <p className="text-xs md:text-sm leading-relaxed text-gray-600 flex-grow">
                                         {item.description}
                                     </p>
+                                    {item.title === 'Business and Corporate Websites' && (
+                                        <div className="mt-4 pt-4 border-t border-[#BBF7D0]/80 space-y-3">
+                                            <button
+                                                type="button"
+                                                aria-expanded={realEstateOpen}
+                                                onClick={() => setRealEstateOpen((prev) => !prev)}
+                                                className="inline-flex items-center gap-2 text-xs font-bold text-[#166534] underline underline-offset-4 hover:text-[#2D6A4F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] rounded"
+                                            >
+                                                {realEstateOpen ? 'Hide' : 'View'} Real Estate Website Example (Delhi NCR)
+                                            </button>
+                                            {realEstateOpen && (
+                                                <div className="rounded-2xl bg-white border border-[#BBF7D0] p-4 space-y-2.5 text-xs text-gray-700">
+                                                    <h4 className="font-serif text-sm font-bold text-gray-900">
+                                                        Real Estate Website Development for Delhi NCR
+                                                    </h4>
+                                                    <p>
+                                                        A property website should help buyers explore relevant projects, compare available configurations and request a site visit.
+                                                    </p>
+                                                    <ul className="list-disc pl-4 space-y-1">
+                                                        <li>Property search by location, budget and configuration.</li>
+                                                        <li>Project galleries and floor plans.</li>
+                                                        <li>Brochure and enquiry requests.</li>
+                                                        <li>Site visit scheduling requests.</li>
+                                                        <li>CRM and sales-team integration.</li>
+                                                    </ul>
+                                                    <p className="text-[11px] text-gray-500 italic">
+                                                        Property information, pricing and availability should be published from authorised and regularly updated sources.
+                                                    </p>
+                                                    <Link
+                                                        to="/contact"
+                                                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2D6A4F] text-white text-xs font-semibold hover:bg-[#1B4332]"
+                                                    >
+                                                        Discuss Your Property Website <ArrowRight className="w-3.5 h-3.5" />
+                                                    </Link>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                             </SpotlightCard>
                         ))}
+                    </div>
+
+                    {/* SVC-01 Ecommerce 1A — Ecommerce Development for Delhi NCR Businesses */}
+                    <div className="mt-12 rounded-3xl border border-[#FFEDD5] bg-[#FFF7ED]/50 p-6 sm:p-10 shadow-xs space-y-6">
+                        <div className="space-y-3">
+                            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-gray-900">
+                                Ecommerce Development for Delhi NCR Businesses
+                            </h3>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                An online store should help customers understand whether a product is available, where it can be delivered and what additional charges may apply before placing an order.
+                            </p>
+                        </div>
+
+                        <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+                            <table className="w-full text-left border-collapse text-sm">
+                                <thead className="bg-[#FFF7ED] text-[#9A3412]">
+                                    <tr>
+                                        <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">
+                                            Business Requirement
+                                        </th>
+                                        <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">
+                                            Potential Solution
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100 text-gray-700">
+                                    <tr><td className="px-5 py-3 font-semibold text-gray-900">Delivery availability</td><td className="px-5 py-3">PIN code and delivery-zone checks</td></tr>
+                                    <tr><td className="px-5 py-3 font-semibold text-gray-900">Local fulfilment</td><td className="px-5 py-3">Location-based inventory and delivery rules</td></tr>
+                                    <tr><td className="px-5 py-3 font-semibold text-gray-900">Shipping charges</td><td className="px-5 py-3">Configured delivery rates and order conditions</td></tr>
+                                    <tr><td className="px-5 py-3 font-semibold text-gray-900">Order updates</td><td className="px-5 py-3">Shipment tracking and customer notifications</td></tr>
+                                    <tr><td className="px-5 py-3 font-semibold text-gray-900">Inventory management</td><td className="px-5 py-3">Integration with supported inventory systems</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p className="text-xs sm:text-sm text-gray-600">
+                            Available features depend on your ecommerce platform, fulfilment locations, shipping partners and integration requirements.
+                        </p>
+
+                        {/* Interactive PIN Code Availability Demo */}
+                        <div className="rounded-2xl bg-white border border-gray-200 p-5 sm:p-6 space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-sm font-serif font-bold text-gray-900">
+                                    PIN Code Availability Check
+                                </span>
+                                <span className="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                    Illustrative demo • Synthetic data
+                                </span>
+                            </div>
+
+                            <div className="flex flex-wrap gap-2" role="group" aria-label="Sample PIN selector">
+                                {(['000001', '000002', '000003'] as const).map((pin) => (
+                                    <button
+                                        key={pin}
+                                        type="button"
+                                        aria-pressed={selectedPin === pin}
+                                        onClick={() => setSelectedPin(pin)}
+                                        className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                                            selectedPin === pin
+                                                ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                : 'bg-[#FAFCFB] text-gray-700 border-gray-200 hover:border-[#2D6A4F]/50'
+                                        }`}
+                                    >
+                                        {PIN_ZONE_DEMOS[pin].label}
+                                    </button>
+                                ))}
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedPin(null)}
+                                    className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                                >
+                                    Reset
+                                </button>
+                            </div>
+
+                            <div aria-live="polite" className="rounded-xl bg-[#FAFCFB] border border-gray-200 p-4 text-xs sm:text-sm">
+                                {!selectedPin ? (
+                                    <span className="text-gray-600">Select a fictional sample PIN above to check simulated delivery availability and shipping fee rules.</span>
+                                ) : (
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <div><strong>Zone:</strong> {PIN_ZONE_DEMOS[selectedPin].zone}</div>
+                                        <div><strong>Local stock:</strong> {PIN_ZONE_DEMOS[selectedPin].stock}</div>
+                                        <div><strong>Status:</strong> {PIN_ZONE_DEMOS[selectedPin].availability}</div>
+                                        <div><strong>Simulated shipping fee:</strong> {PIN_ZONE_DEMOS[selectedPin].fee}</div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
                     </div>
 
                     {/* SVC-01 2A — Shopify Theme vs Custom Storefront */}
@@ -868,6 +1079,124 @@ const WebsiteDevelopmentPage = () => {
                         <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
                             Frostrek AI can review your existing store, identify design and functionality limitations, and recommend an approach based on your business priorities and budget.
                         </p>
+                    </div>
+
+                    {/* SVC-01 Ecommerce 2A — How Should Your Ecommerce Checkout Handle Payments? */}
+                    <div className="mt-10 rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-6 sm:p-10 shadow-xs space-y-6">
+                        <div className="space-y-3">
+                            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                How Should Your Ecommerce Checkout Handle Payments?
+                            </h3>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                Different customers may prefer different payment methods. Your checkout should clearly explain available payment options and confirm the correct order status.
+                            </p>
+                        </div>
+
+                        <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+                            <table className="w-full text-left border-collapse text-sm">
+                                <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                    <tr>
+                                        <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">Payment Option</th>
+                                        <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">What to Consider</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100 text-gray-700">
+                                    <tr><td className="px-5 py-3 font-semibold text-gray-900">UPI</td><td className="px-5 py-3">Supported payment gateway and payment confirmation</td></tr>
+                                    <tr><td className="px-5 py-3 font-semibold text-gray-900">Credit and Debit Cards</td><td className="px-5 py-3">Transaction status and failed-payment handling</td></tr>
+                                    <tr><td className="px-5 py-3 font-semibold text-gray-900">Cash on Delivery</td><td className="px-5 py-3">Eligibility rules and payment collection status</td></tr>
+                                    <tr><td className="px-5 py-3 font-semibold text-gray-900">Online Refunds</td><td className="px-5 py-3">Refund policies and payment-provider capabilities</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p className="text-xs sm:text-sm text-gray-600">
+                            An order confirmation should not be treated as proof of payment. Payment status should reflect the information received from the relevant payment system.
+                        </p>
+
+                        {/* Interactive Checkout Demonstration */}
+                        <div className="rounded-2xl bg-white border border-gray-200 p-5 sm:p-6 space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-sm font-serif font-bold text-gray-900">
+                                    Checkout Payment State Simulation
+                                </span>
+                                <span className="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                    Illustrative demo • Synthetic data
+                                </span>
+                            </div>
+
+                            <div className="flex flex-wrap gap-2" role="group" aria-label="Checkout simulation options">
+                                {([
+                                    { id: 'success', label: 'Successful Payment' },
+                                    { id: 'failed', label: 'Failed Payment' },
+                                    { id: 'cod', label: 'Cash on Delivery' },
+                                ] as const).map((opt) => (
+                                    <button
+                                        key={opt.id}
+                                        type="button"
+                                        aria-pressed={checkoutMethod === opt.id}
+                                        onClick={() => {
+                                            setCheckoutMethod(opt.id);
+                                            setCodCollected(false);
+                                        }}
+                                        className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                                            checkoutMethod === opt.id
+                                                ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                : 'bg-[#FAFCFB] text-gray-700 border-gray-200 hover:border-[#2D6A4F]/50'
+                                        }`}
+                                    >
+                                        {opt.label}
+                                    </button>
+                                ))}
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setCheckoutMethod(null);
+                                        setCodCollected(false);
+                                    }}
+                                    className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                                >
+                                    Reset
+                                </button>
+                            </div>
+
+                            <div aria-live="polite" className="rounded-xl bg-[#FAFCFB] border border-gray-200 p-4 text-xs sm:text-sm space-y-2">
+                                {!checkoutMethod && (
+                                    <span className="text-gray-600">Select a simulated checkout state above to view separate order and payment statuses.</span>
+                                )}
+                                {checkoutMethod === 'success' && (
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <div><strong>Order status:</strong> Order confirmed</div>
+                                        <div><strong>Payment status:</strong> Paid (simulated confirmation)</div>
+                                    </div>
+                                )}
+                                {checkoutMethod === 'failed' && (
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <div><strong>Order status:</strong> Not confirmed (no fulfilment)</div>
+                                        <div><strong>Payment status:</strong> Unpaid (payment failed)</div>
+                                    </div>
+                                )}
+                                {checkoutMethod === 'cod' && (
+                                    <div className="space-y-2">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                            <div><strong>Order status:</strong> Order confirmed (Cash on Delivery)</div>
+                                            <div>
+                                                <strong>Payment status:</strong>{' '}
+                                                {codCollected ? 'Collected upon delivery' : 'Payment pending until collection'}
+                                            </div>
+                                        </div>
+                                        {!codCollected && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setCodCollected(true)}
+                                                className="px-3 py-1.5 rounded-lg border border-[#2D6A4F]/40 bg-white text-xs font-semibold text-[#2D6A4F] hover:bg-[#E8F5EE]"
+                                            >
+                                                Simulate delivery collection
+                                            </button>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -1112,6 +1441,170 @@ const WebsiteDevelopmentPage = () => {
                                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
                             >
                                 Discuss Your B2B Website <ArrowRight className="w-4 h-4" />
+                            </Link>
+                        </div>
+
+                        {/* SVC-01 NCR Link 9A — moved from Related Services */}
+                        <p className="pt-4 border-t border-gray-200 text-sm text-gray-700 leading-relaxed">
+                            A customer-facing website helps buyers discover products and submit enquiries. If your business also requires internal approvals, dealer pricing, inventory synchronisation or ERP connectivity, explore{' '}
+                            <Link
+                                to="/solutions/custom-software-ai-integration"
+                                className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                            >
+                                custom business software development
+                            </Link>
+                            .
+                        </p>
+                    </div>
+
+                    {/* SVC-01 Ecommerce 3A + Link 2A — Connect Your Online Store with Your Business Systems */}
+                    <div className="mt-10 p-6 sm:p-10 rounded-3xl bg-white border border-[#2D6A4F]/20 shadow-xs space-y-6">
+                        <div className="space-y-3">
+                            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                Connect Your Online Store with Your Business Systems
+                            </h3>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                Managing ecommerce orders across multiple systems can create duplicate entries, inventory mismatches and delayed customer updates.
+                            </p>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                    Illustrative Order Management Workflow
+                                </span>
+                                <span className="px-3 py-1 rounded-full bg-[#F4FAF7] border border-[#C8E6DA] text-[#2D6A4F] text-xs font-semibold">
+                                    Illustrative demo • Synthetic data
+                                </span>
+                            </div>
+                        </div>
+
+                        <ol className="list-decimal pl-5 space-y-1.5 text-sm text-gray-700">
+                            {ORDER_TRACKING_STAGES.map((st, idx) => (
+                                <li
+                                    key={st}
+                                    className={idx === orderStageIdx ? 'font-bold text-[#2D6A4F]' : ''}
+                                >
+                                    {st.replace(/^\d+\.\s*/, '')}
+                                </li>
+                            ))}
+                        </ol>
+
+                        <div className="rounded-2xl border border-gray-200 bg-[#FAFCFB] p-5 space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-xs font-bold uppercase tracking-wider text-gray-700">
+                                    Synthetic Order ID: SYN-ORD-014
+                                </span>
+                                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Order simulation scenario">
+                                    {([
+                                        { id: 'paid', label: 'Paid & In Stock' },
+                                        { id: 'cod', label: 'Eligible COD' },
+                                        { id: 'failed_payment', label: 'Failed Payment' },
+                                        { id: 'no_stock', label: 'Unavailable Stock' },
+                                    ] as const).map((sc) => (
+                                        <button
+                                            key={sc.id}
+                                            type="button"
+                                            aria-pressed={orderScenario === sc.id}
+                                            onClick={() => {
+                                                setOrderScenario(sc.id);
+                                                setOrderStageIdx(0);
+                                            }}
+                                            className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-colors ${
+                                                orderScenario === sc.id
+                                                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                    : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                                            }`}
+                                        >
+                                            {sc.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Order stage selector">
+                                {ORDER_TRACKING_STAGES.map((st, idx) => (
+                                    <button
+                                        key={st}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={orderStageIdx === idx}
+                                        onClick={() => setOrderStageIdx(idx)}
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                                            orderStageIdx === idx
+                                                ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                : 'bg-white text-gray-700 border-gray-200 hover:border-[#2D6A4F]/50'
+                                        }`}
+                                    >
+                                        Stage {idx + 1}
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div aria-live="polite" className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm bg-white rounded-xl border border-gray-200 p-4">
+                                <div><strong>Payment status:</strong> {orderPaymentStatus}</div>
+                                <div><strong>Inventory status:</strong> {orderInventoryStatus}</div>
+                                <div><strong>Fulfilment status:</strong> {orderFulfilmentStatus}</div>
+                                <div><strong>Shipment status:</strong> {orderShipmentStatus}</div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setOrderStageIdx((prev) => Math.max(0, prev - 1))}
+                                        disabled={orderStageIdx === 0}
+                                        className="px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-50"
+                                    >
+                                        Back
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setOrderStageIdx((prev) => Math.min(ORDER_TRACKING_STAGES.length - 1, prev + 1))}
+                                        disabled={orderStageIdx === ORDER_TRACKING_STAGES.length - 1 || isOrderBlocked}
+                                        className="px-3.5 py-2 rounded-lg bg-[#2D6A4F] text-white text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#1B4332]"
+                                    >
+                                        Next
+                                    </button>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setOrderScenario('paid');
+                                        setOrderStageIdx(0);
+                                    }}
+                                    className="px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                                >
+                                    Reset
+                                </button>
+                            </div>
+                        </div>
+
+                        <p className="text-xs sm:text-sm text-gray-600">
+                            Integration feasibility depends on the available APIs, system permissions, data quality and business rules.
+                        </p>
+
+                        {/* SVC-01 NCR Link 2A */}
+                        <p className="text-sm text-gray-700 leading-relaxed">
+                            Help customers check order status, delivery updates and return requests with{' '}
+                            <Link
+                                to="/solutions/ai-agents"
+                                className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                            >
+                                AI-powered ecommerce customer support
+                            </Link>
+                            .
+                        </p>
+
+                        <div className="flex flex-wrap items-center gap-4">
+                            <Link
+                                to="/contact"
+                                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
+                            >
+                                Discuss Your Ecommerce Integration <ArrowRight className="w-4 h-4" />
+                            </Link>
+                            <Link
+                                to="/solutions/custom-software-ai-integration"
+                                className="text-sm font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                            >
+                                Custom Software &amp; AI Integration →
                             </Link>
                         </div>
                     </div>
@@ -1688,28 +2181,8 @@ const WebsiteDevelopmentPage = () => {
                     <h2 className="font-serif text-2xl sm:text-3xl text-[#2D6A4F] font-bold mb-6 text-center">
                         Extend Your Website with AI and Automation
                     </h2>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                        <div className="rounded-2xl border border-[#FEE2E2] bg-[#FEF2F2]/60 p-6">
-                            <h3 className="font-serif text-lg font-bold text-gray-900 mb-2">
-                                <Link to="/solutions/ai-agents" className="text-[#2D6A4F] underline hover:text-[#1B4332]">
-                                    AI Agents
-                                </Link>
-                            </h3>
-                            <p className="text-sm text-gray-600 leading-relaxed">
-                                Automate customer support and enquiries.
-                            </p>
-                        </div>
-                        <div className="rounded-2xl border border-[#BAE6FD] bg-[#F0F9FF]/60 p-6">
-                            <h3 className="font-serif text-lg font-bold text-gray-900 mb-2">
-                                <Link to="/solutions/custom-software-ai-integration" className="text-[#2D6A4F] underline hover:text-[#1B4332]">
-                                    Custom Software
-                                </Link>
-                            </h3>
-                            <p className="text-sm text-gray-600 leading-relaxed">
-                                Connect your website with CRM and business systems.
-                            </p>
-                        </div>
-                        <div className="rounded-2xl border border-[#BBF7D0] bg-[#F0FDF4]/60 p-6">
+                    <div className="max-w-xl mx-auto">
+                        <div className="rounded-2xl border border-[#BBF7D0] bg-[#F0FDF4]/60 p-6 text-center">
                             <h3 className="font-serif text-lg font-bold text-gray-900 mb-2">
                                 <Link to="/solutions/ai-visibility" className="text-[#2D6A4F] underline hover:text-[#1B4332]">
                                     SEO, GEO &amp; AEO
