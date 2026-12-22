@@ -557,12 +557,18 @@ async function main() {
   // Ensure 404.html exists for static hosts / Vercel fallback
   const fallback404 = join(DIST, '404.html');
   const cache404 = join(PRERENDER_CACHE_DIR, '404.html');
-  if (existsSync(fallback404) && !existsSync(cache404)) {
+  if (existsSync(fallback404) && !isStagingBuild && !existsSync(cache404)) {
+    if (!existsSync(PRERENDER_CACHE_DIR)) {
+      mkdirSync(PRERENDER_CACHE_DIR, { recursive: true });
+    }
     copyFileSync(fallback404, cache404);
   } else if (!existsSync(fallback404) && existsSync(cache404)) {
     copyFileSync(cache404, fallback404);
+    if (isStagingBuild) {
+      writeFileSync(fallback404, normalizeRobotsMeta(readFileSync(fallback404, 'utf-8'), true), 'utf-8');
+    }
   } else if (!existsSync(fallback404) && existsSync(templateFile)) {
-    writeFileSync(fallback404, readFileSync(templateFile, 'utf-8'), 'utf-8');
+    writeFileSync(fallback404, normalizeRobotsMeta(readFileSync(templateFile, 'utf-8'), isStagingBuild), 'utf-8');
   }
 
   const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
