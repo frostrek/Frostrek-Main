@@ -145,7 +145,7 @@ const Home = () => {
     <div className="min-h-screen relative bg-brand-light-bg">
       <SEO
         title="AI Development & Software Company in Gurgaon | Frostrek AI"
-        description="Frostrek AI builds conversational AI agents, AI video platforms, and enterprise workflow automation for global startups & enterprises."
+        description="Frostrek AI is a Gurgaon-based AI development company building AI agents, custom software and business automation solutions for businesses across Delhi NCR."
         path="/"
         keywords="enterprise AI agents, conversational AI platform, custom LLM fine-tuning, workflow automation solutions, Retrieval Augmented Generation, RAG implementation, AI data annotation services"
         schema={[websiteSchema, localBusinessSchema, personSchema, faqSchema]}

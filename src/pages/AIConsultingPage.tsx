@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { scrollToFragment } from '../utils/scrollToFragment';
 import { motion } from 'framer-motion';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
@@ -463,25 +464,57 @@ const STAGE_THEMES = [
 ];
 
 export default function AIConsultingPage() {
+    const { hash } = useLocation();
     const heroRef = useRef<HTMLDivElement>(null);
     const [openFaq, setOpenFaq] = useState<number | null>(null);
     const [faqSearch, setFaqSearch] = useState('');
     const [buyBuildView, setBuyBuildView] = useState<'both' | 'buy' | 'build'>('both');
     const [logisticsDocOpen, setLogisticsDocOpen] = useState(false);
 
+    // SVC-05 Delhi & Noida 4A — AI Readiness Self-Assessment state (local only)
+    const [readinessAnswers, setReadinessAnswers] = useState<Array<'yes' | 'no' | null>>([null, null, null, null, null]);
+    const readinessQuestions = [
+        'Have you identified a specific business problem?',
+        'Is the required business data available and accessible?',
+        'Are the relevant systems available for integration?',
+        'Is someone responsible for reviewing AI decisions?',
+        'Have you defined how success will be measured?',
+    ] as const;
+    const readinessAnsweredCount = readinessAnswers.filter((a) => a !== null).length;
+    const readinessYesCount = readinessAnswers.filter((a) => a === 'yes').length;
+    const readinessTier =
+        readinessAnsweredCount < 5
+            ? null
+            : readinessYesCount <= 1
+                ? { range: '0–1', step: 'Define your business problem' }
+                : readinessYesCount <= 3
+                    ? { range: '2–3', step: 'Review data and operational requirements' }
+                    : { range: '4–5', step: 'Explore a controlled AI pilot' };
+
+    // SVC-05 AI Responsibility Matrix selection state
+    const RESPONSIBILITY_ROWS = [
+        { activity: 'Customer enquiries', ai: 'Prepare approved responses', human: 'Review exceptions' },
+        { activity: 'Lead qualification', ai: 'Collect and organise information', human: 'Confirm sales opportunities' },
+        { activity: 'CRM updates', ai: 'Update permitted fields', human: 'Approve restricted changes' },
+        { activity: 'Refund requests', ai: 'Retrieve applicable policies', human: 'Authorise refunds' },
+        { activity: 'Incorrect responses', ai: 'Flag uncertain interactions', human: 'Review and approve corrections' },
+        { activity: 'System failure', ai: 'Pause affected actions', human: 'Decide when to resume' },
+    ] as const;
+    const [selectedResponsibilityIdx, setSelectedResponsibilityIdx] = useState(0);
+
     useEffect(() => {
-        const syncHash = () => {
-            if (window.location.hash === '#logistics-document-review') {
+        const currentHash = (hash || window.location.hash).replace(/^#/, '');
+        if (!currentHash) return;
+        const timerId = window.setTimeout(() => {
+            if (currentHash === 'logistics-document-review') {
                 setLogisticsDocOpen(true);
-                setTimeout(() => {
-                    document.getElementById('logistics-document-review')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }, 60);
+                scrollToFragment('logistics-document-review');
+            } else {
+                scrollToFragment(currentHash);
             }
-        };
-        syncHash();
-        window.addEventListener('hashchange', syncHash);
-        return () => window.removeEventListener('hashchange', syncHash);
-    }, []);
+        }, 60);
+        return () => window.clearTimeout(timerId);
+    }, [hash]);
 
     // SVC-05 3A Business Value Calculator defaults (K23)
     const [monthlyEnquiries, setMonthlyEnquiries] = useState('3000');
@@ -1064,6 +1097,124 @@ export default function AIConsultingPage() {
                         to compare proposals, estimate first-year costs and assess implementation readiness.
                     </p>
 
+                    {/* SVC-05 Delhi & Noida 4A — Is Your Business Ready to Implement AI? */}
+                    <div className="mt-12 rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-6 sm:p-10 shadow-xs space-y-6">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-2">
+                                <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                    Is Your Business Ready to Implement AI?
+                                </h3>
+                                <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Answer five questions to identify what may need attention before starting an AI pilot.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setReadinessAnswers([null, null, null, null, null])}
+                                className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Reset
+                            </button>
+                        </div>
+
+                        <div className="space-y-3 bg-white rounded-2xl border border-gray-200 p-4 sm:p-6">
+                            {readinessQuestions.map((question, qIdx) => (
+                                <fieldset
+                                    key={question}
+                                    className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 py-2.5 border-b border-gray-100 last:border-b-0"
+                                >
+                                    <legend className="text-sm font-medium text-gray-800 sm:pr-4">
+                                        {qIdx + 1}. {question}
+                                    </legend>
+                                    <div className="flex items-center gap-4 shrink-0 pt-1 sm:pt-0">
+                                        {(['yes', 'no'] as const).map((choice) => {
+                                            const checked = readinessAnswers[qIdx] === choice;
+                                            return (
+                                                <label
+                                                    key={choice}
+                                                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+                                                        checked
+                                                            ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                            : 'bg-[#FAFCFB] text-gray-700 border-gray-300 hover:border-[#2D6A4F]/50'
+                                                    }`}
+                                                >
+                                                    <input
+                                                        type="radio"
+                                                        name={`ai-readiness-q${qIdx}`}
+                                                        value={choice}
+                                                        checked={checked}
+                                                        onChange={() =>
+                                                            setReadinessAnswers((prev) =>
+                                                                prev.map((val, idx) => (idx === qIdx ? choice : val))
+                                                            )
+                                                        }
+                                                        className="sr-only"
+                                                    />
+                                                    {choice === 'yes' ? 'Yes' : 'No'}
+                                                </label>
+                                            );
+                                        })}
+                                    </div>
+                                </fieldset>
+                            ))}
+                        </div>
+
+                        <div
+                            aria-live="polite"
+                            className={`rounded-xl border p-4 text-sm ${
+                                readinessTier
+                                    ? 'border-[#C8E6DA] bg-[#E8F5EE] text-[#1B4332]'
+                                    : 'border-gray-200 bg-white text-gray-600'
+                            }`}
+                        >
+                            {readinessTier ? (
+                                <div>
+                                    <strong>{readinessYesCount} of 5 Yes answers ({readinessTier.range}):</strong>{' '}
+                                    Suggested Next Step — <strong>{readinessTier.step}</strong>
+                                </div>
+                            ) : (
+                                <span>
+                                    Answered {readinessAnsweredCount} of 5 questions — answer all five Yes/No questions to view the suggested next step.
+                                </span>
+                            )}
+                        </div>
+
+                        <div className="space-y-3">
+                            <div className="text-sm font-serif font-bold text-[#1B4332]">
+                                Illustrative Readiness Guide
+                            </div>
+                            <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+                                <table className="w-full text-left border-collapse text-sm">
+                                    <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                        <tr>
+                                            <th scope="col" className="px-4 py-3 font-semibold border-b border-gray-200">Yes Answers</th>
+                                            <th scope="col" className="px-4 py-3 font-semibold border-b border-gray-200">Suggested Next Step</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-gray-100 text-gray-700">
+                                        {[
+                                            { range: '0–1', step: 'Define your business problem' },
+                                            { range: '2–3', step: 'Review data and operational requirements' },
+                                            { range: '4–5', step: 'Explore a controlled AI pilot' },
+                                        ].map((row) => (
+                                            <tr
+                                                key={row.range}
+                                                className={readinessTier?.range === row.range ? 'bg-[#E8F5EE]/80 font-semibold text-[#1B4332]' : ''}
+                                            >
+                                                <td className="px-4 py-3 font-semibold text-gray-900">{row.range}</td>
+                                                <td className="px-4 py-3">{row.step}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <p className="text-xs sm:text-sm text-gray-600 italic leading-relaxed">
+                            This self-assessment provides initial guidance. Individual risks and requirements should be reviewed before implementation.
+                        </p>
+                    </div>
+
                     {/* SVC-05 22 Dec 2A — Should You Buy AI Software or Build a Custom AI Solution? */}
                     <div className="mt-12 rounded-3xl border border-gray-200 bg-[#FAFCFB] p-6 sm:p-10 shadow-2xs space-y-6">
                         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -1186,6 +1337,89 @@ export default function AIConsultingPage() {
                                 <strong className="text-[#2D6A4F]">Go, refine or stop:</strong> Review whether the workflow uses the approved information, flags missing or conflicting details, routes exceptions to a person and respects access restrictions. Compare reviewer effort and completion quality with the existing process only after collecting a baseline. Agree numerical thresholds before any real pilot; this example claims no measured saving or accuracy result.
                             </p>
                         </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* ══════════════ SECTION 4.75: WHO CONTROLS YOUR AI SYSTEM? (RESPONSIBILITY MATRIX) ══════════════ */}
+            <section
+                aria-label="Who Controls Your AI System?"
+                className="py-16 md:py-20 bg-white relative z-10 border-b border-gray-100"
+            >
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl">
+                    <div className="rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-6 sm:p-10 shadow-xs space-y-6">
+                        <div className="space-y-2">
+                            <h2 className="font-serif text-2xl sm:text-3xl text-[#2D6A4F] font-bold">
+                                Who Controls Your AI System?
+                            </h2>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                Before an AI workflow goes live, businesses should define what the AI can do, who approves sensitive actions and who takes responsibility when something goes wrong.
+                            </p>
+                        </div>
+
+                        <div className="text-sm font-serif font-bold text-[#1B4332]">
+                            Illustrative AI Responsibility Matrix
+                        </div>
+
+                        <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+                            <table className="w-full text-left border-collapse text-sm">
+                                <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                    <tr>
+                                        <th scope="col" className="px-4 py-3 font-semibold border-b border-gray-200">Business activity</th>
+                                        <th scope="col" className="px-4 py-3 font-semibold border-b border-gray-200">AI responsibility</th>
+                                        <th scope="col" className="px-4 py-3 font-semibold border-b border-gray-200">Human responsibility</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100 text-gray-700">
+                                    {RESPONSIBILITY_ROWS.map((row, idx) => {
+                                        const isSelected = selectedResponsibilityIdx === idx;
+                                        return (
+                                            <tr
+                                                key={row.activity}
+                                                className={isSelected ? 'bg-[#E8F5EE]/75' : 'hover:bg-[#FAFCFB]'}
+                                            >
+                                                <td className="px-4 py-3 font-semibold text-gray-900">
+                                                    <button
+                                                        type="button"
+                                                        aria-pressed={isSelected}
+                                                        onClick={() => setSelectedResponsibilityIdx(idx)}
+                                                        className={`text-left underline underline-offset-4 decoration-[#2D6A4F]/40 hover:text-[#2D6A4F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] rounded ${
+                                                            isSelected ? 'text-[#1B4332] font-bold' : 'text-gray-900'
+                                                        }`}
+                                                    >
+                                                        {row.activity}
+                                                    </button>
+                                                </td>
+                                                <td className="px-4 py-3">{row.ai}</td>
+                                                <td className="px-4 py-3 font-medium text-[#1B4332]">{row.human}</td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div
+                            aria-live="polite"
+                            className="rounded-xl border border-[#C8E6DA] bg-white p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm"
+                        >
+                            <div>
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Selected Activity</div>
+                                <div className="font-semibold text-gray-900 mt-0.5">{RESPONSIBILITY_ROWS[selectedResponsibilityIdx].activity}</div>
+                            </div>
+                            <div>
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-[#2D6A4F]">AI Responsibility</div>
+                                <div className="font-medium text-gray-800 mt-0.5">{RESPONSIBILITY_ROWS[selectedResponsibilityIdx].ai}</div>
+                            </div>
+                            <div>
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-[#1B4332]">Human Responsibility</div>
+                                <div className="font-semibold text-[#1B4332] mt-0.5">{RESPONSIBILITY_ROWS[selectedResponsibilityIdx].human}</div>
+                            </div>
+                        </div>
+
+                        <p className="text-xs sm:text-sm text-gray-500 italic">
+                            Illustrative example only. Actual permissions and responsibilities depend on the agreed implementation scope.
+                        </p>
                     </div>
                 </div>
             </section>

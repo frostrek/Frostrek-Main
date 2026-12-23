@@ -159,8 +159,9 @@ const HowToChooseAICompanyIndiaPage = () => {
                 .choose-ai-page .cai-answer { background:#0b3040; color:white; padding:21px; border-radius:10px; margin-top:22px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
                 .choose-ai-page .cai-answer strong { color:#96f2d7; display:block; font-size:23px; line-height:1.3; margin-top:10px; }
                 .choose-ai-page .cai-answer p { margin:10px 0 0; }
-                .choose-ai-page .cai-line { display:flex; justify-content:space-between; gap:12px; padding:5px 0; font-size:15px; }
-                .choose-ai-page .cai-line b { text-align:right; }
+                .choose-ai-page .cai-line { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:5px 0; font-size:15px; }
+                .choose-ai-page .cai-line span { min-width:0; }
+                .choose-ai-page .cai-line b { text-align:right; white-space:nowrap; flex-shrink:0; }
                 .choose-ai-page .cai-track { height:8px; border-radius:6px; background:#315464; overflow:hidden; margin-bottom:9px; }
                 .choose-ai-page .cai-track div { background:#80d8c8; height:100%; }
                 .choose-ai-page .cai-track .best { background:#ffbf73; }
@@ -220,7 +221,8 @@ const HowToChooseAICompanyIndiaPage = () => {
                 @media(max-width:640px) {
                     .choose-ai-page .cai-tool { margin-right:72px; scroll-margin-top:78px; padding:14px 12px; }
                     .choose-ai-page .cai-tool h3 { font-size:22px; margin:8px 0; }
-                    .choose-ai-page .cai-line { font-size:13.5px; gap:8px; }
+                    .choose-ai-page .cai-line { font-size:13.5px; gap:8px; align-items:flex-start; }
+                    .choose-ai-page .cai-line b { white-space:nowrap; flex-shrink:0; }
                     .choose-ai-page .cai-answer { padding:12px; margin-top:14px; }
                     .choose-ai-page .cai-answer strong { font-size:18px; }
                 }

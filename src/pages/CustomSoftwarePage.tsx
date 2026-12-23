@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { scrollToFragment } from '../utils/scrollToFragment';
 import { motion } from 'framer-motion';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
@@ -382,6 +383,7 @@ const RFQ_STEPS = [
 ];
 
 export default function CustomSoftwarePage() {
+    const { hash } = useLocation();
     const heroRef = useRef<HTMLDivElement>(null);
     const [openFaq, setOpenFaq] = useState<number | null>(null);
     const [faqSearch, setFaqSearch] = useState('');
@@ -412,18 +414,18 @@ export default function CustomSoftwarePage() {
     };
 
     useEffect(() => {
-        const syncHash = () => {
-            if (window.location.hash === '#real-estate-crm') {
+        const currentHash = (hash || window.location.hash).replace(/^#/, '');
+        if (!currentHash) return;
+        const timerId = window.setTimeout(() => {
+            if (currentHash === 'real-estate-crm') {
                 setRealEstateCrmOpen(true);
-                setTimeout(() => {
-                    document.getElementById('real-estate-crm')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }, 60);
+                scrollToFragment('real-estate-crm');
+            } else {
+                scrollToFragment(currentHash);
             }
-        };
-        syncHash();
-        window.addEventListener('hashchange', syncHash);
-        return () => window.removeEventListener('hashchange', syncHash);
-    }, []);
+        }, 60);
+        return () => window.clearTimeout(timerId);
+    }, [hash]);
 
     const rfqStatusText = useMemo(() => {
         if (rfqStage === 0) {
@@ -861,6 +863,36 @@ export default function CustomSoftwarePage() {
                                                         </tbody>
                                                     </table>
                                                 </div>
+
+                                                {/* SVC-03 NCR 5A — What happened after the site visit was scheduled? (All Locations only) */}
+                                                {realEstateCity === 'all' && (
+                                                    <div className="rounded-xl border border-[#C8E6DA] bg-white p-4 space-y-3">
+                                                        <h4 className="font-serif text-base font-bold text-[#2D6A4F]">
+                                                            What happened after the site visit was scheduled?
+                                                        </h4>
+                                                        <div className="overflow-x-auto rounded-lg border border-gray-200">
+                                                            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                                                                <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                                                    <tr>
+                                                                        <th scope="col" className="px-4 py-2 font-semibold border-b border-gray-200">Site visit status</th>
+                                                                        <th scope="col" className="px-4 py-2 font-semibold border-b border-gray-200">Illustrative result</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody className="divide-y divide-gray-100 text-gray-700">
+                                                                    <tr><td className="px-4 py-2 font-medium text-gray-900">Completed</td><td className="px-4 py-2 font-semibold">18</td></tr>
+                                                                    <tr><td className="px-4 py-2 font-medium text-gray-900">Rescheduled</td><td className="px-4 py-2 font-semibold">4</td></tr>
+                                                                    <tr><td className="px-4 py-2 font-medium text-gray-900">Cancelled</td><td className="px-4 py-2 font-semibold">3</td></tr>
+                                                                    <tr><td className="px-4 py-2 font-medium text-gray-900">Missed</td><td className="px-4 py-2 font-semibold">3</td></tr>
+                                                                    <tr className="bg-[#F4FAF7]/60"><td className="px-4 py-2 font-bold text-gray-900">Total</td><td className="px-4 py-2 font-bold text-[#2D6A4F]">28</td></tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                        <p className="text-xs text-gray-600 leading-relaxed">
+                                                            Keep the original enquiry when a buyer reschedules. Record the next visit date and follow-up owner without creating a second lead.
+                                                        </p>
+                                                    </div>
+                                                )}
+
                                                 <p className="text-xs text-gray-500">
                                                     These figures are synthetic and illustrate a possible dashboard design. They do not represent client performance.
                                                 </p>
@@ -1065,6 +1097,19 @@ export default function CustomSoftwarePage() {
                             </p>
                         </div>
 
+                        {/* SVC-03 NCR 3A — Are you sending an RFQ or responding to one? */}
+                        <div className="rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-5 sm:p-6 space-y-2.5">
+                            <h4 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                Are you sending an RFQ or responding to one?
+                            </h4>
+                            <p className="text-sm text-gray-700 leading-relaxed">
+                                A purchasing team sends an RFQ to suppliers and compares prices, lead times and terms. A sales team receives an RFQ, checks the drawing and prepares a quote for approval.
+                            </p>
+                            <p className="text-sm text-gray-700 leading-relaxed">
+                                The example above follows the sales team. When requesting a demo, tell us which side of the process you manage.
+                            </p>
+                        </div>
+
                         <div>
                             <Link
                                 to="/contact"
@@ -1113,6 +1158,30 @@ export default function CustomSoftwarePage() {
                         </ul>
                         <p className="text-xs sm:text-sm text-gray-500 italic">
                             The right approach depends on your existing technology, system access, data quality and operational requirements.
+                        </p>
+                    </div>
+
+                    {/* SVC-03 Delhi & Noida 2A — What Do You Receive When Your Software Project Is Completed? */}
+                    <div className="p-8 sm:p-10 rounded-3xl bg-white border border-[#C8E6DA] shadow-sm space-y-4">
+                        <h3 className="font-serif text-2xl sm:text-3xl text-[#2D6A4F] font-bold">
+                            What Do You Receive When Your Software Project Is Completed?
+                        </h3>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            Before development begins, agree on the ownership, access and handover requirements for your software.
+                        </p>
+                        <p className="text-sm sm:text-base font-medium text-gray-800">
+                            A project handover may include:
+                        </p>
+                        <ul className="list-disc pl-5 space-y-2 text-sm sm:text-base text-gray-600">
+                            <li>Source code and repository access</li>
+                            <li>Database structure and technical documentation</li>
+                            <li>Deployment and configuration instructions</li>
+                            <li>Administrative access and account ownership</li>
+                            <li>Third-party software and licensing information</li>
+                            <li>Maintenance and support arrangements</li>
+                        </ul>
+                        <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                            Source code ownership, intellectual property rights and deliverables are defined in the agreed project contract.
                         </p>
                     </div>
                 </div>

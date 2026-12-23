@@ -70,8 +70,35 @@ const SmoothScrollProvider = () => {
         return () => resizeObserver.disconnect();
     }, []);
 
-    // Scroll to top instantly on every route change
+    // Scroll to top or hash fragment when route changes
     useEffect(() => {
+        if (location.hash) {
+            const targetId = decodeURIComponent(location.hash.replace(/^#/, ''));
+            let attempts = 0;
+            let timerId: number | undefined;
+            const alignHash = () => {
+                const targetEl = targetId ? document.getElementById(targetId) : null;
+                if (targetEl) {
+                    const top = Math.max(0, window.scrollY + targetEl.getBoundingClientRect().top - 96);
+                    if (lenisRef.current) {
+                        lenisRef.current.scrollTo(top, { immediate: true });
+                    } else {
+                        window.scrollTo({ top, behavior: 'auto' });
+                    }
+                    ScrollTrigger.refresh();
+                }
+                // Re-align once more after lazy disclosure expansion finishes (~240ms)
+                if (attempts < 4) {
+                    attempts += 1;
+                    timerId = window.setTimeout(alignHash, 110);
+                }
+            };
+            timerId = window.setTimeout(alignHash, 90);
+            return () => {
+                if (timerId !== undefined) window.clearTimeout(timerId);
+            };
+        }
+
         if (lenisRef.current) {
             lenisRef.current.scrollTo(0, { immediate: true });
         }
@@ -82,7 +109,7 @@ const SmoothScrollProvider = () => {
         }, 150);
         
         return () => clearTimeout(timeoutId);
-    }, [location.pathname]);
+    }, [location.pathname, location.hash]);
 
     return null;
 };

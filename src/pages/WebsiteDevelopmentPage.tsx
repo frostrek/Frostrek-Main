@@ -404,12 +404,12 @@ const WebsiteDevelopmentPage = () => {
     const [selectedPin, setSelectedPin] = useState<PinDemoKey | null>(null);
     const [checkoutMethod, setCheckoutMethod] = useState<'success' | 'failed' | 'cod' | null>(null);
     const [codCollected, setCodCollected] = useState(false);
-    const [orderScenario, setOrderScenario] = useState<'paid' | 'cod' | 'failed_payment' | 'no_stock'>('paid');
+    const [orderScenario, setOrderScenario] = useState<'paid' | 'cod' | 'failed_payment' | 'no_stock' | 'warehouse_mismatch'>('paid');
     const [orderStageIdx, setOrderStageIdx] = useState(0);
 
     const isOrderBlocked =
         (orderScenario === 'failed_payment' && orderStageIdx >= 1) ||
-        (orderScenario === 'no_stock' && orderStageIdx >= 2);
+        ((orderScenario === 'no_stock' || orderScenario === 'warehouse_mismatch') && orderStageIdx >= 2);
 
     const orderPaymentStatus =
         orderScenario === 'failed_payment'
@@ -429,18 +429,22 @@ const WebsiteDevelopmentPage = () => {
             ? 'Pending inventory check (Stage 3)'
             : orderScenario === 'failed_payment'
                 ? 'Held — payment not confirmed'
-                : orderScenario === 'no_stock'
-                    ? 'Unavailable — insufficient stock'
-                    : 'Stock reserved';
+                : orderScenario === 'warehouse_mismatch'
+                    ? 'Review required — Shopify: 3, Warehouse: 1, Order: 2'
+                    : orderScenario === 'no_stock'
+                        ? 'Unavailable — insufficient stock'
+                        : 'Stock reserved';
 
     const orderFulfilmentStatus =
         orderScenario === 'failed_payment' && orderStageIdx >= 1
             ? 'Blocked (unpaid order)'
-            : orderScenario === 'no_stock' && orderStageIdx >= 2
-                ? 'Blocked (insufficient stock)'
-                : orderStageIdx >= 3
-                    ? 'Shared with fulfilment system'
-                    : 'Pending confirmation';
+            : orderScenario === 'warehouse_mismatch' && orderStageIdx >= 2
+                ? 'Blocked — Review required before dispatch'
+                : orderScenario === 'no_stock' && orderStageIdx >= 2
+                    ? 'Blocked (insufficient stock)'
+                    : orderStageIdx >= 3
+                        ? 'Shared with fulfilment system'
+                        : 'Pending confirmation';
 
     const orderShipmentStatus =
         isOrderBlocked
@@ -1081,6 +1085,56 @@ const WebsiteDevelopmentPage = () => {
                         </p>
                     </div>
 
+                    {/* SVC-01 Delhi & Noida 1A — Should You Fix Your Shopify Store or Rebuild It? */}
+                    <div className="mt-10 rounded-3xl border border-[#C8E6DA] bg-white p-6 sm:p-10 shadow-xs space-y-6">
+                        <div className="space-y-3">
+                            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                Should You Fix Your Shopify Store or Rebuild It?
+                            </h3>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                Before rebuilding your Shopify store, identify what is actually causing the problem.
+                            </p>
+                        </div>
+
+                        <div className="hidden md:block overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+                            <table className="w-full text-left border-collapse text-sm">
+                                <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                    <tr>
+                                        <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">Store Problem</th>
+                                        <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">What to Check First</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100 text-gray-700">
+                                    <tr><td className="px-5 py-3.5 font-semibold text-gray-900">Slow product pages</td><td className="px-5 py-3.5">Theme scripts, images and installed apps</td></tr>
+                                    <tr><td className="px-5 py-3.5 font-semibold text-gray-900">Checkout difficulties</td><td className="px-5 py-3.5">Payment settings and checkout configuration</td></tr>
+                                    <tr><td className="px-5 py-3.5 font-semibold text-gray-900">Conflicting features</td><td className="px-5 py-3.5">Overlapping applications and custom code</td></tr>
+                                    <tr><td className="px-5 py-3.5 font-semibold text-gray-900">Difficult store management</td><td className="px-5 py-3.5">Product structure and administrative workflows</td></tr>
+                                    <tr><td className="px-5 py-3.5 font-semibold text-gray-900">Limited design flexibility</td><td className="px-5 py-3.5">Existing theme capabilities and custom requirements</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div className="grid grid-cols-1 gap-3 md:hidden">
+                            {[
+                                { problem: 'Slow product pages', check: 'Theme scripts, images and installed apps' },
+                                { problem: 'Checkout difficulties', check: 'Payment settings and checkout configuration' },
+                                { problem: 'Conflicting features', check: 'Overlapping applications and custom code' },
+                                { problem: 'Difficult store management', check: 'Product structure and administrative workflows' },
+                                { problem: 'Limited design flexibility', check: 'Existing theme capabilities and custom requirements' },
+                            ].map((item) => (
+                                <div key={item.problem} className="rounded-2xl border border-gray-200 bg-[#FAFCFB] p-4 space-y-1.5">
+                                    <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">Store Problem</div>
+                                    <div className="text-sm font-semibold text-gray-900">{item.problem}</div>
+                                    <div className="text-xs font-bold uppercase tracking-wider text-gray-500 pt-1">What to Check First</div>
+                                    <p className="text-sm text-gray-700">{item.check}</p>
+                                </div>
+                            ))}
+                        </div>
+
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            A technical review can help determine whether targeted improvements, theme customisation or a new storefront would be more appropriate.
+                        </p>
+                    </div>
+
                     {/* SVC-01 Ecommerce 2A — How Should Your Ecommerce Checkout Handle Payments? */}
                     <div className="mt-10 rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-6 sm:p-10 shadow-xs space-y-6">
                         <div className="space-y-3">
@@ -1498,6 +1552,7 @@ const WebsiteDevelopmentPage = () => {
                                         { id: 'cod', label: 'Eligible COD' },
                                         { id: 'failed_payment', label: 'Failed Payment' },
                                         { id: 'no_stock', label: 'Unavailable Stock' },
+                                        { id: 'warehouse_mismatch', label: 'Warehouse Disagreement' },
                                     ] as const).map((sc) => (
                                         <button
                                             key={sc.id}
@@ -1505,7 +1560,7 @@ const WebsiteDevelopmentPage = () => {
                                             aria-pressed={orderScenario === sc.id}
                                             onClick={() => {
                                                 setOrderScenario(sc.id);
-                                                setOrderStageIdx(0);
+                                                setOrderStageIdx(sc.id === 'warehouse_mismatch' ? 2 : 0);
                                             }}
                                             className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-colors ${
                                                 orderScenario === sc.id
@@ -1544,6 +1599,58 @@ const WebsiteDevelopmentPage = () => {
                                 <div><strong>Fulfilment status:</strong> {orderFulfilmentStatus}</div>
                                 <div><strong>Shipment status:</strong> {orderShipmentStatus}</div>
                             </div>
+
+                            {/* SVC-01 NCR 4A — What if Shopify and your warehouse disagree? (Stage 3 inventory check) */}
+                            {(orderStageIdx === 2 || orderScenario === 'warehouse_mismatch') && (
+                                <div className={`rounded-xl border p-4 sm:p-5 space-y-3 ${orderScenario === 'warehouse_mismatch' ? 'border-[#F5E2CA] bg-[#FFF9F0]' : 'border-[#C8E6DA] bg-white'}`}>
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <h4 className="font-serif text-base sm:text-lg font-bold text-[#2D6A4F]">
+                                            What if Shopify and your warehouse disagree?
+                                        </h4>
+                                        {orderScenario !== 'warehouse_mismatch' ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setOrderScenario('warehouse_mismatch');
+                                                    setOrderStageIdx(2);
+                                                }}
+                                                className="px-3 py-1 rounded-lg border border-[#B45309]/40 bg-[#FFF9F0] text-xs font-semibold text-[#9A3412] hover:bg-[#FEF3C7] transition-colors"
+                                            >
+                                                Simulate Stock Mismatch (3 vs 1)
+                                            </button>
+                                        ) : (
+                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#FEF3C7] text-[#9A3412] border border-[#F5E2CA]">
+                                                Active Stage 3 Scenario
+                                            </span>
+                                        )}
+                                    </div>
+                                    <p className="text-xs sm:text-sm text-gray-700">
+                                        Illustrative example · Shopify shows three units available. The warehouse reports one, and a customer orders two.
+                                    </p>
+                                    <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+                                        <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                                            <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                                <tr>
+                                                    <th scope="col" className="px-4 py-2 font-semibold border-b border-gray-200">Inventory</th>
+                                                    <th scope="col" className="px-4 py-2 font-semibold border-b border-gray-200">Quantity</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-gray-100 text-gray-700">
+                                                <tr><td className="px-4 py-2 font-medium text-gray-900">Shopify stock</td><td className="px-4 py-2 font-semibold">3</td></tr>
+                                                <tr><td className="px-4 py-2 font-medium text-gray-900">Warehouse stock</td><td className="px-4 py-2 font-semibold">1</td></tr>
+                                                <tr><td className="px-4 py-2 font-medium text-gray-900">Customer order</td><td className="px-4 py-2 font-semibold">2</td></tr>
+                                                <tr className="bg-[#FFF9F0]/60">
+                                                    <td className="px-4 py-2 font-semibold text-gray-900">Order status</td>
+                                                    <td className="px-4 py-2 font-bold text-[#9A3412]">Review required</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                        If the warehouse is the agreed stock source, flag the order for review before promising dispatch. Check the last successful sync and any reserved stock. The available controls depend on the integration.
+                                    </p>
+                                </div>
+                            )}
 
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex gap-2">

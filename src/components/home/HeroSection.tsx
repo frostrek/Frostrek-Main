@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { FluidBackground } from '../ui/FluidBackground';
 import { InteractiveMobileMockup } from '../ui/InteractiveMobileMockup';
 
@@ -37,8 +38,15 @@ const HeroSection = () => {
               AI Development and Custom Software Solutions for Businesses
             </h1>
 
-            <p className="mt-5 md:mt-6 text-gray-800 text-base sm:text-lg md:text-xl max-w-xl leading-relaxed relative z-10 font-medium [text-shadow:_0_0_10px_#ffffff,_0_0_20px_#ffffff]" style={{ animationDelay: '0.2s', fontFamily: "'Quicksand', sans-serif" }}>
-              Based in Gurugram (Gurgaon), India, Frostrek AI helps businesses build AI agents, automate workflows, develop custom software and improve digital visibility. Our services include AI consulting, website development, LLM training, human evaluation and SEO, GEO &amp; AEO.
+            <p className="mt-5 md:mt-6 text-gray-800 text-base sm:text-lg md:text-xl max-w-xl leading-relaxed relative z-10 font-medium [text-shadow:_0_0_10px_#ffffff,_0_0_20px_#ffffff] pointer-events-auto" style={{ animationDelay: '0.2s', fontFamily: "'Quicksand', sans-serif" }}>
+              Based in Gurugram (Gurgaon), India, Frostrek AI helps businesses{' '}
+              <Link
+                to="/solutions/ai-agents"
+                className="text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] rounded"
+              >
+                build AI agents
+              </Link>
+              , automate workflows, develop custom software and improve digital visibility. Our services include AI consulting, website development, LLM training, human evaluation and SEO, GEO &amp; AEO.
             </p>
           </div>
 

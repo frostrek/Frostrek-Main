@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Expand, RotateCcw, X } from 'lucide-react';
+import { scrollToFragment } from '../../utils/scrollToFragment';
 
 export interface WorkSampleChoice {
     id: string;
@@ -29,6 +31,7 @@ interface WorkSampleLabProps {
 }
 
 export default function WorkSampleLab({ heading, intro, samples }: WorkSampleLabProps) {
+    const { hash } = useLocation();
     const [activeSampleId, setActiveSampleId] = useState<string>(samples[0]?.id ?? '');
     const [selectedChoices, setSelectedChoices] = useState<Record<string, string>>({});
     const [revealedSamples, setRevealedSamples] = useState<Record<string, boolean>>({});
@@ -39,23 +42,16 @@ export default function WorkSampleLab({ heading, intro, samples }: WorkSampleLab
 
     // Sync active sample with URL hash (#sample-1 .. #sample-6) without exposing answers
     useEffect(() => {
-        const syncFromHash = () => {
-            const hash = window.location.hash.replace(/^#/, '');
-            if (!hash) return;
-            const match = samples.find((s) => s.id === hash);
-            if (match) {
-                setActiveSampleId(match.id);
-                const targetEl = document.getElementById(match.id);
-                if (targetEl) {
-                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-            }
-        };
-
-        syncFromHash();
-        window.addEventListener('hashchange', syncFromHash);
-        return () => window.removeEventListener('hashchange', syncFromHash);
-    }, [samples]);
+        const currentHash = (hash || window.location.hash).replace(/^#/, '');
+        if (!currentHash) return;
+        const match = samples.find((s) => s.id === currentHash);
+        if (!match) return;
+        const timerId = window.setTimeout(() => {
+            setActiveSampleId(match.id);
+            scrollToFragment(match.id);
+        }, 60);
+        return () => window.clearTimeout(timerId);
+    }, [hash, samples]);
 
     useEffect(() => {
         if (!lightboxSample) return;
@@ -142,7 +138,8 @@ export default function WorkSampleLab({ heading, intro, samples }: WorkSampleLab
                         <article
                             key={sample.id}
                             id={sample.id}
-                            className={`scroll-mt-24 rounded-3xl border bg-white p-6 sm:p-8 shadow-xs transition-colors ${
+                            tabIndex={-1}
+                            className={`scroll-mt-24 rounded-3xl border bg-white p-6 sm:p-8 shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
                                 isHighlighted ? 'border-[#2D6A4F]/40' : 'border-gray-200'
                             }`}
                         >

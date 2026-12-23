@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { scrollToFragment } from '../utils/scrollToFragment';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
@@ -240,6 +241,7 @@ const faqSchema = JSON.stringify({
 /* ────────────────────────────────── COMPONENT ────────────────────────────────── */
 
 export default function AIVisibilityPage() {
+    const { hash } = useLocation();
     const heroRef = useRef<HTMLDivElement>(null);
     const pillarsRef = useRef<HTMLDivElement>(null);
     const servicesRef = useRef<HTMLDivElement>(null);
@@ -256,21 +258,21 @@ export default function AIVisibilityPage() {
     const [saasOpen, setSaasOpen] = useState<boolean>(false);
 
     useEffect(() => {
-        if (!window.location.hash) {
+        const currentHash = (hash || window.location.hash).replace(/^#/, '');
+        if (!currentHash) {
             window.scrollTo(0, 0);
+            return;
         }
-        const syncHash = () => {
-            if (window.location.hash === '#saas-visibility') {
+        const timerId = window.setTimeout(() => {
+            if (currentHash === 'saas-visibility') {
                 setSaasOpen(true);
-                setTimeout(() => {
-                    document.getElementById('saas-visibility')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }, 60);
+                scrollToFragment('saas-visibility');
+            } else {
+                scrollToFragment(currentHash);
             }
-        };
-        syncHash();
-        window.addEventListener('hashchange', syncHash);
-        return () => window.removeEventListener('hashchange', syncHash);
-    }, []);
+        }, 60);
+        return () => window.clearTimeout(timerId);
+    }, [hash]);
 
     useGSAP(() => {
         const ctx = gsap.context(() => {
@@ -1300,6 +1302,23 @@ export default function AIVisibilityPage() {
                         <p className="text-xs sm:text-sm text-gray-500">
                             This example illustrates the audit process. It does not establish why an AI platform selected a particular source or guarantee future citations.
                         </p>
+
+                        {/* SVC-02 22 Dec 1A — What would you check again after a fix? */}
+                        <div className="rounded-xl border border-[#C8E6DA] bg-[#F4FAF7]/80 p-5 space-y-2.5">
+                            <h4 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                What would you check again after a fix?
+                            </h4>
+                            <p className="text-xs font-semibold text-[#1B4332]">
+                                Illustrative example · A buyer asks “Who builds Shopify stores in Noida?” An AI answer mentions the business but links only to a directory.
+                            </p>
+                            <p className="text-sm text-gray-700 leading-relaxed">
+                                Record the date, question, platform, search location and cited URL. The content owner checks whether the store development page shows a relevant project approved for public use.
+                            </p>
+                            <p className="text-sm text-gray-700 leading-relaxed">
+                                After the updated page is indexed, repeat the question under the same conditions. Record the brand mention, directory link and direct service-page link separately.
+                            </p>
+                        </div>
+
                         <div>
                             <Link
                                 to="/audit"

@@ -662,6 +662,86 @@ const LLMModelTrainingPage = () => {
                             <p className="text-xs sm:text-sm text-gray-500 italic">
                                 Script preferences, mixed-language requirements and reviewer suitability are confirmed during project scoping.
                             </p>
+
+                            {/* SVC-04 Delhi & Noida 3A — How Is Customer Intent Labelled for AI Training? */}
+                            <div className="pt-4 border-t border-gray-200 space-y-4">
+                                <h4 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                    How Is Customer Intent Labelled for AI Training?
+                                </h4>
+                                <p className="text-sm text-gray-600 leading-relaxed">
+                                    Different customers may express the same requirement using different languages or writing styles.
+                                </p>
+                                <div className="text-sm font-semibold text-gray-800">
+                                    Illustrative Intent Annotation Example
+                                </div>
+                                <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+                                    <table className="w-full text-left border-collapse text-sm">
+                                        <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                            <tr>
+                                                <th scope="col" className="px-4 py-3 font-serif font-bold border-b border-gray-200">Customer Message</th>
+                                                <th scope="col" className="px-4 py-3 font-serif font-bold border-b border-gray-200">Intent Label</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-100 text-gray-700">
+                                            <tr>
+                                                <td className="px-4 py-3">Can I change my delivery address?</td>
+                                                <td className="px-4 py-3 font-mono text-xs sm:text-sm font-semibold text-[#1B4332]">CHANGE_DELIVERY_ADDRESS</td>
+                                            </tr>
+                                            <tr>
+                                                <td className="px-4 py-3">क्या मैं अपना डिलीवरी पता बदल सकता हूँ?</td>
+                                                <td className="px-4 py-3 font-mono text-xs sm:text-sm font-semibold text-[#1B4332]">CHANGE_DELIVERY_ADDRESS</td>
+                                            </tr>
+                                            <tr>
+                                                <td className="px-4 py-3">Delivery address change ho sakta hai kya?</td>
+                                                <td className="px-4 py-3 font-mono text-xs sm:text-sm font-semibold text-[#1B4332]">CHANGE_DELIVERY_ADDRESS</td>
+                                            </tr>
+                                            <tr>
+                                                <td className="px-4 py-3">Where is my order?</td>
+                                                <td className="px-4 py-3 font-mono text-xs sm:text-sm font-semibold text-[#1B4332]">TRACK_ORDER</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p className="text-sm text-gray-600 leading-relaxed">
+                                    Reviewers can check whether each label follows the agreed annotation guidelines and whether unclear examples require further review.
+                                </p>
+                                <p className="text-xs text-gray-500 italic">
+                                    Synthetic example for demonstration purposes only.
+                                </p>
+                            </div>
+
+                            {/* SVC-04 NCR 1A — What does a labelled record look like? */}
+                            <div className="rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/70 p-5 sm:p-6 space-y-3">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <h4 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                        What does a labelled record look like?
+                                    </h4>
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-[#C8E6DA] text-[#1B4332]">
+                                        Illustrative handover row
+                                    </span>
+                                </div>
+                                <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+                                    <table className="w-full text-left border-collapse text-sm">
+                                        <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                            <tr>
+                                                <th scope="col" className="px-4 py-2.5 font-serif font-bold border-b border-gray-200">Field</th>
+                                                <th scope="col" className="px-4 py-2.5 font-serif font-bold border-b border-gray-200">Example</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-100 text-gray-700">
+                                            <tr><td className="px-4 py-2.5 font-semibold text-gray-900">Record ID</td><td className="px-4 py-2.5 font-mono text-xs sm:text-sm font-semibold">T-014</td></tr>
+                                            <tr><td className="px-4 py-2.5 font-semibold text-gray-900">Language</td><td className="px-4 py-2.5">Hindi</td></tr>
+                                            <tr><td className="px-4 py-2.5 font-semibold text-gray-900">Customer message</td><td className="px-4 py-2.5">क्या मैं अपना डिलीवरी पता बदल सकता हूँ?</td></tr>
+                                            <tr><td className="px-4 py-2.5 font-semibold text-gray-900">Intent label</td><td className="px-4 py-2.5 font-mono text-xs sm:text-sm font-semibold text-[#1B4332]">CHANGE_DELIVERY_ADDRESS</td></tr>
+                                            <tr><td className="px-4 py-2.5 font-semibold text-gray-900">Guideline version</td><td className="px-4 py-2.5 font-mono text-xs sm:text-sm">v1.2</td></tr>
+                                            <tr><td className="px-4 py-2.5 font-semibold text-gray-900">Review status</td><td className="px-4 py-2.5 font-semibold text-[#2D6A4F]">Reviewed</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    Agree on the field names, label definitions and file format before starting a batch. Keep unresolved examples separate from accepted records.
+                                </p>
+                            </div>
                         </div>
 
                         <p className="max-w-3xl mx-auto text-center text-sm sm:text-base text-gray-700 font-medium">

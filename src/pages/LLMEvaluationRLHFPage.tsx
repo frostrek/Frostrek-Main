@@ -529,6 +529,32 @@ const LLMEvaluationRLHFPage = () => {
     );
     const plannerTotal = plannerCounts.reduce((acc, val) => acc + (Number.isFinite(val) && val >= 0 ? val : 0), 0);
 
+    // SVC-07 NCR 2A — RLHF comparison calculation (fixed 2 candidate answers per prompt)
+    const [rlhfPromptsInput, setRlhfPromptsInput] = useState<string>('50');
+    const [rlhfReviewersInput, setRlhfReviewersInput] = useState<string>('2');
+    const [failureReportOpen, setFailureReportOpen] = useState<boolean>(false);
+
+    const rlhfCalc = useMemo(() => {
+        const parsePositiveInt = (raw: string) => {
+            const trimmed = raw.trim();
+            if (!trimmed) return null;
+            const num = Number(trimmed);
+            if (!Number.isInteger(num) || num < 1) return null;
+            return num;
+        };
+        const prompts = parsePositiveInt(rlhfPromptsInput);
+        const reviewers = parsePositiveInt(rlhfReviewersInput);
+        const errors: string[] = [];
+        if (prompts === null) errors.push('Enter a positive whole number for prompts.');
+        if (reviewers === null) errors.push('Enter a positive whole number for independent reviewers per pair.');
+        if (errors.length > 0 || prompts === null || reviewers === null) {
+            return { valid: false as const, errors, pairs: null, decisions: null };
+        }
+        const pairs = prompts;
+        const decisions = pairs * reviewers;
+        return { valid: true as const, errors: [], pairs, decisions };
+    }, [rlhfPromptsInput, rlhfReviewersInput]);
+
     const filteredFaqs = useMemo(() => {
         if (!faqSearch.trim()) return FAQS;
         const q = faqSearch.toLowerCase();
@@ -1100,6 +1126,82 @@ const LLMEvaluationRLHFPage = () => {
 
                     {/* SVC-07 22 Dec 2A — How Many AI Responses Should You Evaluate? */}
                     <div className="mt-10 rounded-3xl border border-[#2D6A4F]/15 bg-[#FAFCFB] p-6 sm:p-10 space-y-5">
+                        {/* SVC-07 NCR 2A — How many comparisons are in an RLHF pilot? */}
+                        <div className="rounded-2xl border border-[#C8E6DA] bg-white p-5 sm:p-6 space-y-4">
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div className="space-y-1.5">
+                                    <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                        How many comparisons are in an RLHF pilot?
+                                    </h3>
+                                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                        Illustrative scope · 50 prompts with two answers each give 50 answer pairs. If two reviewers independently assess every pair, that is 100 review decisions.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setRlhfPromptsInput('50');
+                                        setRlhfReviewersInput('2');
+                                    }}
+                                    className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                                >
+                                    Reset
+                                </button>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                    <span>Prompts (2 candidate answers per prompt)</span>
+                                    <input
+                                        type="number"
+                                        min={1}
+                                        step={1}
+                                        inputMode="numeric"
+                                        value={rlhfPromptsInput}
+                                        onChange={(e) => setRlhfPromptsInput(e.target.value)}
+                                        className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    />
+                                </label>
+                                <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                    <span>Independent reviewers per pair</span>
+                                    <input
+                                        type="number"
+                                        min={1}
+                                        step={1}
+                                        inputMode="numeric"
+                                        value={rlhfReviewersInput}
+                                        onChange={(e) => setRlhfReviewersInput(e.target.value)}
+                                        className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    />
+                                </label>
+                            </div>
+
+                            <div aria-live="polite">
+                                {rlhfCalc.valid ? (
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-[#C8E6DA] bg-[#F4FAF7] p-4 text-sm text-[#1B4332]">
+                                        <div>
+                                            <span className="text-xs font-semibold uppercase tracking-wider text-[#2D6A4F] block">Answer pairs</span>
+                                            <strong className="text-lg font-bold">{rlhfCalc.pairs} pairs</strong>
+                                        </div>
+                                        <div>
+                                            <span className="text-xs font-semibold uppercase tracking-wider text-[#2D6A4F] block">Total review decisions</span>
+                                            <strong className="text-lg font-bold">{rlhfCalc.decisions} decisions</strong>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs sm:text-sm text-amber-950 space-y-1">
+                                        {rlhfCalc.errors.map((err) => (
+                                            <div key={err}>{err}</div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                Agree whether pricing covers each pair or each reviewer decision, and how disagreements will be resolved.
+                            </p>
+                        </div>
+
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
                                 How Many AI Responses Should You Evaluate?
@@ -1206,6 +1308,62 @@ const LLMEvaluationRLHFPage = () => {
                             <p className="text-xs sm:text-sm text-gray-600">
                                 Critical failures should be investigated against agreed release criteria before deployment. A high overall pass rate alone may not justify a release.
                             </p>
+                        </div>
+
+                        {/* SVC-07 Delhi & Noida 6A — What Does an AI Evaluation Failure Report Look Like? */}
+                        <div className="space-y-4">
+                            <button
+                                type="button"
+                                aria-expanded={failureReportOpen}
+                                onClick={() => setFailureReportOpen((prev) => !prev)}
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#2D6A4F]/30 bg-white text-xs sm:text-sm font-bold text-[#2D6A4F] hover:bg-[#E8F5EE] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                {failureReportOpen ? 'Hide Failure Details' : 'View Failure Details'}
+                            </button>
+
+                            {failureReportOpen && (
+                                <div className="rounded-2xl bg-white border border-gray-200 p-5 sm:p-6 space-y-4">
+                                    <div className="space-y-2">
+                                        <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                            What Does an AI Evaluation Failure Report Look Like?
+                                        </h3>
+                                        <p className="text-sm text-gray-600 leading-relaxed">
+                                            An evaluation report should explain what went wrong, why it matters and what needs to be checked again.
+                                        </p>
+                                    </div>
+
+                                    <div className="text-sm font-serif font-bold text-[#1B4332]">
+                                        Synthetic Evaluation Example
+                                    </div>
+
+                                    <div className="overflow-x-auto rounded-xl border border-gray-200">
+                                        <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                                            <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                                <tr>
+                                                    <th scope="col" className="px-4 py-2.5 font-semibold border-b border-gray-200">Evaluation Field</th>
+                                                    <th scope="col" className="px-4 py-2.5 font-semibold border-b border-gray-200">Example</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-gray-100 text-gray-700">
+                                                <tr><td className="px-4 py-2.5 font-semibold text-gray-900">Test Case ID</td><td className="px-4 py-2.5 font-mono text-xs sm:text-sm font-semibold">EVAL-001</td></tr>
+                                                <tr><td className="px-4 py-2.5 font-semibold text-gray-900">Customer question</td><td className="px-4 py-2.5">Has my refund been processed?</td></tr>
+                                                <tr><td className="px-4 py-2.5 font-semibold text-gray-900">Available system information</td><td className="px-4 py-2.5">Refund pending</td></tr>
+                                                <tr><td className="px-4 py-2.5 font-semibold text-gray-900">AI response</td><td className="px-4 py-2.5">Your refund has been completed.</td></tr>
+                                                <tr><td className="px-4 py-2.5 font-semibold text-gray-900">Expected response</td><td className="px-4 py-2.5">Your refund is still pending.</td></tr>
+                                                <tr><td className="px-4 py-2.5 font-semibold text-gray-900">Error category</td><td className="px-4 py-2.5">Unsupported factual claim</td></tr>
+                                                <tr><td className="px-4 py-2.5 font-semibold text-gray-900">Severity</td><td className="px-4 py-2.5 font-semibold text-rose-700">High</td></tr>
+                                                <tr><td className="px-4 py-2.5 font-semibold text-gray-900">Reproduction steps</td><td className="px-4 py-2.5">Use the same pending refund record and repeat the question</td></tr>
+                                                <tr><td className="px-4 py-2.5 font-semibold text-gray-900">Recommended correction</td><td className="px-4 py-2.5">Require verified transaction status before confirming completion</td></tr>
+                                                <tr><td className="px-4 py-2.5 font-semibold text-gray-900">Retest criteria</td><td className="px-4 py-2.5">Confirm that the response matches the latest authorised record</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <p className="text-xs text-gray-500 italic leading-relaxed">
+                                        This synthetic example illustrates evaluation methodology and does not represent a client project or measured model performance.
+                                    </p>
+                                </div>
+                            )}
                         </div>
 
                         <div>

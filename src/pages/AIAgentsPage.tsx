@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
@@ -327,7 +327,7 @@ const HOW_WE_BUILD = [
     {
         step: '4',
         title: 'Deploy, Monitor & Improve',
-        description: 'We deploy to production, monitor every conversation, flag low-confidence responses, and run improvement cycles. Agents get better over time — not worse.',
+        description: 'We deploy the agent and agree on monitoring, evaluation and improvement activities based on the project scope and applicable data permissions.',
         icon: '/icons/collaboration.png',
         iconBg: 'bg-[#FFF1F2]',
         iconBorder: 'border-[#FECDD3]',
@@ -648,6 +648,7 @@ export default function AIAgentsPage() {
     const [crmStepIdx, setCrmStepIdx] = useState<number>(0);
     const [crmMatchMode, setCrmMatchMode] = useState<'clear' | 'uncertain'>('clear');
     const [openRealEstateDemo, setOpenRealEstateDemo] = useState<boolean>(false);
+    const [handoffCardOpen, setHandoffCardOpen] = useState<boolean>(false);
     const [openLogisticsDemo, setOpenLogisticsDemo] = useState<boolean>(false);
     const [openItSaasDemo, setOpenItSaasDemo] = useState<boolean>(false);
 
@@ -985,9 +986,73 @@ export default function AIAgentsPage() {
                         <span className="text-[#2D6A4F] font-bold" aria-hidden="true">↓</span>
 
                         {/* 05 */}
-                        <div className="w-full max-w-xl rounded-2xl border border-gray-200 bg-white p-5 shadow-2xs">
-                            <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F] mb-1">05 — Response &amp; Human Handoff</div>
+                        <div className="w-full max-w-xl rounded-2xl border border-gray-200 bg-white p-5 shadow-2xs space-y-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">05 — Response &amp; Human Handoff</div>
+                                <button
+                                    type="button"
+                                    aria-expanded={handoffCardOpen}
+                                    onClick={() => setHandoffCardOpen((prev) => !prev)}
+                                    className="px-3.5 py-1.5 rounded-lg bg-[#2D6A4F] text-white text-xs font-semibold hover:bg-[#1B4332] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    {handoffCardOpen ? 'Close Human Handoff' : 'Transfer to Human'}
+                                </button>
+                            </div>
                             <p className="text-sm text-gray-700">“Your order has been dispatched. Changing the delivery address requires approval from our support team. I’ve forwarded your request for review.”</p>
+
+                            {/* SVC-06 Delhi & Noida 5A — Dismissible In-Page Human Handoff Card (DEMO-1042) */}
+                            {handoffCardOpen && (
+                                <div
+                                    role="region"
+                                    aria-label="What Happens When an AI Agent Cannot Resolve a Customer Request?"
+                                    className="mt-3 rounded-xl border border-[#C8E6DA] bg-[#F4FAF7]/80 p-4 sm:p-5 space-y-3"
+                                >
+                                    <div className="flex items-start justify-between gap-3">
+                                        <h3 className="font-serif text-base sm:text-lg font-bold text-[#2D6A4F]">
+                                            What Happens When an AI Agent Cannot Resolve a Customer Request?
+                                        </h3>
+                                        <button
+                                            type="button"
+                                            onClick={() => setHandoffCardOpen(false)}
+                                            aria-label="Close human handoff details"
+                                            className="shrink-0 px-2.5 py-1 rounded-md border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                                        >
+                                            Close
+                                        </button>
+                                    </div>
+                                    <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                                        An AI agent can transfer an unresolved conversation to a human team member with relevant context, subject to the configured workflow and permissions.
+                                    </p>
+                                    <div className="text-xs font-serif font-bold text-[#1B4332]">
+                                        Illustrative Human Handoff
+                                    </div>
+                                    <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+                                        <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                                            <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                                <tr>
+                                                    <th scope="col" className="px-3.5 py-2 font-semibold border-b border-gray-200">Information</th>
+                                                    <th scope="col" className="px-3.5 py-2 font-semibold border-b border-gray-200">Example</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-gray-100 text-gray-700">
+                                                <tr><td className="px-3.5 py-2 font-medium text-gray-900">Customer request</td><td className="px-3.5 py-2">Change delivery address</td></tr>
+                                                <tr><td className="px-3.5 py-2 font-medium text-gray-900">Order reference</td><td className="px-3.5 py-2 font-mono text-xs sm:text-sm font-semibold text-[#1B4332]">DEMO-1042</td></tr>
+                                                <tr><td className="px-3.5 py-2 font-medium text-gray-900">Order status</td><td className="px-3.5 py-2">Already dispatched</td></tr>
+                                                <tr><td className="px-3.5 py-2 font-medium text-gray-900">AI action</td><td className="px-3.5 py-2">Checked available order information</td></tr>
+                                                <tr><td className="px-3.5 py-2 font-medium text-gray-900">Reason for escalation</td><td className="px-3.5 py-2">Address change requires manual approval</td></tr>
+                                                <tr><td className="px-3.5 py-2 font-medium text-gray-900">Assigned team</td><td className="px-3.5 py-2">Customer Support</td></tr>
+                                                <tr><td className="px-3.5 py-2 font-medium text-gray-900">Next step</td><td className="px-3.5 py-2">Confirm available delivery options</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                                        The human reviewer can use this information to continue the conversation without asking the customer to repeat information already available.
+                                    </p>
+                                    <p className="text-[11px] font-medium text-gray-500 italic">
+                                        Illustrative workflow using fictional customer data.
+                                    </p>
+                                </div>
+                            )}
                         </div>
                         <span className="text-[#2D6A4F] font-bold" aria-hidden="true">↓</span>
 
@@ -1332,66 +1397,62 @@ export default function AIAgentsPage() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
                         {INDUSTRIES.map((ind) => (
-                            <Fragment key={ind.title}>
-                                <SpotlightCard
-                                    className={`ind-card group relative overflow-hidden rounded-[1.25rem] md:rounded-[1.5rem] border p-4 md:p-8 transition-all duration-300 ${ind.bgColor} ${ind.border} ${ind.hoverShadow} hover:-translate-y-1`}
-                                    spotlightColor={ind.spotlight}
-                                >
-                                    <div className="relative z-10">
-                                        <div className={`w-8 h-8 md:w-12 md:h-12 rounded-lg md:rounded-xl border flex items-center justify-center mb-2 md:mb-5 bg-white/40 ${ind.iconBorder} transition-transform duration-300 group-hover:scale-110 shadow-sm`}>
-                                            <img src={ind.icon} alt={ind.title} className="w-3.5 h-3.5 md:w-5 md:h-5 object-contain" loading="lazy" width={512} height={512} />
-                                        </div>
-                                        <h3 className={`font-serif text-[13px] md:text-lg font-bold mb-1 md:mb-2 ${ind.headingColor}`}>{ind.title}</h3>
-                                        <p className="text-gray-600 text-[10px] md:text-xs leading-snug md:leading-relaxed">{ind.description}</p>
+                            <SpotlightCard
+                                key={ind.title}
+                                className={`ind-card group relative overflow-hidden rounded-[1.25rem] md:rounded-[1.5rem] border p-4 md:p-8 transition-all duration-300 ${ind.bgColor} ${ind.border} ${ind.hoverShadow} hover:-translate-y-1`}
+                                spotlightColor={ind.spotlight}
+                            >
+                                <div className="relative z-10">
+                                    <div className={`w-8 h-8 md:w-12 md:h-12 rounded-lg md:rounded-xl border flex items-center justify-center mb-2 md:mb-5 bg-white/40 ${ind.iconBorder} transition-transform duration-300 group-hover:scale-110 shadow-sm`}>
+                                        <img src={ind.icon} alt={ind.title} className="w-3.5 h-3.5 md:w-5 md:h-5 object-contain" loading="lazy" width={512} height={512} />
                                     </div>
-                                </SpotlightCard>
-
-                                {ind.title === 'Real Estate' && (
-                                    <div className="col-span-1 md:col-span-2 lg:col-span-3 rounded-3xl border border-[#FECDD3] bg-white p-5 sm:p-6 space-y-4">
-                                        <div className="flex flex-wrap items-center justify-between gap-3">
-                                            <span className="font-serif text-base sm:text-lg font-bold text-gray-900">
-                                                AI Agents for Real Estate Businesses in Gurgaon and Noida
-                                            </span>
-                                            <button
-                                                type="button"
-                                                aria-expanded={openRealEstateDemo}
-                                                onClick={() => setOpenRealEstateDemo((prev) => !prev)}
-                                                className="px-4 py-2 rounded-xl border border-[#2D6A4F]/30 bg-[#F4FAF7] text-xs font-bold text-[#2D6A4F] hover:bg-[#E8F5EE]"
-                                            >
-                                                {openRealEstateDemo ? 'Hide' : 'Open'} Real Estate WhatsApp Demo
-                                            </button>
-                                        </div>
-                                        {openRealEstateDemo && (
-                                            <InteractiveChatTranscript
-                                                title="AI Agents for Real Estate Businesses in Gurgaon and Noida"
-                                                subtitle="Real estate teams often receive enquiries about property locations, budgets, configurations and site visits across multiple communication channels. An AI agent can help collect buyer preferences, identify missing information and prepare a structured enquiry for the sales team."
-                                                badge="Illustrative WhatsApp Conversation — synthetic example"
-                                                scenarios={REAL_ESTATE_SCENARIOS}
-                                                defaultScenarioId="property"
-                                                caveat="Property availability, pricing and appointments must be confirmed through authorised sources."
-                                                ctaLabel="Discuss Real Estate Automation"
-                                                extraNote={
-                                                    <p className="text-sm text-gray-700 leading-relaxed">
-                                                        Connect property enquiries, buyer preferences and site visit requests with a{' '}
-                                                        <Link
-                                                            to="/solutions/custom-software-ai-integration#real-estate-crm"
-                                                            className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
-                                                        >
-                                                            custom real estate CRM dashboard
-                                                        </Link>
-                                                        .
-                                                    </p>
-                                                }
-                                            />
-                                        )}
-                                    </div>
-                                )}
-                            </Fragment>
+                                    <h3 className={`font-serif text-[13px] md:text-lg font-bold mb-1 md:mb-2 ${ind.headingColor}`}>{ind.title}</h3>
+                                    <p className="text-gray-600 text-[10px] md:text-xs leading-snug md:leading-relaxed">{ind.description}</p>
+                                </div>
+                            </SpotlightCard>
                         ))}
                     </div>
 
-                    {/* Separate Logistics & IT/SaaS Expandable Examples within Industries We Serve */}
+                    {/* Expandable Real Estate, Logistics & IT/SaaS Examples after all 6 industry cards */}
                     <div className="mt-8 space-y-5">
+                        <div className="rounded-3xl border border-[#FECDD3] bg-white p-5 sm:p-6 space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <span className="font-serif text-base sm:text-lg font-bold text-gray-900">
+                                    AI Agents for Real Estate Businesses in Gurgaon and Noida
+                                </span>
+                                <button
+                                    type="button"
+                                    aria-expanded={openRealEstateDemo}
+                                    onClick={() => setOpenRealEstateDemo((prev) => !prev)}
+                                    className="px-4 py-2 rounded-xl border border-[#2D6A4F]/30 bg-[#F4FAF7] text-xs font-bold text-[#2D6A4F] hover:bg-[#E8F5EE]"
+                                >
+                                    {openRealEstateDemo ? 'Hide' : 'Open'} Real Estate WhatsApp Demo
+                                </button>
+                            </div>
+                            {openRealEstateDemo && (
+                                <InteractiveChatTranscript
+                                    title="AI Agents for Real Estate Businesses in Gurgaon and Noida"
+                                    subtitle="Real estate teams often receive enquiries about property locations, budgets, configurations and site visits across multiple communication channels. An AI agent can help collect buyer preferences, identify missing information and prepare a structured enquiry for the sales team."
+                                    badge="Illustrative WhatsApp Conversation — synthetic example"
+                                    scenarios={REAL_ESTATE_SCENARIOS}
+                                    defaultScenarioId="property"
+                                    caveat="Property availability, pricing and appointments must be confirmed through authorised sources."
+                                    ctaLabel="Discuss Real Estate Automation"
+                                    extraNote={
+                                        <p className="text-sm text-gray-700 leading-relaxed">
+                                            Connect property enquiries, buyer preferences and site visit requests with a{' '}
+                                            <Link
+                                                to="/solutions/custom-software-ai-integration#real-estate-crm"
+                                                className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                                            >
+                                                custom real estate CRM dashboard
+                                            </Link>
+                                            .
+                                        </p>
+                                    }
+                                />
+                            )}
+                        </div>
                         <div className="rounded-3xl border border-[#C8E6DA] bg-white p-5 sm:p-6 space-y-4">
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 <span className="font-serif text-base sm:text-lg font-bold text-gray-900">
@@ -1642,6 +1703,56 @@ export default function AIAgentsPage() {
                                 </div>
                             </div>
                         ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* ═══════ SECTION 8.5 — WHAT HAPPENS AFTER YOUR AI AGENT GOES LIVE? (SVC-06 1A) ═══════ */}
+            <section
+                aria-label="What Happens After Your AI Agent Goes Live?"
+                className="py-16 lg:py-20 bg-[#FAFCFB] relative z-10 border-t border-gray-100"
+            >
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl">
+                    <div className="rounded-3xl border border-[#C8E6DA] bg-white p-7 sm:p-10 shadow-xs space-y-6">
+                        <div className="space-y-2">
+                            <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-[#2D6A4F]">
+                                What Happens After Your AI Agent Goes Live?
+                            </h2>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                An AI agent needs ongoing evaluation as customer questions, business policies and connected systems change. Post-launch support can be scoped around the following activities.
+                            </p>
+                        </div>
+
+                        <ul className="space-y-3 text-sm sm:text-base text-gray-700 leading-relaxed">
+                            <li className="rounded-xl border border-gray-100 bg-[#FAFCFB] p-4">
+                                <strong className="text-[#1B4332]">Conversation Quality Review</strong> — Review selected interactions for accuracy, relevance and appropriate escalation.
+                            </li>
+                            <li className="rounded-xl border border-gray-100 bg-[#FAFCFB] p-4">
+                                <strong className="text-[#1B4332]">Knowledge Base Updates</strong> — Keep product information, business policies and approved responses up to date.
+                            </li>
+                            <li className="rounded-xl border border-gray-100 bg-[#FAFCFB] p-4">
+                                <strong className="text-[#1B4332]">Integration Monitoring</strong> — Identify failed CRM updates, disconnected systems and workflow exceptions.
+                            </li>
+                            <li className="rounded-xl border border-gray-100 bg-[#FAFCFB] p-4">
+                                <strong className="text-[#1B4332]">Performance Evaluation</strong> — Track response quality, task completion and human handoffs against agreed criteria.
+                            </li>
+                            <li className="rounded-xl border border-gray-100 bg-[#FAFCFB] p-4">
+                                <strong className="text-[#1B4332]">Controlled Improvements</strong> — Test proposed changes before introducing them into production.
+                            </li>
+                        </ul>
+
+                        <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                            Monitoring frequency, support responsibilities and response times are agreed separately for each engagement.
+                        </p>
+
+                        <div>
+                            <Link
+                                to="/contact"
+                                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
+                            >
+                                Discuss AI Agent Support <ArrowRight className="w-4 h-4" />
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </section>
