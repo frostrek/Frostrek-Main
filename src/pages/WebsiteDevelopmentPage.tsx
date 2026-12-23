@@ -400,6 +400,59 @@ const WebsiteDevelopmentPage = () => {
     const [activeB2BStep, setActiveB2BStep] = useState(0);
     const [realEstateOpen, setRealEstateOpen] = useState(false);
 
+    // SVC-01 K19 2A Interactive Website Project Brief state
+    const BRIEF_WEBSITE_TYPES = [
+        'Business Website',
+        'Shopify Store',
+        'B2B Ordering Portal',
+        'Custom Ecommerce',
+        'Website Redesign',
+        'Not Sure Yet',
+    ] as const;
+    const BRIEF_FEATURE_OPTIONS = [
+        'Product Catalogue',
+        'Online Payments',
+        'Customer Login',
+        'Dealer Pricing',
+        'Enquiry Forms',
+        'CRM Integration',
+        'Inventory Integration',
+        'Appointment Booking',
+    ] as const;
+    const BRIEF_LOCATION_OPTIONS = ['Gurgaon', 'Delhi', 'Noida', 'Manesar', 'Faridabad', 'Other'] as const;
+
+    const [briefWebsiteType, setBriefWebsiteType] = useState<string>('');
+    const [briefFeatures, setBriefFeatures] = useState<string[]>([]);
+    const [briefExistingWebsite, setBriefExistingWebsite] = useState<'Yes' | 'No' | ''>('');
+    const [briefLocation, setBriefLocation] = useState<string>('');
+    const [briefError, setBriefError] = useState<string>('');
+    const [generatedBrief, setGeneratedBrief] = useState<{
+        websiteType: string;
+        existingWebsite: string;
+        features: string[];
+        location: string;
+    } | null>(null);
+
+    const toggleBriefFeature = (feat: string) => {
+        setBriefFeatures((prev) =>
+            prev.includes(feat) ? prev.filter((item) => item !== feat) : [...prev, feat]
+        );
+    };
+
+    const handlePrepareBrief = () => {
+        if (!briefWebsiteType || !briefExistingWebsite || !briefLocation) {
+            setBriefError('Please select a website type, whether you already have a website, and your business location.');
+            return;
+        }
+        setBriefError('');
+        setGeneratedBrief({
+            websiteType: briefWebsiteType,
+            existingWebsite: briefExistingWebsite,
+            features: [...briefFeatures],
+            location: briefLocation,
+        });
+    };
+
     // SVC-01 Ecommerce 1A, 2A, 3A interactive simulation state
     const [selectedPin, setSelectedPin] = useState<PinDemoKey | null>(null);
     const [checkoutMethod, setCheckoutMethod] = useState<'success' | 'failed' | 'cod' | null>(null);
@@ -619,7 +672,7 @@ const WebsiteDevelopmentPage = () => {
 
             <SEO
                 title="Website Development Company in Gurgaon | Frostrek AI"
-                description="Frostrek AI designs and develops personal websites, business websites and online stores. Explore website redesign, Shopify development and ongoing support."
+                description="Looking for a website development company in Gurgaon? Frostrek AI builds business websites, Shopify stores, B2B ordering portals and custom ecommerce solutions."
                 keywords="website design and development services, business website design, website redesign services, personal website design services, ecommerce website development, Shopify store development, Shopify website design, Shopify theme customization, AI product website design, 3D-inspired website design, website motion design, website development services, website design company India, custom ecommerce development, corporate website development, Frostrek web development"
                 canonicalUrl="https://www.frostrek.com/solutions/website-development"
                 path="/solutions/website-development"
@@ -762,14 +815,14 @@ const WebsiteDevelopmentPage = () => {
                             transition={{ delay: 0.8, duration: 0.6 }}
                             className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto"
                         >
-                            <a
-                                href="/contact"
+                            <Link
+                                to="/contact?service=website-development"
                                 id="webdev-hero-cta-primary"
                                 className="group relative w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-base sm:text-lg transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
                             >
                                 Discuss Your Website Project
                                 <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                            </a>
+                            </Link>
                         </motion.div>
                     </div>
                 </div>
@@ -1304,12 +1357,191 @@ const WebsiteDevelopmentPage = () => {
                         </div>
 
                         <Link
-                            to="/contact"
+                            to="/contact?service=website-development"
                             className="group inline-flex items-center gap-2.5 px-7 py-3.5 bg-[#2D6A4F] text-white rounded-full font-medium text-sm sm:text-base transition-all hover:bg-[#1B4332] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
                         >
                             Discuss Your Website Project
                             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                         </Link>
+                    </div>
+
+                    {/* SVC-01 K19 2A — Interactive Website Project Brief */}
+                    <div className="max-w-4xl mx-auto mt-10 rounded-3xl border border-[#C8E6DA] bg-white p-6 sm:p-10 shadow-xs space-y-6">
+                        <div className="space-y-2">
+                            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                What Would You Like Your Website to Do?
+                            </h3>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                Tell us what your customers need to do online. Select your requirements to prepare a starting brief for your website development project.
+                            </p>
+                        </div>
+
+                        {/* 01 Website Type */}
+                        <fieldset className="space-y-2.5">
+                            <legend className="text-xs sm:text-sm font-bold text-[#1B4332]">
+                                01 &nbsp; What type of website do you need?
+                            </legend>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                                {BRIEF_WEBSITE_TYPES.map((typeOption) => {
+                                    const active = briefWebsiteType === typeOption;
+                                    return (
+                                        <button
+                                            key={typeOption}
+                                            type="button"
+                                            aria-pressed={active}
+                                            onClick={() => setBriefWebsiteType(typeOption)}
+                                            className={`px-4 py-2.5 rounded-xl border text-left text-xs sm:text-sm font-semibold transition-colors ${
+                                                active
+                                                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                    : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                            }`}
+                                        >
+                                            {typeOption}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </fieldset>
+
+                        {/* 02 Features (multi-select checkboxes) */}
+                        <fieldset className="space-y-2.5">
+                            <legend className="text-xs sm:text-sm font-bold text-[#1B4332]">
+                                02 &nbsp; What features do you need?
+                            </legend>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                {BRIEF_FEATURE_OPTIONS.map((feat) => {
+                                    const checked = briefFeatures.includes(feat);
+                                    return (
+                                        <label
+                                            key={feat}
+                                            className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-medium cursor-pointer transition-colors ${
+                                                checked
+                                                    ? 'bg-[#E8F5EE] text-[#1B4332] border-[#2D6A4F]/40 font-semibold'
+                                                    : 'bg-[#FAFCFB] text-gray-700 border-gray-200 hover:border-[#2D6A4F]/40'
+                                            }`}
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                checked={checked}
+                                                onChange={() => toggleBriefFeature(feat)}
+                                                className="w-4 h-4 rounded accent-[#2D6A4F]"
+                                            />
+                                            <span>{feat}</span>
+                                        </label>
+                                    );
+                                })}
+                            </div>
+                        </fieldset>
+
+                        {/* 03 Existing Website */}
+                        <fieldset className="space-y-2.5">
+                            <legend className="text-xs sm:text-sm font-bold text-[#1B4332]">
+                                03 &nbsp; Do you already have a website?
+                            </legend>
+                            <div className="flex flex-wrap gap-2.5">
+                                {(['Yes', 'No'] as const).map((ans) => {
+                                    const active = briefExistingWebsite === ans;
+                                    return (
+                                        <button
+                                            key={ans}
+                                            type="button"
+                                            aria-pressed={active}
+                                            onClick={() => setBriefExistingWebsite(ans)}
+                                            className={`px-6 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-colors ${
+                                                active
+                                                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                    : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                            }`}
+                                        >
+                                            {ans}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </fieldset>
+
+                        {/* 04 Location */}
+                        <fieldset className="space-y-2.5">
+                            <legend className="text-xs sm:text-sm font-bold text-[#1B4332]">
+                                04 &nbsp; Where is your business located?
+                            </legend>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                                {BRIEF_LOCATION_OPTIONS.map((loc) => {
+                                    const active = briefLocation === loc;
+                                    return (
+                                        <button
+                                            key={loc}
+                                            type="button"
+                                            aria-pressed={active}
+                                            onClick={() => setBriefLocation(loc)}
+                                            className={`px-4 py-2.5 rounded-xl border text-left text-xs sm:text-sm font-semibold transition-colors ${
+                                                active
+                                                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                    : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                            }`}
+                                        >
+                                            {loc}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </fieldset>
+
+                        <div className="flex flex-wrap items-center gap-3">
+                            <button
+                                type="button"
+                                onClick={handlePrepareBrief}
+                                className="px-6 py-3 rounded-xl bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Prepare My Website Brief
+                            </button>
+                            {briefError && (
+                                <span role="alert" className="text-xs sm:text-sm font-medium text-amber-900">
+                                    {briefError}
+                                </span>
+                            )}
+                        </div>
+
+                        {generatedBrief && (
+                            <div
+                                aria-live="polite"
+                                className="rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/80 p-5 sm:p-6 space-y-3"
+                            >
+                                <h4 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                    Your Website Project Brief
+                                </h4>
+                                <div className="space-y-1.5 text-sm text-gray-800">
+                                    <div><strong>Website type</strong> — {generatedBrief.websiteType}</div>
+                                    <div><strong>Existing website</strong> — {generatedBrief.existingWebsite}</div>
+                                    <div><strong>Business location</strong> — {generatedBrief.location}</div>
+                                    <div>
+                                        <strong>Required features</strong> —{' '}
+                                        {generatedBrief.features.length > 0
+                                            ? generatedBrief.features.join(', ')
+                                            : 'None specified yet'}
+                                    </div>
+                                </div>
+                                <p className="text-sm text-gray-700 leading-relaxed pt-1">
+                                    <strong>Suggested next step</strong> —{' '}
+                                    {generatedBrief.websiteType === 'B2B Ordering Portal'
+                                        ? 'Review your ordering process, customer account requirements and existing inventory system before selecting a development approach.'
+                                        : 'Review your customer goals, content structure and integration requirements before selecting a development approach.'}
+                                </p>
+                                <div className="pt-1">
+                                    <Link
+                                        to="/contact?service=website-development"
+                                        state={{ websiteBrief: generatedBrief }}
+                                        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs"
+                                    >
+                                        Discuss My Website Requirements <ArrowRight className="w-4 h-4" />
+                                    </Link>
+                                </div>
+                            </div>
+                        )}
+
+                        <p className="text-xs sm:text-sm text-gray-500 italic">
+                            This brief is an initial planning example. Final scope, pricing and delivery timelines depend on a detailed requirements review.
+                        </p>
                     </div>
                 </div>
             </section>
@@ -1726,12 +1958,12 @@ const WebsiteDevelopmentPage = () => {
                                 Frostrek AI accepts remote website enquiries from textile businesses in Surat. Tell us how your buyers browse products, request quotes or place repeat orders. We can discuss whether a product catalogue website or a B2B ordering site fits how you sell.
                             </p>
                         </div>
-                        <a
-                            href="/contact"
+                        <Link
+                            to="/contact?service=website-development"
                             className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm shrink-0 focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
                         >
                             Discuss Your Website Project <ArrowRight className="w-4 h-4" />
-                        </a>
+                        </Link>
                     </div>
                 </div>
             </section>
@@ -2345,14 +2577,14 @@ const WebsiteDevelopmentPage = () => {
                             ref={ctaButtonsRef}
                             className="flex flex-col sm:flex-row items-center justify-center gap-4"
                         >
-                            <a
-                                href="/contact"
+                            <Link
+                                to="/contact?service=website-development"
                                 id="webdev-closing-cta-primary"
                                 className="cta-btn group relative flex items-center justify-center gap-3 px-10 py-5 bg-[#2D6A4F] text-white rounded-full text-base sm:text-lg font-medium transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
                             >
                                 Discuss Your Website Project
                                 <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                            </a>
+                            </Link>
                         </div>
                     </div>
                 </div>

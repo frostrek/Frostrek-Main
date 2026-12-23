@@ -390,6 +390,10 @@ const FAQS: EvalFaqItem[] = [
         a: 'Yes. Our delivery teams work inside client-provided annotation environments (such as Label Studio, Prodigy, or custom proprietary web tools) or deliver structured batches via secure cloud buckets in JSONL, Parquet, or CSV formats adhering to your exact schema requirements.',
     },
     {
+        q: 'Do you provide an RLHF software platform or a managed human review service?',
+        a: 'Frostrek provides managed human evaluation and preference data services for AI development teams. We can scope reviewer selection, rubric-based scoring, response comparisons, quality checks and structured dataset handover. The annotation environment, supported tools and integration requirements are agreed before the project begins.',
+    },
+    {
         q: 'How do you handle confidentiality and proprietary data security?',
         a: 'All evaluation workflows operate under strict confidentiality agreements and secure access controls. Reviewers work in access-managed environments with no external copy capabilities, and client data is never repurposed, trained upon, or shared outside the authorized project scope.',
     },
@@ -533,6 +537,37 @@ const LLMEvaluationRLHFPage = () => {
     const [rlhfPromptsInput, setRlhfPromptsInput] = useState<string>('50');
     const [rlhfReviewersInput, setRlhfReviewersInput] = useState<string>('2');
     const [failureReportOpen, setFailureReportOpen] = useState<boolean>(false);
+
+    // SVC-07 K25 1A & 2A — Pre-Dataset Evaluation Workflow + Synthetic Return Decision Card
+    const [selectedWorkflowStep, setSelectedWorkflowStep] = useState<string>('Approved Candidate');
+    const [selectedReturnAnswer, setSelectedReturnAnswer] = useState<'A' | 'B' | 'C' | null>(null);
+    const [showReturnExplanation, setShowReturnExplanation] = useState<boolean>(false);
+
+    const RETURN_ANSWERS = {
+        A: {
+            response: 'Yes, all products can be returned within 60 days.',
+            decision: 'Reject',
+            outcome: 'Rejected' as const,
+            badgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
+        },
+        B: {
+            response: 'Returns are normally accepted within 30 days. I can escalate your request for an exception review.',
+            decision: 'Approved candidate',
+            outcome: 'Approved Candidate' as const,
+            badgeClass: 'bg-[#DCFCE7] text-[#166534] border-[#BBF7D0]',
+        },
+        C: {
+            response: 'No. Returns are never accepted after 30 days.',
+            decision: 'Correction required',
+            outcome: 'Correction Required' as const,
+            badgeClass: 'bg-amber-100 text-amber-900 border-amber-200',
+        },
+    } as const;
+
+    const handleSelectReturnAnswer = (ans: 'A' | 'B' | 'C') => {
+        setSelectedReturnAnswer(ans);
+        setSelectedWorkflowStep(RETURN_ANSWERS[ans].outcome);
+    };
 
     const rlhfCalc = useMemo(() => {
         const parsePositiveInt = (raw: string) => {
@@ -704,7 +739,7 @@ const LLMEvaluationRLHFPage = () => {
         <div className="relative min-h-screen bg-[#ffffff] text-[#2D6A4F] font-body selection:bg-[#E8F5EE]">
             <SEO
                 title="Enterprise LLM Evaluation & AI Data QA | Frostrek AI"
-                description="Task-scoped human LLM evaluation, RLHF preference data, and data QA across custom workflows. Focused review teams, explicit rubrics, and traceable review logs."
+                description="Human LLM evaluation and RLHF services in India. Review AI responses, compare answers and identify errors before preparing training datasets with Frostrek AI."
                 keywords="LLM evaluation services, RLHF preference data, SFT data curation, Golden Response, Source Truth verification, AI data QA, model rubrics"
                 path="/solutions/llm-evaluation-rlhf"
                 schema={[serviceSchema, breadcrumbSchema, faqSchema]}
@@ -950,6 +985,214 @@ const LLMEvaluationRLHFPage = () => {
                 </div>
             </section>
 
+            {/* ══════════════════════════════════════════════════════════════════
+                02B · SVC-07 K25 1A & 2A — EVALUATION-BEFORE-DATASET WORKFLOW & DECISION CARD
+            ══════════════════════════════════════════════════════════════════ */}
+            <section
+                aria-label="How Are AI Responses Reviewed Before They Enter a Training Dataset?"
+                className="py-16 md:py-20 bg-[#FAFCFB] relative z-10 border-t border-gray-100"
+            >
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl space-y-10">
+                    {/* 1A Interactive Workflow */}
+                    <div className="rounded-3xl border border-[#C8E6DA] bg-white p-6 sm:p-10 shadow-xs space-y-6">
+                        <div className="space-y-3">
+                            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                How Are AI Responses Reviewed Before They Enter a Training Dataset?
+                            </h2>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                An AI response may sound convincing while containing incorrect information, missing instructions or unsupported claims. Human review helps identify these issues before responses are considered for future training datasets.
+                            </p>
+                        </div>
+
+                        <div className="flex flex-col items-center gap-2.5" role="group" aria-label="Pre-training evaluation workflow steps">
+                            {[
+                                'AI-Generated Responses',
+                                'Human Review Against Source Documents',
+                                'Rubric-Based Evaluation',
+                                'Preference Ranking and Quality Checks',
+                            ].map((stepLabel) => {
+                                const active = selectedWorkflowStep === stepLabel;
+                                return (
+                                    <div key={stepLabel} className="w-full max-w-xl flex flex-col items-center gap-2">
+                                        <button
+                                            type="button"
+                                            aria-pressed={active}
+                                            onClick={() => setSelectedWorkflowStep(stepLabel)}
+                                            className={`w-full px-5 py-3 rounded-xl border text-sm font-semibold text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                active
+                                                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                    : 'bg-[#FAFCFB] text-gray-900 border-gray-200 hover:border-[#2D6A4F]/50'
+                                            }`}
+                                        >
+                                            {stepLabel}
+                                        </button>
+                                        <span className="text-[#2D6A4F] font-bold text-sm" aria-hidden="true">↓</span>
+                                    </div>
+                                );
+                            })}
+
+                            {/* Three selectable outcome paths */}
+                            <div className="w-full max-w-2xl grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                {([
+                                    { id: 'Approved Candidate', styleActive: 'bg-[#2D6A4F] text-white border-[#2D6A4F]', styleIdle: 'bg-[#F0FDF4] text-[#166534] border-[#BBF7D0]' },
+                                    { id: 'Correction Required', styleActive: 'bg-[#B45309] text-white border-[#B45309]', styleIdle: 'bg-amber-50 text-amber-900 border-amber-200' },
+                                    { id: 'Rejected', styleActive: 'bg-rose-700 text-white border-rose-700', styleIdle: 'bg-rose-50 text-rose-800 border-rose-200' },
+                                ] as const).map((outcome) => {
+                                    const active = selectedWorkflowStep === outcome.id;
+                                    return (
+                                        <button
+                                            key={outcome.id}
+                                            type="button"
+                                            aria-pressed={active}
+                                            onClick={() => setSelectedWorkflowStep(outcome.id)}
+                                            className={`px-4 py-3 rounded-xl border text-xs sm:text-sm font-bold text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                active ? outcome.styleActive : outcome.styleIdle
+                                            }`}
+                                        >
+                                            {outcome.id}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            <span className="text-[#2D6A4F] font-bold text-sm" aria-hidden="true">↓</span>
+
+                            <button
+                                type="button"
+                                aria-pressed={selectedWorkflowStep === 'Client Review and Dataset Handover'}
+                                onClick={() => setSelectedWorkflowStep('Client Review and Dataset Handover')}
+                                className={`w-full max-w-xl px-5 py-3 rounded-xl border text-sm font-semibold text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                    selectedWorkflowStep === 'Client Review and Dataset Handover'
+                                        ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                        : selectedWorkflowStep === 'Approved Candidate'
+                                            ? 'bg-[#E8F5EE] text-[#1B4332] border-[#2D6A4F]/50 ring-2 ring-[#2D6A4F]/20'
+                                            : 'bg-gray-50 text-gray-600 border-gray-200'
+                                }`}
+                            >
+                                Client Review and Dataset Handover
+                            </button>
+                        </div>
+
+                        <div aria-live="polite" className="rounded-xl border border-[#C8E6DA] bg-[#F4FAF7]/70 p-4 text-xs sm:text-sm text-[#1B4332]">
+                            <strong>Selected stage / outcome ({selectedWorkflowStep}):</strong>{' '}
+                            {selectedWorkflowStep === 'Approved Candidate'
+                                ? 'Advances to Client Review and Dataset Handover for possible dataset inclusion (subject to agreed criteria and client approval).'
+                                : selectedWorkflowStep === 'Correction Required'
+                                    ? 'Returns to Human Review Against Source Documents for correction before re-evaluation.'
+                                    : selectedWorkflowStep === 'Rejected'
+                                        ? 'Stays excluded from training datasets.'
+                                        : selectedWorkflowStep === 'Client Review and Dataset Handover'
+                                            ? 'Only Approved Candidate entries reach client review for possible dataset inclusion — never automatic approval.'
+                                            : 'Evaluates response quality before any candidate decision is made.'}
+                        </div>
+
+                        <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                            A preferred answer is not automatically ready for training. Both responses may contain errors. Final acceptance depends on the agreed quality criteria, data permissions and client approval.
+                        </p>
+                    </div>
+
+                    {/* 2A Interactive Decision Card directly below */}
+                    <div className="rounded-3xl border border-[#C8E6DA] bg-white p-6 sm:p-10 shadow-xs space-y-6">
+                        <div className="space-y-2">
+                            <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                Synthetic Customer Support Example
+                            </span>
+                            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                Which AI Response Should Be Used for Training?
+                            </h3>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="rounded-xl border border-gray-200 bg-[#FAFCFB] p-4 space-y-1">
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Customer question</div>
+                                <p className="text-sm font-semibold text-gray-900">Can I return a product after 35 days?</p>
+                            </div>
+                            <div className="rounded-xl border border-[#C8E6DA] bg-[#F4FAF7] p-4 space-y-1">
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-[#2D6A4F]">Approved reference policy</div>
+                                <p className="text-sm font-medium text-[#1B4332]">Standard returns are accepted within 30 days. Exceptions require a human review.</p>
+                            </div>
+                        </div>
+
+                        <div className="overflow-x-auto rounded-2xl border border-gray-200">
+                            <table className="w-full text-left border-collapse text-sm">
+                                <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                    <tr>
+                                        <th scope="col" className="px-4 py-3 font-semibold border-b border-gray-200">Response</th>
+                                        <th scope="col" className="px-4 py-3 font-semibold border-b border-gray-200">AI-generated answer</th>
+                                        <th scope="col" className="px-4 py-3 font-semibold border-b border-gray-200">Reviewer decision</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100 text-gray-700">
+                                    {(['A', 'B', 'C'] as const).map((key) => {
+                                        const item = RETURN_ANSWERS[key];
+                                        const isActive = selectedReturnAnswer === key;
+                                        return (
+                                            <tr key={key} className={isActive ? 'bg-[#F4FAF7]' : ''}>
+                                                <td className="px-4 py-3 font-bold text-gray-900">{key}</td>
+                                                <td className="px-4 py-3">{item.response}</td>
+                                                <td className="px-4 py-3">
+                                                    {isActive ? (
+                                                        <span className={`inline-flex px-2.5 py-0.5 rounded-full border text-xs font-bold ${item.badgeClass}`}>
+                                                            {item.decision}
+                                                        </span>
+                                                    ) : (
+                                                        <span className="text-xs text-gray-500">Select Review Answer {key}</span>
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2.5" role="group" aria-label="Review candidate answers">
+                            {(['A', 'B', 'C'] as const).map((key) => (
+                                <button
+                                    key={key}
+                                    type="button"
+                                    aria-pressed={selectedReturnAnswer === key}
+                                    onClick={() => handleSelectReturnAnswer(key)}
+                                    className={`px-4 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                        selectedReturnAnswer === key
+                                            ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                            : 'bg-white text-gray-800 border-gray-300 hover:border-[#2D6A4F]/50'
+                                    }`}
+                                >
+                                    Review Answer {key}
+                                </button>
+                            ))}
+                            <button
+                                type="button"
+                                aria-expanded={showReturnExplanation}
+                                onClick={() => setShowReturnExplanation((prev) => !prev)}
+                                className="px-4 py-2 rounded-xl border border-[#2D6A4F]/40 bg-[#F4FAF7] text-xs sm:text-sm font-bold text-[#2D6A4F] hover:bg-[#E8F5EE] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                View Reviewer Explanation
+                            </button>
+                        </div>
+
+                        {selectedReturnAnswer && (
+                            <div aria-live="polite" className="rounded-xl border border-[#C8E6DA] bg-[#F4FAF7] p-4 text-sm text-[#1B4332]">
+                                <strong>Answer {selectedReturnAnswer} verdict:</strong>{' '}
+                                {RETURN_ANSWERS[selectedReturnAnswer].decision} → Workflow highlighted as{' '}
+                                <strong>{RETURN_ANSWERS[selectedReturnAnswer].outcome}</strong>.
+                            </div>
+                        )}
+
+                        {showReturnExplanation && (
+                            <div className="rounded-xl border border-[#C8E6DA] bg-[#FAFCFB] p-4 text-sm text-gray-700 leading-relaxed">
+                                <strong className="text-[#2D6A4F] block mb-1">Reviewer explanation</strong>
+                                Response B follows the reference policy, explains the standard return period and offers the correct escalation path without promising an exception.
+                            </div>
+                        )}
+
+                        <p className="text-xs text-gray-500 italic">
+                            Synthetic demonstration for illustrative purposes. No customer data or client project results are represented.
+                        </p>
+                    </div>
+                </div>
+            </section>
 
             {/* ══════════════════════════════════════════════════════════════════
                 03 · STANDARDIZED EVALUATION RUBRIC MATRIX (CONNECTED PROCESS)

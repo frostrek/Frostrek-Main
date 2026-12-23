@@ -85,7 +85,7 @@ const THREE_PHASES = [
     {
         step: '3',
         title: 'AI Production Optimisation',
-        description: 'Our AI constraint engine builds a true changeover matrix, generating weekly production sequences that minimise changeovers without missing delivery deadlines.',
+        description: 'Production scheduling can consider machine availability, changeover requirements, order priorities and delivery targets. Proposed schedules should be reviewed against actual factory constraints before execution.',
         timeline: 'Timeline: 4–6 weeks',
         icon: '/icons/ai.png',
         iconBg: 'bg-[#FFF7ED]',
@@ -425,8 +425,8 @@ const ManufacturingIntelligencePage = () => {
     return (
         <div className="relative min-h-screen bg-white text-[#2D6A4F] font-body overflow-x-hidden">
             <SEO
-                title="Manufacturing Intelligence & AI Production Scheduling | Frostrek AI"
-                description="Connect your factory systems into a single real-time intelligence platform. We deliver live visibility, cost engines, sensor alerts, and AI-driven production optimization without hardware disruption."
+                title="Factory Intelligence Software & Production Monitoring | Frostrek AI"
+                description="Explore factory intelligence software for production monitoring, machine downtime, shift reporting and ERP integration for manufacturers across Delhi NCR."
                 keywords="manufacturing intelligence platform, factory floor visibility, ERP WMS integration factory, PLC SCADA connection platform, AI production scheduling, google OR-tools manufacturing, live cost per kg engine, digital shift handover, real-time machine parameters, plant equipment status"
                 path="/solutions/manufacturing-intelligence"
                 schema={[
@@ -479,6 +479,14 @@ const ManufacturingIntelligencePage = () => {
                                 "acceptedAnswer": {
                                     "@type": "Answer",
                                     "text": "It analyzes your real changeover data to build a duration matrix between product pairs, then uses Google OR-Tools constraint optimization to recommend a weekly schedule that minimizes changeover time while respecting delivery deadlines."
+                                }
+                            },
+                            {
+                                "@type": "Question",
+                                "name": "Can factory intelligence software work with our existing ERP and machines?",
+                                "acceptedAnswer": {
+                                    "@type": "Answer",
+                                    "text": "In many cases, production monitoring software can be developed around existing ERP systems, machine controllers and available production records. Frostrek AI assesses data availability, machine compatibility, access permissions and connectivity before recommending an integration approach. Some factories may require additional sensors, hardware or configuration changes. A pilot can be scoped around one production line or shift to evaluate the proposed approach before considering a wider rollout."
                                 }
                             }
                         ]
@@ -769,7 +777,7 @@ const ManufacturingIntelligencePage = () => {
                                 What We Build
                             </h2>
                             <h3 className="build-el font-sans text-base md:text-lg text-gray-600">
-                                A unified manufacturing intelligence platform — built on your existing systems, with zero hardware installation.
+                                A manufacturing intelligence platform designed around your existing systems, available production data and operational requirements. Hardware and connectivity needs are assessed before implementation.
                             </h3>
                             <p className="build-el text-gray-600 text-base md:text-lg">
                                 We build the connection layer your factory is missing. We integrate directly with your ERP (read-only SQL), your warehouse management system (REST API), your PLC-controlled production machines (EtherNet/IP or OPC-UA), and your plant SCADA systems (MQTT).
@@ -909,7 +917,7 @@ const ManufacturingIntelligencePage = () => {
                             Systems We Connect
                         </h2>
                         <p className="max-w-2xl mx-auto text-base md:text-lg text-gray-500 mt-4">
-                            We integrate with the systems your factory already runs — read-only, non-disruptive, and secure.
+                            We assess compatibility with your existing factory systems and define data access, integration methods, security requirements and deployment procedures before implementation.
                         </p>
                     </div>
 
@@ -931,6 +939,21 @@ const ManufacturingIntelligencePage = () => {
                                 </div>
                             </SpotlightCard>
                         ))}
+                    </div>
+                    {/* SVC-03 K21 4A — FAQ immediately after Systems We Connect */}
+                    <div className="mt-12 max-w-4xl mx-auto rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-6 sm:p-8 space-y-3">
+                        <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                            Can factory intelligence software work with our existing ERP and machines?
+                        </h3>
+                        <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
+                            In many cases, production monitoring software can be developed around existing ERP systems, machine controllers and available production records.
+                        </p>
+                        <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
+                            Frostrek AI assesses data availability, machine compatibility, access permissions and connectivity before recommending an integration approach. Some factories may require additional sensors, hardware or configuration changes.
+                        </p>
+                        <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
+                            A pilot can be scoped around one production line or shift to evaluate the proposed approach before considering a wider rollout.
+                        </p>
                     </div>
                 </div>
             </section>

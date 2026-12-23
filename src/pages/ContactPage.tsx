@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Send, Check, Loader2, ArrowRight, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import SEO from '../components/seo/SEO';
@@ -7,110 +7,32 @@ import { trackEvent } from '../utils/analytics';
 import FlipText from '../components/ui/FlipText';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
 
+interface WebsiteBriefState {
+    websiteBrief?: {
+        websiteType?: string;
+        existingWebsite?: string;
+        features?: string[];
+        location?: string;
+    };
+}
+
+const CONSULTING_SERVICE_OPTIONS = [
+    'AI Opportunity Assessment',
+    'AI Strategy & Implementation Roadmap',
+    'AI Pilot Planning',
+    'AI Implementation Support',
+    'Not Sure Yet',
+] as const;
+
 const ContactPage = () => {
-    const [formData, setFormData] = useState({
-        firstName: '',
-        lastName: '',
-        company: '',
-        jobTitle: '',
-        workEmail: '',
-        reachType: 'Sales Enquiry',
-        projectDetails: ''
-    });
+    const [searchParams] = useSearchParams();
+    const location = useLocation();
+    const serviceParam = searchParams.get('service');
+    const isWebsiteDev = serviceParam === 'website-development';
+    const isAiConsulting = serviceParam === 'ai-consulting';
+    const brief = isWebsiteDev ? (location.state as WebsiteBriefState | null)?.websiteBrief : undefined;
 
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [isSuccess, setIsSuccess] = useState(false);
-    const [error, setError] = useState('');
-
-    const validateForm = () => {
-        if (!formData.firstName.trim()) {
-            setError("First name is required");
-            return false;
-        }
-
-        if (!formData.lastName.trim()) {
-            setError("Last name is required");
-            return false;
-        }
-
-        if (!formData.workEmail.trim()) {
-            setError("Work email is required");
-            return false;
-        }
-
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(formData.workEmail)) {
-            setError("Please enter a valid email address");
-            return false;
-        }
-
-        if (!formData.projectDetails.trim()) {
-            setError("Project description is required");
-            return false;
-        }
-
-        const wordCount = formData.projectDetails.trim().split(/\s+/).length;
-        if (wordCount < 3) {
-            setError("Please provide a bit more detail regarding your enquiry");
-            return false;
-        }
-
-        return true;
-    };
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (isSubmitting) return;
-        setError('');
-
-        if (!validateForm()) {
-            return;
-        }
-
-        setIsSubmitting(true);
-
-        try {
-            const response = await fetch('/api/contact.php', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(formData),
-            });
-
-            const data = await response.json();
-            if (!response.ok || !data.success) {
-                throw new Error(data.error || 'Failed to send message.');
-            }
-
-            setIsSuccess(true);
-
-            // Push accurate generate_lead event to GTM
-            trackEvent('generate_lead', {
-                source: 'contact_page',
-                reach_type: formData.reachType
-            });
-            setFormData({
-                firstName: '',
-                lastName: '',
-                company: '',
-                jobTitle: '',
-                workEmail: '',
-                reachType: 'Sales Enquiry',
-                projectDetails: ''
-            });
-            setTimeout(() => setIsSuccess(false), 5000);
-        } catch (err) {
-            console.error('EmailJS Error:', err);
-            setError('Failed to send message. Please try again later.');
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
-    };
+    const formContextKey = `${serviceParam || 'default'}:${location.key}:${brief ? JSON.stringify(brief) : ''}`;
 
     const localBusinessSchema = JSON.stringify([
         {
@@ -384,13 +306,196 @@ const ContactPage = () => {
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.6, delay: 0.2 }}
                     >
+                        <ContactFormCard
+                            key={formContextKey}
+                            isWebsiteDev={isWebsiteDev}
+                            isAiConsulting={isAiConsulting}
+                            serviceParam={serviceParam}
+                            brief={brief}
+                        />
+                    </motion.div>
+
+                </div>
+            </div>
+        </div>
+    );
+};
+
+interface ContactFormCardProps {
+    isWebsiteDev: boolean;
+    isAiConsulting: boolean;
+    serviceParam: string | null;
+    brief?: WebsiteBriefState['websiteBrief'];
+}
+
+const ContactFormCard = ({
+    isWebsiteDev,
+    isAiConsulting,
+    serviceParam,
+    brief,
+}: ContactFormCardProps) => {
+    const [formData, setFormData] = useState({
+        firstName: '',
+        lastName: '',
+        company: '',
+        jobTitle: '',
+        workEmail: '',
+        reachType: 'Sales Enquiry',
+        projectDetails: '',
+    });
+
+    // SVC-01 3A optional fields (initialised from optional brief state if provided, always editable)
+    const [websiteType, setWebsiteType] = useState(brief?.websiteType ?? '');
+    const [existingWebsiteUrl, setExistingWebsiteUrl] = useState('');
+    const [requiredFeatures, setRequiredFeatures] = useState(
+        brief?.features && brief.features.length > 0 ? brief.features.join(', ') : ''
+    );
+    const [businessLocation, setBusinessLocation] = useState(brief?.location ?? '');
+    const [preferredLaunchPeriod, setPreferredLaunchPeriod] = useState('');
+
+    // SVC-05 2A optional selection (initially empty, optional)
+    const [consultingOption, setConsultingOption] = useState('');
+
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isSuccess, setIsSuccess] = useState(false);
+    const [error, setError] = useState('');
+
+    const validateForm = () => {
+        if (!formData.firstName.trim()) {
+            setError("First name is required");
+            return false;
+        }
+
+        if (!formData.lastName.trim()) {
+            setError("Last name is required");
+            return false;
+        }
+
+        if (!formData.workEmail.trim()) {
+            setError("Work email is required");
+            return false;
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(formData.workEmail)) {
+            setError("Please enter a valid email address");
+            return false;
+        }
+
+        if (!formData.projectDetails.trim()) {
+            setError("Project description is required");
+            return false;
+        }
+
+        const wordCount = formData.projectDetails.trim().split(/\s+/).length;
+        if (wordCount < 3) {
+            setError("Please provide a bit more detail regarding your enquiry");
+            return false;
+        }
+
+        return true;
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (isSubmitting) return;
+        setError('');
+
+        if (!validateForm()) {
+            return;
+        }
+
+        setIsSubmitting(true);
+
+        try {
+            const payload = {
+                ...formData,
+                ...(isWebsiteDev
+                    ? {
+                        serviceContext: serviceParam,
+                        websiteType,
+                        existingWebsiteUrl,
+                        requiredFeatures,
+                        businessLocation,
+                        preferredLaunchPeriod,
+                    }
+                    : {}),
+                ...(isAiConsulting
+                    ? {
+                        serviceContext: serviceParam,
+                        consultingOption,
+                    }
+                    : {}),
+            };
+
+            const response = await fetch('/api/contact.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(payload),
+            });
+
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || 'Failed to send message.');
+            }
+
+            setIsSuccess(true);
+
+            // Push accurate generate_lead event to GTM
+            trackEvent('generate_lead', {
+                source: 'contact_page',
+                reach_type: formData.reachType
+            });
+            setFormData({
+                firstName: '',
+                lastName: '',
+                company: '',
+                jobTitle: '',
+                workEmail: '',
+                reachType: 'Sales Enquiry',
+                projectDetails: ''
+            });
+            setWebsiteType('');
+            setExistingWebsiteUrl('');
+            setRequiredFeatures('');
+            setBusinessLocation('');
+            setPreferredLaunchPeriod('');
+            setConsultingOption('');
+            setTimeout(() => setIsSuccess(false), 5000);
+        } catch (err) {
+            console.error('EmailJS Error:', err);
+            setError('Failed to send message. Please try again later.');
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    };
+
+    const formHeading = isWebsiteDev
+        ? 'Discuss Your Website Development Project'
+        : isAiConsulting
+            ? 'Discuss Your AI Consulting Requirements'
+            : 'Send Us a Message';
+
+    const formSupportingText = isWebsiteDev
+        ? 'Share your website goals, required features and existing website details so we can understand your project and discuss a suitable development approach.'
+        : isAiConsulting
+            ? 'Tell us which business process you want to improve, what systems you currently use and whether you need an AI roadmap, a pilot or implementation support.'
+            : "Please fill in the form below and we'll connect shortly.";
+
+    return (
                         <div className="p-5 sm:p-8 md:p-10 rounded-3xl border shadow-2xl bg-white border-[#2D6A4F]/10 shadow-[#2D6A4F]/5">
 
                             {!isSuccess ? (
                                 <form onSubmit={handleSubmit} className="space-y-6">
                                     <div className="border-b border-gray-100 pb-4">
-                                        <h2 className="text-2xl font-serif font-semibold text-gray-900">Send Us a Message</h2>
-                                        <p className="text-xs text-slate-500 mt-1">Please fill in the form below and we'll connect shortly.</p>
+                                        <h2 className="text-2xl font-serif font-semibold text-gray-900">{formHeading}</h2>
+                                        <p className="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">{formSupportingText}</p>
                                     </div>
 
                                     {/* Name Row */}
@@ -490,6 +595,104 @@ const ContactPage = () => {
                                         </div>
                                     </div>
 
+                                    {/* SVC-01 3A Optional Website Development Fields (above projectDetails) */}
+                                    {isWebsiteDev && (
+                                        <div className="rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/70 p-4 sm:p-5 space-y-4">
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                <span className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
+                                                    Optional website project details
+                                                </span>
+                                                {brief?.existingWebsite && (
+                                                    <span className="text-[11px] font-medium text-[#1B4332]">
+                                                        Existing website: {brief.existingWebsite}
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                                <InputGroup
+                                                    label="Website Type"
+                                                    name="websiteType"
+                                                    value={websiteType}
+                                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setWebsiteType(e.target.value)}
+                                                    placeholder="e.g. B2B Ordering Portal"
+                                                    required={false}
+                                                />
+                                                <InputGroup
+                                                    label="Existing Website URL"
+                                                    name="existingWebsiteUrl"
+                                                    value={existingWebsiteUrl}
+                                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setExistingWebsiteUrl(e.target.value)}
+                                                    placeholder={brief?.existingWebsite === 'No' ? 'No existing website (optional)' : 'https://example.com'}
+                                                    required={false}
+                                                />
+                                                <InputGroup
+                                                    label="Business Location"
+                                                    name="businessLocation"
+                                                    value={businessLocation}
+                                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setBusinessLocation(e.target.value)}
+                                                    placeholder="e.g. Gurgaon"
+                                                    required={false}
+                                                />
+                                                <InputGroup
+                                                    label="Preferred Launch Period"
+                                                    name="preferredLaunchPeriod"
+                                                    value={preferredLaunchPeriod}
+                                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPreferredLaunchPeriod(e.target.value)}
+                                                    placeholder="e.g. Next 2 months"
+                                                    required={false}
+                                                />
+                                            </div>
+                                            <InputGroup
+                                                label="Required Features"
+                                                name="requiredFeatures"
+                                                value={requiredFeatures}
+                                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRequiredFeatures(e.target.value)}
+                                                placeholder="e.g. Product Catalogue, Online Payments, CRM Integration"
+                                                required={false}
+                                            />
+                                        </div>
+                                    )}
+
+                                    {/* SVC-05 2A Optional AI Consulting Selection (above projectDetails) */}
+                                    {isAiConsulting && (
+                                        <div className="rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/70 p-4 sm:p-5 space-y-3">
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                <span className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
+                                                    AI consulting focus (optional)
+                                                </span>
+                                                {consultingOption && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setConsultingOption('')}
+                                                        className="text-[11px] font-semibold text-[#2D6A4F] underline hover:text-[#1B4332]"
+                                                    >
+                                                        Clear selection
+                                                    </button>
+                                                )}
+                                            </div>
+                                            <div className="flex flex-wrap gap-2" role="group" aria-label="AI consulting focus options">
+                                                {CONSULTING_SERVICE_OPTIONS.map((opt) => {
+                                                    const selected = consultingOption === opt;
+                                                    return (
+                                                        <button
+                                                            key={opt}
+                                                            type="button"
+                                                            aria-pressed={selected}
+                                                            onClick={() => setConsultingOption((prev) => (prev === opt ? '' : opt))}
+                                                            className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
+                                                                selected
+                                                                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                                    : 'bg-white text-gray-700 border-gray-200 hover:border-[#2D6A4F]/50'
+                                                            }`}
+                                                        >
+                                                            {opt}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+                                    )}
+
                                     {/* Message Textarea */}
                                     <div className="space-y-2">
                                         <label className="text-xs font-bold uppercase tracking-wider text-slate-500 font-body">
@@ -567,11 +770,6 @@ const ContactPage = () => {
                                 </motion.div>
                             )}
                         </div>
-                    </motion.div>
-
-                </div>
-            </div>
-        </div>
     );
 };
 

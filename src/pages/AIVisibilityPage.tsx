@@ -186,9 +186,9 @@ const FAQ_THEMES = [
 ];
 
 const FAQ_CATEGORIES = [
-    { id: 'all', label: 'All Questions', count: 29 },
+    { id: 'all', label: 'All Questions', count: 30 },
     { id: 'seo', label: 'SEO & Technical', count: 9 },
-    { id: 'geo', label: 'GEO & AI Citations', count: 7 },
+    { id: 'geo', label: 'GEO & AI Citations', count: 8 },
     { id: 'aeo', label: 'AEO & Direct Answers', count: 5 },
     { id: 'governance', label: 'Pricing & Governance', count: 8 },
 ];
@@ -223,6 +223,7 @@ const FAQ_CATEGORY_MAP: Record<number, 'seo' | 'geo' | 'aeo' | 'governance'> = {
     27: 'geo',
     28: 'seo',
     29: 'governance',
+    30: 'geo',
 };
 
 const faqSchema = JSON.stringify({
@@ -347,7 +348,7 @@ export default function AIVisibilityPage() {
         >
             <SEO
                 title="SEO, GEO & AEO Services in Gurgaon | Frostrek AI"
-                description="SEO, GEO and AEO services for Google and AI search: technical SEO, content, answer optimisation, audits and monthly management. Request a free initial audit."
+                description="Improve your Google and AI search visibility with Frostrek AI in Gurgaon. Explore SEO, GEO and AEO audits, implementation and AI citation tracking."
                 path="/solutions/ai-visibility"
                 keywords="SEO GEO AEO services, generative engine optimization services, answer engine optimization agency, AI visibility audit, technical SEO, React Next.js SEO"
                 schema={[graphSchema, faqSchema]}
@@ -1007,8 +1008,99 @@ export default function AIVisibilityPage() {
                         </p>
                     </header>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        {PROCESS_STAGES.map((stg) => (
+                    <div className="space-y-8">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            {PROCESS_STAGES.slice(0, 2).map((stg) => (
+                                <div
+                                    key={stg.step}
+                                    className="proc-step bg-[#F9FCFA] rounded-3xl p-8 border border-[#2D6A4F]/15 flex flex-col justify-between shadow-xs hover:shadow-md transition-all"
+                                >
+                                    <div>
+                                        <div className="w-12 h-12 rounded-2xl bg-[#E8F5EE] text-[#2D6A4F] font-serif font-bold text-lg flex items-center justify-center mb-6">
+                                            {stg.step}
+                                        </div>
+                                        <h3 className="font-serif text-xl font-bold text-gray-900 mb-1">
+                                            {stg.title}
+                                        </h3>
+                                        <p className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F] mb-4">
+                                            {stg.subtitle}
+                                        </p>
+                                        <p className="text-xs sm:text-sm text-gray-600 leading-relaxed mb-6">
+                                            {stg.description}
+                                        </p>
+                                    </div>
+
+                                    <div className="pt-4 border-t border-gray-200">
+                                        <span className="text-[11px] font-bold uppercase tracking-wider text-gray-700 block mb-2">
+                                            Staged Deliverables:
+                                        </span>
+                                        <ul className="space-y-2">
+                                            {stg.deliverables.map((item, idx) => (
+                                                <li key={idx} className="flex items-start gap-2 text-xs text-gray-600 leading-snug">
+                                                    <CheckCircle2 className="w-3.5 h-3.5 text-[#2D6A4F] shrink-0 mt-0.5" />
+                                                    <span>{item}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* SVC-02 K20 1A — Pre-Launch AI Search Visibility Review (between Stage 2 deliverables and Stage 3) */}
+                        <div className="rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-6 sm:p-10 shadow-xs space-y-5">
+                            <div className="space-y-3">
+                                <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                    Can You Check AI Search Visibility Before Publishing?
+                                </h3>
+                                <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Before a page goes live, Frostrek can review whether its content clearly answers buyer questions, supports factual claims and provides consistent information across headings, internal links and structured data.
+                                </p>
+                                <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    We can also identify technical issues that may affect search accessibility after release. Actual Google rankings, AI mentions and citations must be checked separately after publication.
+                                </p>
+                            </div>
+
+                            <div className="hidden md:block overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+                                <table className="w-full text-left border-collapse text-sm">
+                                    <thead className="bg-[#E8F5EE]/70 text-[#1B4332]">
+                                        <tr>
+                                            <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">Pre-Launch Review</th>
+                                            <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">Finding</th>
+                                            <th scope="col" className="px-5 py-3.5 font-serif font-bold border-b border-gray-200">Recommended Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-gray-100 text-gray-700">
+                                        <tr><td className="px-5 py-3 font-semibold text-gray-900">Buyer question</td><td className="px-5 py-3">Service scope is unclear</td><td className="px-5 py-3">Add a direct answer</td></tr>
+                                        <tr><td className="px-5 py-3 font-semibold text-gray-900">Business information</td><td className="px-5 py-3">Location details differ</td><td className="px-5 py-3">Confirm the correct address</td></tr>
+                                        <tr><td className="px-5 py-3 font-semibold text-gray-900">Content evidence</td><td className="px-5 py-3">Performance claim lacks proof</td><td className="px-5 py-3">Verify or remove the claim</td></tr>
+                                        <tr><td className="px-5 py-3 font-semibold text-gray-900">Structured data</td><td className="px-5 py-3">Markup differs from visible content</td><td className="px-5 py-3">Align both versions</td></tr>
+                                        <tr><td className="px-5 py-3 font-semibold text-gray-900">Search accessibility</td><td className="px-5 py-3">Production indexing rules need review</td><td className="px-5 py-3">Verify release configuration</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div className="grid grid-cols-1 gap-3 md:hidden">
+                                {[
+                                    { review: 'Buyer question', finding: 'Service scope is unclear', action: 'Add a direct answer' },
+                                    { review: 'Business information', finding: 'Location details differ', action: 'Confirm the correct address' },
+                                    { review: 'Content evidence', finding: 'Performance claim lacks proof', action: 'Verify or remove the claim' },
+                                    { review: 'Structured data', finding: 'Markup differs from visible content', action: 'Align both versions' },
+                                    { review: 'Search accessibility', finding: 'Production indexing rules need review', action: 'Verify release configuration' },
+                                ].map((row) => (
+                                    <div key={row.review} className="rounded-2xl border border-gray-200 bg-white p-4 space-y-1.5 text-sm">
+                                        <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">{row.review}</div>
+                                        <div><strong>Finding:</strong> {row.finding}</div>
+                                        <div><strong>Recommended Action:</strong> {row.action}</div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <p className="text-xs sm:text-sm text-gray-500 italic">
+                                Illustrative audit example. Actual findings depend on the website and agreed scope of review.
+                            </p>
+                        </div>
+
+                        {PROCESS_STAGES.slice(2).map((stg) => (
                             <div
                                 key={stg.step}
                                 className="proc-step bg-[#F9FCFA] rounded-3xl p-8 border border-[#2D6A4F]/15 flex flex-col justify-between shadow-xs hover:shadow-md transition-all"

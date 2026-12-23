@@ -768,7 +768,7 @@ export default function AIAgentsPage() {
         <div className="bg-brand-light-bg min-h-screen pt-24 font-body text-primary overflow-x-hidden">
             <SEO
                 title="AI Agent Development Company in Gurgaon | Frostrek AI"
-                description="Scope AI agents for business workflows with Frostrek AI, including knowledge sources, system integrations, human handoff and testing."
+                description="Looking for an AI agent development company in Gurgaon? Explore AI agents for WhatsApp, customer support, lead qualification and CRM integration with Frostrek AI."
                 path="/solutions/ai-agents"
                 schema={[faqSchema]}
             />

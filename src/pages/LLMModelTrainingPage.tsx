@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useGSAP } from '@gsap/react';
@@ -136,6 +136,54 @@ const LLMModelTrainingPage = () => {
     const ctaButtonsRef = useRef<HTMLDivElement>(null);
     const processSection = useRef<HTMLElement>(null);
 
+    // SVC-04 K22 2A Interactive Training Service Selector state
+    const TRAINING_SUPPORT_OPTIONS = [
+        {
+            button: 'Incorrect Answers',
+            rowIndex: 3,
+            buyerProblem: 'My AI provides incorrect information',
+            suggestedService: 'Factual Accuracy Evaluation',
+            expectedOutput: 'Error labels and supporting evidence',
+        },
+        {
+            button: 'Poor Response Quality',
+            rowIndex: 2,
+            buyerProblem: 'My model struggles to choose better responses',
+            suggestedService: 'Human Preference Data',
+            expectedOutput: 'Ranked response pairs with explanations',
+        },
+        {
+            button: 'Hindi Language',
+            rowIndex: 4,
+            buyerProblem: 'My AI struggles with Hindi conversations',
+            suggestedService: 'Hindi Language Review',
+            expectedOutput: 'Reviewed language examples and corrections',
+        },
+        {
+            button: 'AI Agent Errors',
+            rowIndex: 5,
+            buyerProblem: 'My AI agent takes incorrect actions',
+            suggestedService: 'Agent Workflow Evaluation',
+            expectedOutput: 'Scenario-based findings and escalation checks',
+        },
+        {
+            button: 'Outdated Knowledge',
+            rowIndex: 6,
+            buyerProblem: 'My AI needs current company information',
+            suggestedService: 'Retrieval Assessment',
+            expectedOutput: 'Source and retrieval requirements',
+        },
+        {
+            button: 'Inconsistent Behaviour',
+            rowIndex: 1,
+            buyerProblem: 'My AI gives inconsistent answers',
+            suggestedService: 'Supervised Fine-Tuning Data',
+            expectedOutput: 'Reviewed instructions and reference answers',
+        },
+    ] as const;
+    const [selectedTrainingSupportIdx, setSelectedTrainingSupportIdx] = useState<number>(0);
+    const activeTrainingSupport = TRAINING_SUPPORT_OPTIONS[selectedTrainingSupportIdx];
+
     useEffect(() => {
         if (!window.location.hash) {
             window.scrollTo(0, 0);
@@ -214,7 +262,7 @@ const LLMModelTrainingPage = () => {
         <div className="relative min-h-screen bg-white text-[#2D6A4F] font-body">
             <SEO
                 title="LLM Training Data & RLHF Services in India | Frostrek AI"
-                description="LLM training services for domain-specific tasks. Scope SFT datasets, human preference review and model fine-tuning support with Frostrek AI."
+                description="Explore LLM training and post-training services in India, including supervised fine-tuning data, RLHF, human feedback and domain-specific annotation."
                 keywords="custom LLM fine-tuning, enterprise RLHF alignment, supervised fine-tuning data, RAG implementation, model red-teaming, LoRA QLoRA training, open-source LLM deployment, domain-specific AI"
                 path="/solutions/llm-model-training"
                 schema={[
@@ -256,6 +304,14 @@ const LLMModelTrainingPage = () => {
                                 "acceptedAnswer": {
                                     "@type": "Answer",
                                     "text": "Start with representative examples of the tasks your model should handle and the responses you want it to produce. For each task, include the input, an expected response and the criteria reviewers should use to assess it. Set aside a separate sample to evaluate the model after fine-tuning."
+                                }
+                            },
+                            {
+                                "@type": "Question",
+                                "name": "Should I fine-tune my LLM or use retrieval-augmented generation (RAG)?",
+                                "acceptedAnswer": {
+                                    "@type": "Answer",
+                                    "text": "Fine-tuning may be suitable when you need more consistent behaviour, response formats or task-specific outputs. RAG may be more appropriate when your AI needs access to frequently updated information, internal documents or approved knowledge sources. Some projects benefit from combining both approaches. The decision should follow an assessment of the model’s existing performance, available data and evaluation requirements."
                                 }
                             },
                             {
@@ -394,6 +450,29 @@ const LLMModelTrainingPage = () => {
                                 <p className="text-xs md:text-sm leading-relaxed text-gray-600">{item.description}</p>
                             </div>
                         ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* ═══════ SECTION 2.25 — LLM POST-TRAINING SERVICES FOR EXISTING AI MODELS (SVC-04 K22 1A) ═══════ */}
+            <section
+                aria-label="LLM Post-Training Services for Existing AI Models"
+                className="py-12 md:py-16 bg-[#FAFCFB] relative z-10 border-t border-gray-100"
+            >
+                <div className="container mx-auto px-4 md:px-6 max-w-4xl">
+                    <div className="rounded-3xl border border-[#C8E6DA] bg-white p-7 sm:p-10 shadow-xs space-y-4">
+                        <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                            LLM Post-Training Services for Existing AI Models
+                        </h2>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            Already have a trained AI model but need better responses for specific business tasks? Frostrek AI supports post-training projects through supervised fine-tuning data preparation, human preference comparisons, domain-specific annotation and response evaluation.
+                        </p>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            Our team can help prepare examples that demonstrate expected behaviour, identify recurring response errors and document human feedback against agreed quality criteria.
+                        </p>
+                        <p className="text-xs sm:text-sm text-gray-500 italic">
+                            Model training runs, infrastructure and deployment are scoped separately where required.
+                        </p>
                     </div>
                 </div>
             </section>
@@ -1053,6 +1132,71 @@ const LLMModelTrainingPage = () => {
                         samples={TRAINING_WORK_SAMPLES}
                     />
 
+                    {/* SVC-04 K22 2A — Interactive Training Service Selector immediately before Pilot */}
+                    <div className="rounded-3xl border border-[#C8E6DA] bg-white p-6 sm:p-10 shadow-xs space-y-6">
+                        <div className="space-y-2">
+                            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                What Kind of AI Training Support Do You Need?
+                            </h3>
+                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                Select the problem you are trying to solve to explore a suitable starting point for your AI project.
+                            </p>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" role="group" aria-label="AI training problem selector">
+                            {TRAINING_SUPPORT_OPTIONS.map((opt, idx) => {
+                                const selected = selectedTrainingSupportIdx === idx;
+                                return (
+                                    <button
+                                        key={opt.button}
+                                        type="button"
+                                        aria-pressed={selected}
+                                        onClick={() => setSelectedTrainingSupportIdx(idx)}
+                                        className={`px-4 py-2.5 rounded-xl border text-left text-xs sm:text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                            selected
+                                                ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                        }`}
+                                    >
+                                        {opt.button}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        <div aria-live="polite" className="rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/70 p-5 sm:p-6 space-y-4">
+                            <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
+                                Selected problem (Row {activeTrainingSupport.rowIndex}): {activeTrainingSupport.buyerProblem}
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                                <div className="rounded-xl bg-white border border-gray-200 p-4">
+                                    <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1">Recommended Service</div>
+                                    <div className="font-serif font-bold text-[#2D6A4F]">{activeTrainingSupport.suggestedService}</div>
+                                </div>
+                                <div className="rounded-xl bg-white border border-gray-200 p-4">
+                                    <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1">Suggested Deliverables</div>
+                                    <div className="font-medium text-gray-800">{activeTrainingSupport.expectedOutput}</div>
+                                </div>
+                                <div className="rounded-xl bg-white border border-gray-200 p-4">
+                                    <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1">Information Required</div>
+                                    <div className="text-xs sm:text-sm text-gray-700">Share a fictional task, the language and your expected output format.</div>
+                                </div>
+                            </div>
+                            <div>
+                                <Link
+                                    to="/contact"
+                                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors"
+                                >
+                                    Discuss Your Requirements <ArrowRight className="w-4 h-4" />
+                                </Link>
+                            </div>
+                        </div>
+
+                        <p className="text-xs sm:text-sm text-gray-500 italic">
+                            These recommendations are illustrative starting points. The appropriate approach depends on your model, available data and project requirements.
+                        </p>
+                    </div>
+
                     {/* Single Merged Pilot CTA (21 Dec Option A + 22 Dec 7A) */}
                     <div className="rounded-3xl border border-[#2D6A4F]/20 bg-white p-7 sm:p-10 shadow-sm space-y-5">
                         <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
@@ -1122,6 +1266,22 @@ const LLMModelTrainingPage = () => {
                                 <p className="text-sm sm:text-base text-gray-600 leading-relaxed" itemProp="text">
                                     Start with representative examples of the tasks your model should handle and the responses you want it to produce. For each task, include the input, an expected response and the criteria reviewers should use to assess it. Set aside a separate sample to evaluate the model after fine-tuning.
                                 </p>
+                            </div>
+                        </div>
+
+                        <div className="bg-white border border-[#2D6A4F]/20 rounded-2xl p-6 md:p-8 shadow-sm" itemScope itemProp="mainEntity" itemType="https://schema.org/Question">
+                            <h3 className="font-serif text-lg md:text-xl font-bold text-gray-900 mb-3" itemProp="name">
+                                Should I fine-tune my LLM or use retrieval-augmented generation (RAG)?
+                            </h3>
+                            <div itemScope itemProp="acceptedAnswer" itemType="https://schema.org/Answer">
+                                <div className="space-y-3 text-sm sm:text-base text-gray-600 leading-relaxed" itemProp="text">
+                                    <p>
+                                        Fine-tuning may be suitable when you need more consistent behaviour, response formats or task-specific outputs. RAG may be more appropriate when your AI needs access to frequently updated information, internal documents or approved knowledge sources.
+                                    </p>
+                                    <p>
+                                        Some projects benefit from combining both approaches. The decision should follow an assessment of the model’s existing performance, available data and evaluation requirements.
+                                    </p>
+                                </div>
                             </div>
                         </div>
 

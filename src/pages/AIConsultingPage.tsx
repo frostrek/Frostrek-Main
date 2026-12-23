@@ -625,7 +625,7 @@ export default function AIConsultingPage() {
         >
             <SEO
                 title="AI Consulting Company in Gurgaon | AI Strategy & Implementation | Frostrek AI"
-                description="Assess AI opportunities, data readiness and pilot scope with Frostrek AI. Get an implementation roadmap with criteria for deciding what to scale."
+                description="Looking for AI consultants in Gurgaon? Frostrek AI helps businesses assess AI opportunities, plan pilot projects and build an AI implementation roadmap."
                 path="/solutions/ai-consulting"
                 keywords="AI consulting, AI implementation roadmap, AI strategy for business, AI opportunity assessment, CRM ERP AI integration, Frostrek AI"
                 schema={[graphSchema, faqSchema]}
@@ -684,16 +684,29 @@ export default function AIConsultingPage() {
                             </p>
                         </div>
 
+                        {/* SVC-05 K23 1A — Compact Hero Highlight Card before primary CTA */}
+                        <div className="consulting-hero-el w-full max-w-3xl mb-8 rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/80 p-5 sm:p-6 text-left shadow-xs space-y-2.5">
+                            <h2 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                Need an AI Implementation Roadmap Without Committing to Development?
+                            </h2>
+                            <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                                Already have an engineering team but need help deciding where to start with AI? Frostrek AI can provide a scoped consulting engagement to assess your workflows, prioritise opportunities and prepare an implementation roadmap for your team.
+                            </p>
+                            <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                                You can choose to implement the roadmap internally or discuss further development support with Frostrek AI.
+                            </p>
+                        </div>
+
                         {/* Primary & Secondary CTAs */}
                         <div className="consulting-hero-el flex flex-col sm:flex-row gap-3.5 w-full sm:w-auto items-center justify-center">
-                            <a
-                                href="/contact"
+                            <Link
+                                to="/contact?service=ai-consulting"
                                 aria-label="Discuss Your AI Project"
                                 className="group relative w-full sm:w-auto flex items-center justify-center gap-2.5 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-base transition-all hover:bg-[#1B4332] shadow-[0_8px_25px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_35px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
                             >
                                 Discuss Your AI Project
                                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                            </a>
+                            </Link>
 
                             <Link
                                 to="/solutions/ai-agents"
@@ -1701,7 +1714,7 @@ export default function AIConsultingPage() {
 
                         <div>
                             <Link
-                                to="/contact"
+                                to="/contact?service=ai-consulting"
                                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
                             >
                                 Discuss Your AI Business Case <ArrowRight className="w-4 h-4" />
@@ -1890,7 +1903,7 @@ export default function AIConsultingPage() {
                             </p>
                             <div className="flex flex-col sm:flex-row gap-3.5 w-full sm:w-auto items-center justify-center">
                                 <Link
-                                    to="/contact"
+                                    to="/contact?service=ai-consulting"
                                     className="group relative w-full sm:w-auto flex items-center justify-center gap-2.5 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-base transition-all hover:bg-[#1B4332] shadow-[0_8px_25px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_35px_rgba(45,106,79,0.3)] hover:-translate-y-0.5"
                                 >
                                     Discuss Your AI Project

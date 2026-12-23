@@ -600,6 +600,12 @@ export const ALL_26_FAQS: FAQItem[] = [
     cluster: 'GEO',
   },
   {
+    id: 30,
+    question: 'Is Frostrek’s pre-deployment AI visibility review a tool or a managed service?',
+    answer: 'It is a managed review service. We assess your draft content or staging website against agreed buyer questions, technical requirements and supporting evidence. You receive prioritised recommendations for your content and development teams. Post-launch visibility is measured separately using available search data and selected AI platform checks.',
+    cluster: 'GEO',
+  },
+  {
     id: 13,
     question: 'What does brand and entity optimisation mean?',
     answer: 'It means ensuring important facts about your company, services, locations and official profiles are accurate and consistent on owned pages and legitimate third-party sources.',
