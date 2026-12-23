@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useGSAP } from '@gsap/react';
@@ -459,6 +459,31 @@ const WebsiteDevelopmentPage = () => {
     const [codCollected, setCodCollected] = useState(false);
     const [orderScenario, setOrderScenario] = useState<'paid' | 'cod' | 'failed_payment' | 'no_stock' | 'warehouse_mismatch'>('paid');
     const [orderStageIdx, setOrderStageIdx] = useState(0);
+
+    // SVC-01 NCR 1A — Shopify slow-page synthetic step demo
+    const SHOPIFY_SLOWDOWN_STEPS = [
+        {
+            id: 'before',
+            label: 'Before Review',
+            detail: 'Open a product on mobile and select a variant.',
+        },
+        {
+            id: 'issues',
+            label: 'Issues Identified',
+            detail: 'A large hero image and two review widgets load together.',
+        },
+        {
+            id: 'recommended',
+            label: 'Recommended Changes',
+            detail: 'Resize the hero image and test one review widget on a theme copy.',
+        },
+        {
+            id: 'retest',
+            label: 'Retest',
+            detail: 'Repeat the same mobile journey. Check loading, variant selection, cart and checkout before release.',
+        },
+    ] as const;
+    const [shopifySlowStepIdx, setShopifySlowStepIdx] = useState(0);
 
     const isOrderBlocked =
         (orderScenario === 'failed_payment' && orderStageIdx >= 1) ||
@@ -926,10 +951,10 @@ const WebsiteDevelopmentPage = () => {
                         </div>
                     </div>
 
-                    <div ref={buildRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
+                    <div ref={buildRef} className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
                         {WHAT_WE_BUILD.map((item) => (
+                            <Fragment key={item.title}>
                             <SpotlightCard
-                                key={item.title}
                                 className={`build-card group relative overflow-hidden rounded-[1.25rem] md:rounded-[1.5rem] border p-6 md:p-8 transition-all duration-300 ${item.bgColor} ${item.border} ${item.hoverShadow} hover:-translate-y-1`}
                                 spotlightColor={item.spotlight}
                             >
@@ -987,6 +1012,7 @@ const WebsiteDevelopmentPage = () => {
                                                     </p>
                                                     <Link
                                                         to="/contact"
+                                                        state={{ smartEnquiryService: 'website-development' }}
                                                         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2D6A4F] text-white text-xs font-semibold hover:bg-[#1B4332]"
                                                     >
                                                         Discuss Your Property Website <ArrowRight className="w-3.5 h-3.5" />
@@ -997,6 +1023,71 @@ const WebsiteDevelopmentPage = () => {
                                     )}
                                 </div>
                             </SpotlightCard>
+                            {item.title === 'Shopify Store Design & Customization' && (
+                                <div
+                                    aria-label="What could be slowing down your Shopify store?"
+                                    className="md:col-span-2 rounded-3xl border border-[#FEF3C7] bg-[#FFFBEB]/65 p-6 sm:p-8 shadow-xs space-y-5"
+                                >
+                                    <div className="flex flex-wrap items-start justify-between gap-3">
+                                        <div className="space-y-2 max-w-3xl">
+                                            <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                                Illustrative example · Synthetic data
+                                            </span>
+                                            <h3 className="font-serif text-xl sm:text-2xl font-bold text-gray-900">
+                                                What could be slowing down your Shopify store?
+                                            </h3>
+                                            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                                Compare a product page before and after reviewing image sizes, theme scripts and third-party apps. Check mobile loading, product interactions and checkout usability before deciding which changes to release.
+                                            </p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setShopifySlowStepIdx(0)}
+                                            className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                        >
+                                            Reset
+                                        </button>
+                                    </div>
+
+                                    <div
+                                        role="group"
+                                        aria-label="Shopify slowdown review steps"
+                                        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"
+                                    >
+                                        {SHOPIFY_SLOWDOWN_STEPS.map((step, sIdx) => {
+                                            const active = shopifySlowStepIdx === sIdx;
+                                            return (
+                                                <button
+                                                    key={step.id}
+                                                    type="button"
+                                                    aria-pressed={active}
+                                                    onClick={() => setShopifySlowStepIdx(sIdx)}
+                                                    className={`text-left px-4 py-3 rounded-xl border text-xs font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                        active
+                                                            ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                            : 'bg-white text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                                    }`}
+                                                >
+                                                    {sIdx + 1}. {step.label}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+
+                                    <div
+                                        aria-live="polite"
+                                        className="rounded-2xl bg-white border border-gray-200 p-4 sm:p-5 space-y-1.5"
+                                    >
+                                        <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
+                                            {SHOPIFY_SLOWDOWN_STEPS[shopifySlowStepIdx].label}
+                                        </div>
+                                        <p className="text-sm text-gray-800 leading-relaxed">
+                                            {SHOPIFY_SLOWDOWN_STEPS[shopifySlowStepIdx].detail}
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+                            </Fragment>
                         ))}
                     </div>
 
@@ -1724,6 +1815,7 @@ const WebsiteDevelopmentPage = () => {
                         <div>
                             <Link
                                 to="/contact"
+                                state={{ smartEnquiryService: 'website-development' }}
                                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
                             >
                                 Discuss Your B2B Website <ArrowRight className="w-4 h-4" />
@@ -1935,6 +2027,7 @@ const WebsiteDevelopmentPage = () => {
                         <div className="flex flex-wrap items-center gap-4">
                             <Link
                                 to="/contact"
+                                state={{ smartEnquiryService: 'website-development' }}
                                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
                             >
                                 Discuss Your Ecommerce Integration <ArrowRight className="w-4 h-4" />
@@ -2090,13 +2183,14 @@ const WebsiteDevelopmentPage = () => {
                     </div>
 
                     <div className="text-center">
-                        <a
-                            href="/contact"
+                        <Link
+                            to="/contact"
+                            state={{ smartEnquiryService: 'website-development' }}
                             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-semibold text-sm md:text-base transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
                         >
                             Discuss Your Website Requirements
                             <ArrowRight className="w-4 h-4" />
-                        </a>
+                        </Link>
                     </div>
                 </div>
             </section>
@@ -2436,9 +2530,9 @@ const WebsiteDevelopmentPage = () => {
                     {filteredFaqs.length === 0 ? (
                         <div className="text-center py-12 text-gray-500 text-sm">
                             No questions match &ldquo;{searchQuery}&rdquo;. Try another term or{' '}
-                            <Link to="/contact" className="text-[#2D6A4F] font-semibold underline">
-                                contact our team directly
-                            </Link>
+                        <Link to="/contact" state={{ smartEnquiryService: 'website-development' }} className="text-[#2D6A4F] font-semibold underline">
+                            contact our team directly
+                        </Link>
                             .
                         </div>
                     ) : (

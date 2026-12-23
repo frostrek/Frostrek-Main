@@ -184,6 +184,16 @@ const LLMModelTrainingPage = () => {
     const [selectedTrainingSupportIdx, setSelectedTrainingSupportIdx] = useState<number>(0);
     const activeTrainingSupport = TRAINING_SUPPORT_OPTIONS[selectedTrainingSupportIdx];
 
+    // SVC-04 NCR 4A — Document Annotation for OCR and AI Training
+    const [selectedOcrField, setSelectedOcrField] = useState<'Invoice Number' | 'Date' | 'Amount' | 'Vendor Name'>('Invoice Number');
+
+    const OCR_ANNOTATION_FIELDS = {
+        'Invoice Number': 'DEMO-042',
+        'Date': '12 Dec 2026',
+        'Amount': 'OCR output ₹1,2S0. Corrected value ₹1,250.',
+        'Vendor Name': 'Unreadable. Flag for human review instead of guessing.',
+    } as const;
+
     useEffect(() => {
         if (!window.location.hash) {
             window.scrollTo(0, 0);
@@ -375,14 +385,15 @@ const LLMModelTrainingPage = () => {
                             transition={{ delay: 0.9, duration: 0.6 }}
                             className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto"
                         >
-                            <a
-                                href="/contact"
+                            <Link
+                                to="/contact"
+                                state={{ smartEnquiryService: 'llm-training' }}
                                 id="llm-hero-cta-primary"
                                 className="group relative w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-lg transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
                             >
                                 Discuss Your LLM Training Project
                                 <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                            </a>
+                            </Link>
                         </motion.div>
                     </div>
                 </div>
@@ -821,6 +832,69 @@ const LLMModelTrainingPage = () => {
                                     Agree on the field names, label definitions and file format before starting a batch. Keep unresolved examples separate from accepted records.
                                 </p>
                             </div>
+
+                            {/* SVC-04 NCR 4A — Document Annotation for OCR and AI Training */}
+                            <div
+                                aria-label="Document Annotation for OCR and AI Training"
+                                className="rounded-2xl border border-[#C8E6DA] bg-white p-5 sm:p-6 space-y-4"
+                            >
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                        Illustrative example · Synthetic data
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedOcrField('Invoice Number')}
+                                        className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        Reset
+                                    </button>
+                                </div>
+                                <div className="space-y-1.5">
+                                    <h4 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                        Document Annotation for OCR and AI Training
+                                    </h4>
+                                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                        A document annotation project can include identifying invoice fields, marking text regions, correcting extracted text and flagging unreadable information for human review.
+                                    </p>
+                                </div>
+                                <div className="space-y-2">
+                                    <div className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                                        Select a field
+                                    </div>
+                                    <div role="group" aria-label="Select a field" className="flex flex-wrap gap-2">
+                                        {(['Invoice Number', 'Date', 'Amount', 'Vendor Name'] as const).map((field) => {
+                                            const active = selectedOcrField === field;
+                                            return (
+                                                <button
+                                                    key={field}
+                                                    type="button"
+                                                    aria-pressed={active}
+                                                    onClick={() => setSelectedOcrField(field)}
+                                                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                        active
+                                                            ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                            : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                                    }`}
+                                                >
+                                                    {field}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                                <div
+                                    aria-live="polite"
+                                    className="rounded-xl border border-[#C8E6DA] bg-[#F4FAF7] p-4 space-y-1"
+                                >
+                                    <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
+                                        {selectedOcrField}
+                                    </div>
+                                    <p className="text-sm font-medium text-gray-900">
+                                        {OCR_ANNOTATION_FIELDS[selectedOcrField]}
+                                    </p>
+                                </div>
+                            </div>
                         </div>
 
                         <p className="max-w-3xl mx-auto text-center text-sm sm:text-base text-gray-700 font-medium">
@@ -1111,6 +1185,7 @@ const LLMModelTrainingPage = () => {
                     <div className="text-center">
                         <Link
                             to="/contact"
+                            state={{ smartEnquiryService: 'llm-training' }}
                             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-semibold text-sm sm:text-base transition-colors shadow-sm"
                         >
                             Discuss Your Training Data Requirements
@@ -1185,6 +1260,7 @@ const LLMModelTrainingPage = () => {
                             <div>
                                 <Link
                                     to="/contact"
+                                    state={{ smartEnquiryService: 'llm-training' }}
                                     className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors"
                                 >
                                     Discuss Your Requirements <ArrowRight className="w-4 h-4" />
@@ -1234,6 +1310,7 @@ const LLMModelTrainingPage = () => {
                         <div className="pt-2">
                             <Link
                                 to="/contact"
+                                state={{ smartEnquiryService: 'llm-training' }}
                                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-semibold text-sm sm:text-base transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
                             >
                                 Discuss an AI Data Pilot
@@ -1323,14 +1400,15 @@ const LLMModelTrainingPage = () => {
                             Share your task requirements, sample data and expected deliverables so we can discuss the appropriate training and evaluation scope.
                         </p>
                         <div ref={ctaButtonsRef} className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                            <a
-                                href="/contact"
+                            <Link
+                                to="/contact"
+                                state={{ smartEnquiryService: 'llm-training' }}
                                 id="llm-cta-talk-ml-team"
                                 className="cta-btn group relative flex items-center gap-3 px-10 py-5 bg-[#2D6A4F] text-white rounded-full text-lg transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 overflow-hidden"
                             >
                                 Discuss Your LLM Training Project
                                 <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                            </a>
+                            </Link>
                         </div>
                     </div>
                 </div>

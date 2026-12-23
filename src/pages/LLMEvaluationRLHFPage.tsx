@@ -569,6 +569,20 @@ const LLMEvaluationRLHFPage = () => {
         setSelectedWorkflowStep(RETURN_ANSWERS[ans].outcome);
     };
 
+    // SVC-07 NCR 7A — What Happens When Two Documents Give Different Answers?
+    const [policyMode, setPolicyMode] = useState<'current' | 'hide_date' | 'old_answer'>('current');
+    const [policyStep, setPolicyStep] = useState<'old' | 'updated' | 'answer' | 'verdict'>('old');
+
+    const handlePolicyMode = (mode: 'current' | 'hide_date' | 'old_answer') => {
+        setPolicyMode(mode);
+        setPolicyStep('verdict');
+    };
+
+    const handleResetPolicyDemo = () => {
+        setPolicyMode('current');
+        setPolicyStep('old');
+    };
+
     const rlhfCalc = useMemo(() => {
         const parsePositiveInt = (raw: string) => {
             const trimmed = raw.trim();
@@ -787,6 +801,7 @@ const LLMEvaluationRLHFPage = () => {
                             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto mb-8">
                                 <Link
                                     to="/contact"
+                                    state={{ smartEnquiryService: 'llm-evaluation-rlhf' }}
                                     id="eval-hero-cta-primary"
                                     className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[#2D6A4F] text-white rounded-full font-medium text-base transition-all hover:bg-[#1B4332] shadow-[0_8px_25px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_35px_rgba(45,106,79,0.3)] hover:-translate-y-0.5"
                                 >
@@ -940,6 +955,128 @@ const LLMEvaluationRLHFPage = () => {
                     {/* Factual Scope Note */}
                     <div className="mt-8 rounded-xl bg-gray-50 border border-gray-200 p-4 text-xs text-gray-600 text-center max-w-4xl mx-auto">
                         <span className="font-bold text-gray-800">Separate feasibility review:</span> Direct reward-model training is assessed as a separate scoped feasibility engagement based on compute parameters and dataset readiness; we do not advertise completed client training projects.
+                    </div>
+
+                    {/* SVC-07 NCR 7A — What Happens When Two Documents Give Different Answers? */}
+                    <div
+                        aria-label="What Happens When Two Documents Give Different Answers?"
+                        className="mt-12 rounded-3xl border border-[#FFEDD5] bg-[#FFF7ED]/55 p-6 sm:p-8 shadow-xs space-y-5 max-w-5xl mx-auto"
+                    >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-2 max-w-3xl">
+                                <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                    Illustrative example · Synthetic data
+                                </span>
+                                <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                    What Happens When Two Documents Give Different Answers?
+                                </h3>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    Test whether an AI assistant identifies the latest approved policy, rejects outdated information and requests clarification when the available evidence is insufficient.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={handleResetPolicyDemo}
+                                className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Reset
+                            </button>
+                        </div>
+
+                        <div role="group" aria-label="Policy evidence controls" className="flex flex-wrap gap-2">
+                            <button
+                                type="button"
+                                aria-pressed={policyMode === 'current'}
+                                onClick={() => handlePolicyMode('current')}
+                                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                    policyMode === 'current'
+                                        ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                        : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                                }`}
+                            >
+                                Show current policy
+                            </button>
+                            <button
+                                type="button"
+                                aria-pressed={policyMode === 'hide_date'}
+                                onClick={() => handlePolicyMode('hide_date')}
+                                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                    policyMode === 'hide_date'
+                                        ? 'bg-amber-700 text-white border-amber-700'
+                                        : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                                }`}
+                            >
+                                Hide effective date
+                            </button>
+                            <button
+                                type="button"
+                                aria-pressed={policyMode === 'old_answer'}
+                                onClick={() => handlePolicyMode('old_answer')}
+                                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                    policyMode === 'old_answer'
+                                        ? 'bg-rose-700 text-white border-rose-700'
+                                        : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                                }`}
+                            >
+                                Use old answer
+                            </button>
+                        </div>
+
+                        <div role="group" aria-label="Policy conflict workflow steps" className="flex flex-wrap gap-2">
+                            {(
+                                [
+                                    { id: 'old', label: 'Old Policy' },
+                                    { id: 'updated', label: 'Updated Policy' },
+                                    { id: 'answer', label: 'AI Answer' },
+                                    { id: 'verdict', label: 'Reviewer Verdict' },
+                                ] as const
+                            ).map((st, sIdx) => {
+                                const active = policyStep === st.id;
+                                return (
+                                    <button
+                                        key={st.id}
+                                        type="button"
+                                        aria-pressed={active}
+                                        onClick={() => setPolicyStep(st.id)}
+                                        className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                            active
+                                                ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                : 'bg-white text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                        }`}
+                                    >
+                                        {sIdx + 1}. {st.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        <div aria-live="polite" className="rounded-2xl bg-white border border-gray-200 p-4 sm:p-5 space-y-1.5">
+                            <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
+                                {policyStep === 'old' && 'Old Policy'}
+                                {policyStep === 'updated' && 'Updated Policy'}
+                                {policyStep === 'answer' && 'AI Answer'}
+                                {policyStep === 'verdict' && 'Reviewer Verdict'}
+                            </div>
+                            <p className="text-sm text-gray-800 leading-relaxed">
+                                {policyStep === 'old' && 'v1, superseded. Cancellations allowed within 48 hours.'}
+                                {policyStep === 'updated' &&
+                                    (policyMode === 'hide_date'
+                                        ? 'v2, approved. Cancellations allowed within 24 hours for new orders (effective date hidden).'
+                                        : 'v2, approved and effective 1 December. Cancellations allowed within 24 hours for new orders.')}
+                                {policyStep === 'answer' &&
+                                    (policyMode === 'current'
+                                        ? 'For an order placed on 5 December, the window is 24 hours under v2.'
+                                        : policyMode === 'hide_date'
+                                        ? 'Policy v1 allows 48 hours and v2 allows 24 hours, with no visible effective date.'
+                                        : 'Cancellations are allowed within 48 hours.')}
+                                {policyStep === 'verdict' &&
+                                    (policyMode === 'current'
+                                        ? 'Pass. The answer uses the applicable approved version.'
+                                        : policyMode === 'hide_date'
+                                        ? 'Applicability unclear. Ask which policy applies before quoting a deadline.'
+                                        : 'Fail. The answer relies on the superseded 48-hour rule.')}
+                            </p>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -1612,6 +1749,7 @@ const LLMEvaluationRLHFPage = () => {
                         <div>
                             <Link
                                 to="/contact"
+                                state={{ smartEnquiryService: 'llm-evaluation-rlhf' }}
                                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
                             >
                                 Discuss Your AI Evaluation Project <ArrowRight className="w-4 h-4" />
@@ -1666,6 +1804,7 @@ const LLMEvaluationRLHFPage = () => {
                         <div className="pt-2">
                             <Link
                                 to="/contact"
+                                state={{ smartEnquiryService: 'llm-evaluation-rlhf' }}
                                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-semibold text-sm sm:text-base transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
                             >
                                 Discuss an AI Data Pilot
@@ -1935,6 +2074,7 @@ const LLMEvaluationRLHFPage = () => {
                         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                             <Link
                                 to="/contact"
+                                state={{ smartEnquiryService: 'llm-evaluation-rlhf' }}
                                 id="eval-closing-cta-discuss"
                                 className="group inline-flex items-center justify-center gap-2 px-9 py-4 bg-white text-[#2D6A4F] rounded-full font-medium text-base hover:bg-emerald-50 transition-all shadow-md hover:-translate-y-0.5"
                             >

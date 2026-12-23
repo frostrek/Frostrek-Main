@@ -253,6 +253,10 @@ export default function AIVisibilityPage() {
     // Interactive states
     const [selectedCategory, setSelectedCategory] = useState<'all' | 'seo' | 'geo' | 'aeo' | 'advanced'>('all');
     const [searchQuery, setSearchQuery] = useState('');
+
+    // SVC-02 NCR 2A — Initial HTML vs Rendered Page synthetic demo state
+    const [jsRenderView, setJsRenderView] = useState<'initial' | 'rendered'>('initial');
+    const [highlightRenderDiff, setHighlightRenderDiff] = useState(true);
     const [openFaq, setOpenFaq] = useState<number | null>(null);
     const [faqCategory, setFaqCategory] = useState<string>('all');
     const [faqSearch, setFaqSearch] = useState<string>('');
@@ -430,6 +434,7 @@ export default function AIVisibilityPage() {
                             {/* Order 5: Exact Approved Secondary CTA */}
                             <Link
                                 to="/contact"
+                                state={{ smartEnquiryService: 'seo-geo-aeo' }}
                                 aria-label="Get a Custom Quote"
                                 className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 bg-white text-[#2D6A4F] rounded-full font-medium text-sm sm:text-base transition-all border border-[#2D6A4F]/20 hover:bg-[#F4FAF7] hover:-translate-y-0.5 shadow-sm"
                             >
@@ -699,6 +704,107 @@ export default function AIVisibilityPage() {
                                                         {service.deliverable}
                                                     </p>
                                                 </div>
+
+                                                {service.name === 'React, Next.js & JavaScript SEO' && (
+                                                    <div
+                                                        aria-label="Can Google see the content your customers see?"
+                                                        className="mt-3 rounded-xl border border-[#C8E6DA] bg-[#F4FAF7]/75 p-3.5 space-y-3"
+                                                    >
+                                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                                            <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-semibold">
+                                                                Illustrative example · Synthetic data
+                                                            </span>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setJsRenderView('initial');
+                                                                    setHighlightRenderDiff(true);
+                                                                }}
+                                                                className="px-2.5 py-1 rounded-md border border-gray-300 bg-white text-[11px] font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                                            >
+                                                                Reset
+                                                            </button>
+                                                        </div>
+
+                                                        <div>
+                                                            <h4 className="font-serif text-sm font-bold text-gray-900">
+                                                                Can Google see the content your customers see?
+                                                            </h4>
+                                                            <p className="text-[11px] text-gray-600 leading-relaxed mt-1">
+                                                                Compare the initial HTML with the rendered page to identify missing headings, product information, internal links and metadata that may affect search visibility.
+                                                            </p>
+                                                        </div>
+
+                                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                                            <div role="group" aria-label="HTML rendering view" className="inline-flex rounded-lg border border-gray-200 bg-white p-0.5">
+                                                                {(['initial', 'rendered'] as const).map((view) => {
+                                                                    const active = jsRenderView === view;
+                                                                    return (
+                                                                        <button
+                                                                            key={view}
+                                                                            type="button"
+                                                                            aria-pressed={active}
+                                                                            onClick={() => setJsRenderView(view)}
+                                                                            className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                                                active
+                                                                                    ? 'bg-[#2D6A4F] text-white'
+                                                                                    : 'text-gray-700 hover:bg-gray-50'
+                                                                            }`}
+                                                                        >
+                                                                            {view === 'initial' ? 'Initial HTML' : 'Rendered Page'}
+                                                                        </button>
+                                                                    );
+                                                                })}
+                                                            </div>
+                                                            <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-gray-700 cursor-pointer select-none">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    checked={highlightRenderDiff}
+                                                                    onChange={(e) => setHighlightRenderDiff(e.target.checked)}
+                                                                    className="rounded text-[#2D6A4F] focus:ring-[#2D6A4F] border-gray-300"
+                                                                />
+                                                                Highlight differences
+                                                            </label>
+                                                        </div>
+
+                                                        <div className="grid grid-cols-1 gap-2">
+                                                            <div
+                                                                className={`rounded-lg border p-2.5 text-[11px] transition-colors ${
+                                                                    jsRenderView === 'initial'
+                                                                        ? 'bg-white border-[#2D6A4F] ring-1 ring-[#2D6A4F]/20'
+                                                                        : 'bg-white/70 border-gray-200'
+                                                                }`}
+                                                            >
+                                                                <div className="font-bold text-gray-800 mb-1">Initial HTML</div>
+                                                                <p className="text-gray-700 leading-relaxed">
+                                                                    Title: Shop.{' '}
+                                                                    <span className={highlightRenderDiff ? 'bg-amber-100 text-amber-950 font-semibold px-1 rounded' : ''}>
+                                                                        Heading: missing. Price: missing. Product link: missing.
+                                                                    </span>
+                                                                </p>
+                                                            </div>
+                                                            <div
+                                                                className={`rounded-lg border p-2.5 text-[11px] transition-colors ${
+                                                                    jsRenderView === 'rendered'
+                                                                        ? 'bg-white border-[#2D6A4F] ring-1 ring-[#2D6A4F]/20'
+                                                                        : 'bg-white/70 border-gray-200'
+                                                                }`}
+                                                            >
+                                                                <div className="font-bold text-gray-800 mb-1">Rendered Page</div>
+                                                                <p className="text-gray-700 leading-relaxed">
+                                                                    Title: Cotton Shirt.{' '}
+                                                                    <span className={highlightRenderDiff ? 'bg-emerald-100 text-[#1B4332] font-semibold px-1 rounded' : ''}>
+                                                                        Heading: Cotton Shirt. Price: ₹950. Product link: View product.
+                                                                    </span>
+                                                                </p>
+                                                            </div>
+                                                        </div>
+
+                                                        <p className="text-[11px] text-[#1B4332] font-medium bg-white rounded-lg border border-[#C8E6DA] px-2.5 py-2">
+                                                            <strong>Finding:</strong> These elements appear after JavaScript runs. Inspect the rendered URL before drawing conclusions about indexing.
+                                                        </p>
+                                                    </div>
+                                                )}
                                             </div>
                                         </div>
 
@@ -941,14 +1047,15 @@ export default function AIVisibilityPage() {
                         </div>
 
                         <div className="mb-10">
-                            <a
-                                href="/audit"
+                            <Link
+                                to="/audit"
+                                state={{ auditReviewType: 'Shopify store' }}
                                 aria-label="Request a Preliminary Shopify SEO Review"
                                 className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[#2D6A4F] text-white rounded-full font-medium text-sm sm:text-base transition-all hover:bg-[#1B4332] shadow-[0_8px_25px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_35px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
                             >
                                 Request a Preliminary Shopify SEO Review
                                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                            </a>
+                            </Link>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-8 border-t border-gray-100">
@@ -1225,6 +1332,7 @@ export default function AIVisibilityPage() {
                                 <div className="pt-1">
                                     <Link
                                         to="/contact"
+                                        state={{ smartEnquiryService: 'seo-geo-aeo' }}
                                         className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors"
                                     >
                                         Discuss Your Local SEO Requirements <ArrowRight className="w-3.5 h-3.5" />
@@ -1514,6 +1622,7 @@ export default function AIVisibilityPage() {
                             </Link>
                             <Link
                                 to="/contact"
+                                state={{ smartEnquiryService: 'seo-geo-aeo' }}
                                 className="w-full sm:w-auto px-8 py-3.5 bg-white text-[#2D6A4F] rounded-full font-medium text-sm sm:text-base border border-[#2D6A4F]/30 hover:bg-gray-50 transition-all text-center"
                             >
                                 Get a Custom Quote
@@ -1791,6 +1900,7 @@ export default function AIVisibilityPage() {
                                 {/* Order 55: Secondary CTA Button */}
                                 <Link
                                     to="/contact"
+                                    state={{ smartEnquiryService: 'seo-geo-aeo' }}
                                     aria-label="Get a Custom Quote"
                                     className="group relative inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-full font-semibold text-sm sm:text-base transition-all text-white border border-white/30 hover:bg-white/10 hover:-translate-y-0.5"
                                 >

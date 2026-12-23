@@ -502,6 +502,14 @@ export default function AIConsultingPage() {
     ] as const;
     const [selectedResponsibilityIdx, setSelectedResponsibilityIdx] = useState(0);
 
+    // SVC-05 NCR 5A — Governance rule controls inside Who Controls Your AI System?
+    const CONTROL_PERMISSION_MODES = {
+        'Allowed': 'Support agent • Draft a reply from an approved policy.',
+        'Human Approval Required': 'A supervisor must approve a refund before it is issued.',
+        'Blocked': 'Support lead • Never disclose another customer’s record.',
+    } as const;
+    const [selectedControlMode, setSelectedControlMode] = useState<'Allowed' | 'Human Approval Required' | 'Blocked'>('Allowed');
+
     useEffect(() => {
         const currentHash = (hash || window.location.hash).replace(/^#/, '');
         if (!currentHash) return;
@@ -764,6 +772,20 @@ export default function AIConsultingPage() {
                                         <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
                                             {item.desc}
                                         </p>
+                                        {item.title === 'Governance & Quality Checks' && (
+                                            <div className="mt-3">
+                                                <a
+                                                    href="#who-controls-ai"
+                                                    onClick={(e) => {
+                                                        e.preventDefault();
+                                                        scrollToFragment('who-controls-ai');
+                                                    }}
+                                                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#6D28D9] underline underline-offset-4 hover:text-[#2D6A4F]"
+                                                >
+                                                    See who controls your AI system <ArrowRight className="w-3.5 h-3.5" />
+                                                </a>
+                                            </div>
+                                        )}
                                     </div>
                                     <div className="mt-4 pt-3 border-t border-black/5 flex items-center gap-2 text-[11px] font-semibold text-gray-400">
                                         <span>Key Assessment Point {idx + 1}</span>
@@ -849,6 +871,7 @@ export default function AIConsultingPage() {
                                                 <div>
                                                     <Link
                                                         to="/contact"
+                                                        state={{ smartEnquiryService: 'ai-consulting' }}
                                                         className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs font-semibold hover:bg-[#1B4332]"
                                                     >
                                                         Explore AI Document Automation <ArrowRight className="w-3.5 h-3.5" />
@@ -1354,20 +1377,66 @@ export default function AIConsultingPage() {
                 </div>
             </section>
 
-            {/* ══════════════ SECTION 4.75: WHO CONTROLS YOUR AI SYSTEM? (RESPONSIBILITY MATRIX) ══════════════ */}
+            {/* ══════════════ SECTION 4.75: WHO CONTROLS YOUR AI SYSTEM? (RESPONSIBILITY MATRIX + NCR 5A) ══════════════ */}
             <section
+                id="who-controls-ai"
                 aria-label="Who Controls Your AI System?"
-                className="py-16 md:py-20 bg-white relative z-10 border-b border-gray-100"
+                className="scroll-mt-24 py-16 md:py-20 bg-white relative z-10 border-b border-gray-100"
             >
                 <div className="container mx-auto px-4 md:px-6 max-w-5xl">
                     <div className="rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-6 sm:p-10 shadow-xs space-y-6">
-                        <div className="space-y-2">
-                            <h2 className="font-serif text-2xl sm:text-3xl text-[#2D6A4F] font-bold">
-                                Who Controls Your AI System?
-                            </h2>
-                            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-                                Before an AI workflow goes live, businesses should define what the AI can do, who approves sensitive actions and who takes responsibility when something goes wrong.
-                            </p>
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-2 max-w-3xl">
+                                <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                    Illustrative example · Synthetic data
+                                </span>
+                                <h2 className="font-serif text-2xl sm:text-3xl text-[#2D6A4F] font-bold">
+                                    Who Controls Your AI System?
+                                </h2>
+                                <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Define which decisions AI can make, which actions require human approval, who reviews exceptions and when the system should be paused.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setSelectedResponsibilityIdx(0);
+                                    setSelectedControlMode('Allowed');
+                                }}
+                                className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Reset
+                            </button>
+                        </div>
+
+                        <div className="rounded-2xl border border-[#C8E6DA] bg-white p-4 sm:p-5 space-y-3">
+                            <div role="group" aria-label="AI action control levels" className="flex flex-wrap gap-2">
+                                {(['Allowed', 'Human Approval Required', 'Blocked'] as const).map((mode) => {
+                                    const active = selectedControlMode === mode;
+                                    return (
+                                        <button
+                                            key={mode}
+                                            type="button"
+                                            aria-pressed={active}
+                                            onClick={() => setSelectedControlMode(mode)}
+                                            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                active
+                                                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                    : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                            }`}
+                                        >
+                                            {mode}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                            <div aria-live="polite" className="rounded-xl bg-[#F4FAF7] border border-[#C8E6DA] px-4 py-3 text-xs sm:text-sm">
+                                <span className="font-bold text-[#2D6A4F]">{selectedControlMode}: </span>
+                                <span className="text-gray-800">{CONTROL_PERMISSION_MODES[selectedControlMode]}</span>
+                            </div>
+                            <div className="rounded-xl bg-amber-50/70 border border-amber-200 px-4 py-2.5 text-xs text-amber-950">
+                                <strong>Pause rule:</strong> If access checks fail, pause automation and route the case to the support lead.
+                            </div>
                         </div>
 
                         <div className="text-sm font-serif font-bold text-[#1B4332]">

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useMemo } from 'react';
+import { Fragment, useEffect, useRef, useState, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { scrollToFragment } from '../utils/scrollToFragment';
 import { motion } from 'framer-motion';
@@ -399,6 +399,17 @@ export default function CustomSoftwarePage() {
     const [logisticsOpen, setLogisticsOpen] = useState(false);
     const [logisticsCity, setLogisticsCity] = useState<LogisticsCityKey>('all');
 
+    // SVC-03 NCR 3A — Modernise Your Existing Business Software interactive demo
+    const MODERNISE_STEPS = [
+        { id: 'existing', label: 'Existing Software', text: 'Order entry uses a legacy database.' },
+        { id: 'mapping', label: 'Data Mapping', text: 'Match order ID, quantity and total.' },
+        { id: 'parallel', label: 'Parallel Testing', text: 'Compare the same test orders in both systems.' },
+        { id: 'migration', label: 'Migration', text: 'Copy sample orders into a test environment.' },
+        { id: 'verification', label: 'Verification', text: '99 of 100 records match. Hold the switch and investigate the mismatch.' },
+    ] as const;
+    const [moderniseStepIdx, setModerniseStepIdx] = useState(0);
+    const [mismatchResolved, setMismatchResolved] = useState(false);
+
     const toggleAndScroll = (
         currentOpen: boolean,
         setOpen: React.Dispatch<React.SetStateAction<boolean>>,
@@ -568,6 +579,7 @@ export default function CustomSoftwarePage() {
                         <div className="software-hero-el flex flex-col sm:flex-row gap-3.5 w-full sm:w-auto items-center justify-center">
                             <Link
                                 to="/contact"
+                                state={{ smartEnquiryService: 'custom-software' }}
                                 aria-label="Discuss Your Project"
                                 className="group relative w-full sm:w-auto flex items-center justify-center gap-2.5 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-base transition-all hover:bg-[#1B4332] shadow-[0_8px_25px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_35px_rgba(45,106,79,0.3)] hover:-translate-y-0.5"
                             >
@@ -613,8 +625,8 @@ export default function CustomSoftwarePage() {
                         {WHAT_WE_BUILD.map((item, idx) => {
                             const IconComponent = item.icon;
                             return (
+                                <Fragment key={idx}>
                                 <SpotlightCard
-                                    key={idx}
                                     className={`rounded-2xl md:rounded-3xl border p-6 sm:p-7 transition-all duration-300 ${item.bg} ${item.border} hover:-translate-y-1 hover:shadow-lg flex flex-col justify-between`}
                                     spotlightColor="rgba(45, 106, 79, 0.03)"
                                 >
@@ -650,6 +662,99 @@ export default function CustomSoftwarePage() {
                                         <span>Scoped to business specification</span>
                                     </div>
                                 </SpotlightCard>
+
+                                {item.title === 'CRM and ERP integration and workflow automation' && (
+                                    <div
+                                        aria-label="Modernise Your Existing Business Software"
+                                        className="md:col-span-2 lg:col-span-3 rounded-3xl border border-[#FFEDD5] bg-[#FFF7ED]/55 p-6 sm:p-8 shadow-xs space-y-5"
+                                    >
+                                        <div className="flex flex-wrap items-start justify-between gap-3">
+                                            <div className="space-y-2 max-w-3xl">
+                                                <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                                    Illustrative example · Synthetic data
+                                                </span>
+                                                <h3 className="font-serif text-xl sm:text-2xl font-bold text-gray-900">
+                                                    Modernise Your Existing Business Software
+                                                </h3>
+                                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                                    Explore how an outdated application can be upgraded in stages. Start with one workflow, map existing dependencies, validate migrated records and agree on a rollback plan before switching systems.
+                                                </p>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setModerniseStepIdx(0);
+                                                    setMismatchResolved(false);
+                                                }}
+                                                className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                            >
+                                                Reset
+                                            </button>
+                                        </div>
+
+                                        <div
+                                            role="group"
+                                            aria-label="Software modernisation stages"
+                                            className="flex flex-wrap gap-2"
+                                        >
+                                            {MODERNISE_STEPS.map((st, sIdx) => {
+                                                const active = moderniseStepIdx === sIdx;
+                                                return (
+                                                    <button
+                                                        key={st.id}
+                                                        type="button"
+                                                        aria-pressed={active}
+                                                        onClick={() => setModerniseStepIdx(sIdx)}
+                                                        className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                            active
+                                                                ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                                : 'bg-white text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                                        }`}
+                                                    >
+                                                        {sIdx + 1}. {st.label}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+
+                                        <div
+                                            aria-live="polite"
+                                            className="rounded-2xl bg-white border border-gray-200 p-4 sm:p-5 space-y-3"
+                                        >
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
+                                                    {MODERNISE_STEPS[moderniseStepIdx].label}
+                                                </div>
+                                                {moderniseStepIdx === 4 && (
+                                                    <button
+                                                        type="button"
+                                                        aria-pressed={mismatchResolved}
+                                                        onClick={() => setMismatchResolved((prev) => !prev)}
+                                                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                            mismatchResolved
+                                                                ? 'bg-[#E8F5EE] text-[#1B4332] border-[#2D6A4F]/40'
+                                                                : 'bg-amber-600 text-white border-amber-700 hover:bg-amber-700'
+                                                        }`}
+                                                    >
+                                                        Resolve mismatch
+                                                    </button>
+                                                )}
+                                            </div>
+                                            <p className="text-sm text-gray-800 leading-relaxed">
+                                                {moderniseStepIdx === 4 && mismatchResolved
+                                                    ? '100 of 100 match. Review rollback readiness and request sign-off.'
+                                                    : MODERNISE_STEPS[moderniseStepIdx].text}
+                                            </p>
+                                            <div className="text-xs font-medium text-gray-600 pt-1 border-t border-gray-100">
+                                                Sign-off review:{' '}
+                                                {moderniseStepIdx === 4 && mismatchResolved
+                                                    ? 'Unlocked for stakeholder review (no automatic cutover).'
+                                                    : 'Locked until Verification confirms 100 of 100 records match.'}
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                                </Fragment>
                             );
                         })}
                     </div>
@@ -764,6 +869,7 @@ export default function CustomSoftwarePage() {
                             <div>
                                 <Link
                                     to="/contact"
+                                    state={{ smartEnquiryService: 'custom-software' }}
                                     className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
                                 >
                                     Discuss Your SaaS Product <ArrowRight className="w-4 h-4" />
@@ -899,6 +1005,7 @@ export default function CustomSoftwarePage() {
                                                 <div>
                                                     <Link
                                                         to="/contact"
+                                                        state={{ smartEnquiryService: 'custom-software' }}
                                                         className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs font-semibold hover:bg-[#1B4332]"
                                                     >
                                                         Discuss Your Real Estate CRM <ArrowRight className="w-3.5 h-3.5" />
@@ -1012,6 +1119,7 @@ export default function CustomSoftwarePage() {
                                                 <div>
                                                     <Link
                                                         to="/contact"
+                                                        state={{ smartEnquiryService: 'custom-software' }}
                                                         className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs font-semibold hover:bg-[#1B4332]"
                                                     >
                                                         Discuss Your Logistics Software <ArrowRight className="w-3.5 h-3.5" />
@@ -1113,6 +1221,7 @@ export default function CustomSoftwarePage() {
                         <div>
                             <Link
                                 to="/contact"
+                                state={{ smartEnquiryService: 'custom-software' }}
                                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
                             >
                                 Discuss Your RFQ Workflow <ArrowRight className="w-4 h-4" />
@@ -1569,6 +1678,7 @@ export default function CustomSoftwarePage() {
                             <div className="flex flex-col sm:flex-row gap-3.5 w-full sm:w-auto items-center justify-center">
                                 <Link
                                     to="/contact"
+                                    state={{ smartEnquiryService: 'custom-software' }}
                                     className="group relative w-full sm:w-auto flex items-center justify-center gap-2.5 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-base transition-all hover:bg-[#1B4332] shadow-[0_8px_25px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_35px_rgba(45,106,79,0.3)] hover:-translate-y-0.5"
                                 >
                                     Discuss Your Project

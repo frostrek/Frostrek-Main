@@ -509,6 +509,7 @@ function InteractiveChatTranscript({
             <div>
                 <Link
                     to="/contact"
+                    state={{ smartEnquiryService: 'ai-agents' }}
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
                 >
                     {ctaLabel} <ArrowRight className="w-4 h-4" />
@@ -651,6 +652,22 @@ export default function AIAgentsPage() {
     const [handoffCardOpen, setHandoffCardOpen] = useState<boolean>(false);
     const [openLogisticsDemo, setOpenLogisticsDemo] = useState<boolean>(false);
     const [openItSaasDemo, setOpenItSaasDemo] = useState<boolean>(false);
+
+    // SVC-06 NCR 6A — How Should AI Work With Your Existing Helpdesk?
+    const [helpdeskMatchMode, setHelpdeskMatchMode] = useState<'match' | 'unverified'>('match');
+    const [helpdeskStep, setHelpdeskStep] = useState<'message' | 'check' | 'update' | 'handoff'>('message');
+
+    const handleHelpdeskModeChange = (mode: 'match' | 'unverified') => {
+        setHelpdeskMatchMode(mode);
+        if (mode === 'unverified' && helpdeskStep === 'update') {
+            setHelpdeskStep('check');
+        }
+    };
+
+    const handleResetHelpdesk = () => {
+        setHelpdeskMatchMode('match');
+        setHelpdeskStep('message');
+    };
 
     const handleResetCrm = () => {
         setCrmStepIdx(0);
@@ -824,13 +841,14 @@ export default function AIAgentsPage() {
                             transition={{ delay: 0.8, duration: 0.6 }}
                             className="hero-el w-full sm:w-auto"
                         >
-                            <a
-                                href="/contact"
+                            <Link
+                                to="/contact"
+                                state={{ smartEnquiryService: 'ai-agents' }}
                                 className="group relative w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-lg transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
                             >
                                 Build Your Agent
                                 <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                            </a>
+                            </Link>
                         </motion.div>
                     </div>
                 </div>
@@ -1078,13 +1096,14 @@ export default function AIAgentsPage() {
                     </div>
 
                     <div className="text-center mt-8">
-                        <a
-                            href="/contact"
+                        <Link
+                            to="/contact"
+                            state={{ smartEnquiryService: 'ai-agents' }}
                             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-semibold text-sm sm:text-base transition-colors shadow-sm"
                         >
                             Discuss Your AI Agent Workflow
                             <ArrowRight className="w-4 h-4" />
-                        </a>
+                        </Link>
                     </div>
                 </div>
             </section>
@@ -1250,6 +1269,114 @@ export default function AIAgentsPage() {
                                 </div>
                             </SpotlightCard>
                         ))}
+                    </div>
+
+                    {/* SVC-06 NCR 6A — How Should AI Work With Your Existing Helpdesk? */}
+                    <div
+                        aria-label="How Should AI Work With Your Existing Helpdesk?"
+                        className="mt-10 rounded-3xl border border-[#FFEDD5] bg-[#FFF7ED]/50 p-6 sm:p-8 shadow-xs space-y-5"
+                    >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-2 max-w-3xl">
+                                <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                    Illustrative example · Synthetic data
+                                </span>
+                                <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                    How Should AI Work With Your Existing Helpdesk?
+                                </h3>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    An AI agent can be designed to identify existing support tickets, collect missing information, update the relevant record and transfer unresolved requests to a human agent without creating duplicate tickets.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={handleResetHelpdesk}
+                                className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Reset
+                            </button>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div role="group" aria-label="Ticket verification mode" className="flex flex-wrap gap-2">
+                                <button
+                                    type="button"
+                                    aria-pressed={helpdeskMatchMode === 'match'}
+                                    onClick={() => handleHelpdeskModeChange('match')}
+                                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                        helpdeskMatchMode === 'match'
+                                            ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                            : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                                    }`}
+                                >
+                                    Match found
+                                </button>
+                                <button
+                                    type="button"
+                                    aria-pressed={helpdeskMatchMode === 'unverified'}
+                                    onClick={() => handleHelpdeskModeChange('unverified')}
+                                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                        helpdeskMatchMode === 'unverified'
+                                            ? 'bg-amber-700 text-white border-amber-700'
+                                            : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                                    }`}
+                                >
+                                    No confirmed match
+                                </button>
+                            </div>
+                        </div>
+
+                        <div role="group" aria-label="Helpdesk workflow steps" className="flex flex-wrap gap-2">
+                            {(
+                                [
+                                    { id: 'message', label: 'Customer Message' },
+                                    { id: 'check', label: 'Existing Ticket Check' },
+                                    { id: 'update', label: 'Update' },
+                                    { id: 'handoff', label: 'Human Handoff' },
+                                ] as const
+                            ).map((st, sIdx) => {
+                                const isDisabled = st.id === 'update' && helpdeskMatchMode === 'unverified';
+                                const active = helpdeskStep === st.id;
+                                return (
+                                    <button
+                                        key={st.id}
+                                        type="button"
+                                        disabled={isDisabled}
+                                        aria-pressed={active}
+                                        onClick={() => setHelpdeskStep(st.id)}
+                                        className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                            isDisabled
+                                                ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60'
+                                                : active
+                                                ? 'bg-[#2D6A4F] text-white border-[#2D6A4F] cursor-pointer'
+                                                : 'bg-white text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50 cursor-pointer'
+                                        }`}
+                                    >
+                                        {sIdx + 1}. {st.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        <div aria-live="polite" className="rounded-2xl bg-white border border-gray-200 p-4 sm:p-5 space-y-1.5">
+                            <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
+                                {helpdeskStep === 'message' && 'Customer Message'}
+                                {helpdeskStep === 'check' &&
+                                    (helpdeskMatchMode === 'match' ? 'Existing Ticket Check' : 'No confirmed match')}
+                                {helpdeskStep === 'update' && 'Update'}
+                                {helpdeskStep === 'handoff' && 'Human Handoff'}
+                            </div>
+                            <p className="text-sm text-gray-800 leading-relaxed">
+                                {helpdeskStep === 'message' && 'Any update on my replacement?'}
+                                {helpdeskStep === 'check' &&
+                                    (helpdeskMatchMode === 'match'
+                                        ? 'After identity verification, one open ticket matches order DEMO-17.'
+                                        : 'Ask for verification before linking or updating a record.')}
+                                {helpdeskStep === 'update' && 'Append the request to ticket T-042. No new ticket needed.'}
+                                {helpdeskStep === 'handoff' &&
+                                    'Delivery date unavailable. Send the ticket history to a support specialist.'}
+                            </p>
+                        </div>
                     </div>
 
                     {/* SVC-06 22 Dec 2A — How Can AI Agents Qualify Leads and Update Your CRM? */}
@@ -1642,6 +1769,7 @@ export default function AIAgentsPage() {
                         <div>
                             <Link
                                 to="/contact"
+                                state={{ smartEnquiryService: 'ai-agents' }}
                                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
                             >
                                 Discuss WhatsApp Automation <ArrowRight className="w-4 h-4" />
@@ -1748,6 +1876,7 @@ export default function AIAgentsPage() {
                         <div>
                             <Link
                                 to="/contact"
+                                state={{ smartEnquiryService: 'ai-agents' }}
                                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
                             >
                                 Discuss AI Agent Support <ArrowRight className="w-4 h-4" />
@@ -1885,6 +2014,7 @@ export default function AIAgentsPage() {
                             >
                                 <Link
                                     to="/contact"
+                                    state={{ smartEnquiryService: 'ai-agents' }}
                                     className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-lg transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5"
                                 >
                                     Build Your Agent

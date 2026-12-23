@@ -6,15 +6,22 @@ import SEO from '../components/seo/SEO';
 import { trackEvent } from '../utils/analytics';
 import FlipText from '../components/ui/FlipText';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
+import SmartEnquiryForm, { type SmartServiceId, type WebsiteBriefPrefill } from '../components/common/SmartEnquiryForm';
 
-interface WebsiteBriefState {
-    websiteBrief?: {
-        websiteType?: string;
-        existingWebsite?: string;
-        features?: string[];
-        location?: string;
-    };
+interface ContactLocationState {
+    smartEnquiryService?: SmartServiceId;
+    websiteBrief?: WebsiteBriefPrefill;
 }
+
+const VALID_SMART_SERVICES: ReadonlySet<string> = new Set<SmartServiceId>([
+    'website-development',
+    'seo-geo-aeo',
+    'custom-software',
+    'llm-training',
+    'ai-consulting',
+    'ai-agents',
+    'llm-evaluation-rlhf',
+]);
 
 const CONSULTING_SERVICE_OPTIONS = [
     'AI Opportunity Assessment',
@@ -28,11 +35,20 @@ const ContactPage = () => {
     const [searchParams] = useSearchParams();
     const location = useLocation();
     const serviceParam = searchParams.get('service');
+    const locationState = location.state as ContactLocationState | null;
     const isWebsiteDev = serviceParam === 'website-development';
     const isAiConsulting = serviceParam === 'ai-consulting';
-    const brief = isWebsiteDev ? (location.state as WebsiteBriefState | null)?.websiteBrief : undefined;
 
-    const formContextKey = `${serviceParam || 'default'}:${location.key}:${brief ? JSON.stringify(brief) : ''}`;
+    const resolvedSmartService: SmartServiceId | undefined =
+        serviceParam && VALID_SMART_SERVICES.has(serviceParam)
+            ? (serviceParam as SmartServiceId)
+            : locationState?.smartEnquiryService && VALID_SMART_SERVICES.has(locationState.smartEnquiryService)
+            ? locationState.smartEnquiryService
+            : undefined;
+
+    const brief = resolvedSmartService === 'website-development' ? locationState?.websiteBrief : undefined;
+
+    const formContextKey = `${resolvedSmartService || serviceParam || 'default'}:${location.key}:${brief ? JSON.stringify(brief) : ''}`;
 
     const localBusinessSchema = JSON.stringify([
         {
@@ -122,14 +138,14 @@ const ContactPage = () => {
             </div>
 
             <div className="max-w-7xl mx-auto px-4 lg:px-8 relative z-10">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-start">
+                <div className={`grid grid-cols-1 gap-8 lg:gap-10 items-start ${resolvedSmartService ? 'lg:grid-cols-12' : 'lg:grid-cols-2'}`}>
 
                     {/* Left Side: Information & Branding */}
                     <motion.div
                         initial={{ opacity: 0, x: -30 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ duration: 0.6 }}
-                        className="space-y-6 sm:space-y-8 lg:sticky lg:top-28"
+                        className={`space-y-6 sm:space-y-8 lg:sticky lg:top-28 ${resolvedSmartService ? 'lg:col-span-5' : ''}`}
                     >
                         <div>
                             {/* Badge */}
@@ -300,19 +316,28 @@ const ContactPage = () => {
                         </div>
                     </motion.div>
 
-                    {/* Right Side: Message Form */}
+                    {/* Right Side: Message Form or Service Smart Enquiry Form */}
                     <motion.div
                         initial={{ opacity: 0, scale: 0.96 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.6, delay: 0.2 }}
+                        className={resolvedSmartService ? 'lg:col-span-7' : ''}
                     >
-                        <ContactFormCard
-                            key={formContextKey}
-                            isWebsiteDev={isWebsiteDev}
-                            isAiConsulting={isAiConsulting}
-                            serviceParam={serviceParam}
-                            brief={brief}
-                        />
+                        {resolvedSmartService ? (
+                            <SmartEnquiryForm
+                                key={formContextKey}
+                                initialService={resolvedSmartService}
+                                initialWebsiteBrief={brief}
+                            />
+                        ) : (
+                            <ContactFormCard
+                                key={formContextKey}
+                                isWebsiteDev={isWebsiteDev}
+                                isAiConsulting={isAiConsulting}
+                                serviceParam={serviceParam}
+                                brief={brief}
+                            />
+                        )}
                     </motion.div>
 
                 </div>
@@ -325,7 +350,7 @@ interface ContactFormCardProps {
     isWebsiteDev: boolean;
     isAiConsulting: boolean;
     serviceParam: string | null;
-    brief?: WebsiteBriefState['websiteBrief'];
+    brief?: WebsiteBriefPrefill;
 }
 
 const ContactFormCard = ({
@@ -489,287 +514,286 @@ const ContactFormCard = ({
             : "Please fill in the form below and we'll connect shortly.";
 
     return (
-                        <div className="p-5 sm:p-8 md:p-10 rounded-3xl border shadow-2xl bg-white border-[#2D6A4F]/10 shadow-[#2D6A4F]/5">
+        <div className="p-5 sm:p-8 md:p-10 rounded-3xl border shadow-2xl bg-white border-[#2D6A4F]/10 shadow-[#2D6A4F]/5">
 
-                            {!isSuccess ? (
-                                <form onSubmit={handleSubmit} className="space-y-6">
-                                    <div className="border-b border-gray-100 pb-4">
-                                        <h2 className="text-2xl font-serif font-semibold text-gray-900">{formHeading}</h2>
-                                        <p className="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">{formSupportingText}</p>
-                                    </div>
+            {!isSuccess ? (
+                <form onSubmit={handleSubmit} className="space-y-6">
+                    <div className="border-b border-gray-100 pb-4">
+                        <h2 className="text-2xl font-serif font-semibold text-gray-900">{formHeading}</h2>
+                        <p className="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">{formSupportingText}</p>
+                    </div>
 
-                                    {/* Name Row */}
-                                    <div className="grid grid-cols-2 gap-4 sm:gap-5">
-                                        <InputGroup
-                                            label="First name*"
-                                            name="firstName"
-                                            value={formData.firstName}
-                                            onChange={handleChange}
-                                            placeholder="John"
-                                        />
-                                        <InputGroup
-                                            label="Last name*"
-                                            name="lastName"
-                                            value={formData.lastName}
-                                            onChange={handleChange}
-                                            placeholder="Doe"
-                                        />
-                                    </div>
+                    {/* Name Row */}
+                    <div className="grid grid-cols-2 gap-4 sm:gap-5">
+                        <InputGroup
+                            label="First name*"
+                            name="firstName"
+                            value={formData.firstName}
+                            onChange={handleChange}
+                            placeholder="John"
+                        />
+                        <InputGroup
+                            label="Last name*"
+                            name="lastName"
+                            value={formData.lastName}
+                            onChange={handleChange}
+                            placeholder="Doe"
+                        />
+                    </div>
 
-                                    {/* Company Details Row */}
-                                    <div className="grid grid-cols-2 gap-4 sm:gap-5">
-                                        <InputGroup
-                                            label="Company name"
-                                            name="company"
-                                            value={formData.company}
-                                            onChange={handleChange}
-                                            placeholder="Acme Corp"
-                                            required={false}
-                                        />
-                                        <InputGroup
-                                            label="Job title"
-                                            name="jobTitle"
-                                            value={formData.jobTitle}
-                                            onChange={handleChange}
-                                            placeholder="Director of Operations"
-                                            required={false}
-                                        />
-                                    </div>
+                    {/* Company Details Row */}
+                    <div className="grid grid-cols-2 gap-4 sm:gap-5">
+                        <InputGroup
+                            label="Company name"
+                            name="company"
+                            value={formData.company}
+                            onChange={handleChange}
+                            placeholder="Acme Corp"
+                            required={false}
+                        />
+                        <InputGroup
+                            label="Job title"
+                            name="jobTitle"
+                            value={formData.jobTitle}
+                            onChange={handleChange}
+                            placeholder="Director of Operations"
+                            required={false}
+                        />
+                    </div>
 
-                                    {/* Work Email */}
-                                    <InputGroup
-                                        label="Work email*"
-                                        name="workEmail"
-                                        type="email"
-                                        value={formData.workEmail}
-                                        onChange={handleChange}
-                                        placeholder="john.doe@company.com"
-                                    />
+                    {/* Work Email */}
+                    <InputGroup
+                        label="Work email*"
+                        name="workEmail"
+                        type="email"
+                        value={formData.workEmail}
+                        onChange={handleChange}
+                        placeholder="john.doe@company.com"
+                    />
 
-                                    {/* Enquiry Reach Selection */}
-                                    <div className="space-y-3">
-                                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500 font-body">
-                                            Who are you trying to reach?<span className="text-red-500">*</span>
-                                        </label>
+                    {/* Enquiry Reach Selection */}
+                    <div className="space-y-3">
+                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500 font-body">
+                            Who are you trying to reach?<span className="text-red-500">*</span>
+                        </label>
 
-                                        <div className="grid grid-cols-2 gap-3.5">
-                                            {[
-                                                { label: "Sales Enquiry", activeClass: "bg-[#F0F9FF]/50 border-[#0284C7] shadow-sm", defaultBorder: "border-[#0284C7]/15", hoverClass: "hover:border-[#0284C7]/35 hover:bg-[#F0F9FF]/10", dotClass: "border-[#0284C7]", innerDotClass: "bg-[#0284C7]" },
-                                                { label: "Project Enquiry", activeClass: "bg-[#F0FDF4]/50 border-[#2D6A4F] shadow-sm", defaultBorder: "border-[#2D6A4F]/15", hoverClass: "hover:border-[#2D6A4F]/35 hover:bg-[#F0FDF4]/10", dotClass: "border-[#2D6A4F]", innerDotClass: "bg-[#2D6A4F]" },
-                                                { label: "Partnerships", activeClass: "bg-[#FFF7ED]/50 border-[#EA580C] shadow-sm", defaultBorder: "border-[#EA580C]/15", hoverClass: "hover:border-[#EA580C]/35 hover:bg-[#FFF7ED]/10", dotClass: "border-[#EA580C]", innerDotClass: "bg-[#EA580C]" },
-                                                { label: "Support", activeClass: "bg-[#FFF5F5]/50 border-[#E11D48] shadow-sm", defaultBorder: "border-[#E11D48]/15", hoverClass: "hover:border-[#E11D48]/35 hover:bg-[#FFF5F5]/10", dotClass: "border-[#E11D48]", innerDotClass: "bg-[#E11D48]" },
-                                                { label: "Careers", activeClass: "bg-[#F5F3FF]/50 border-[#6366F1] shadow-sm", defaultBorder: "border-[#6366F1]/15", hoverClass: "hover:border-[#6366F1]/35 hover:bg-[#F5F3FF]/10", dotClass: "border-[#6366F1]", innerDotClass: "bg-[#6366F1]" },
-                                                { label: "Other", activeClass: "bg-[#F0FDFA]/50 border-[#0D9488] shadow-sm", defaultBorder: "border-[#0D9488]/15", hoverClass: "hover:border-[#0D9488]/35 hover:bg-[#F0FDFA]/10", dotClass: "border-[#0D9488]", innerDotClass: "bg-[#0D9488]" }
-                                            ].map((option) => {
-                                                const isSelected = formData.reachType === option.label;
-                                                return (
-                                                    <label
-                                                        key={option.label}
-                                                        className={`
+                        <div className="grid grid-cols-2 gap-3.5">
+                            {[
+                                { label: "Sales Enquiry", activeClass: "bg-[#F0F9FF]/50 border-[#0284C7] shadow-sm", defaultBorder: "border-[#0284C7]/15", hoverClass: "hover:border-[#0284C7]/35 hover:bg-[#F0F9FF]/10", dotClass: "border-[#0284C7]", innerDotClass: "bg-[#0284C7]" },
+                                { label: "Project Enquiry", activeClass: "bg-[#F0FDF4]/50 border-[#2D6A4F] shadow-sm", defaultBorder: "border-[#2D6A4F]/15", hoverClass: "hover:border-[#2D6A4F]/35 hover:bg-[#F0FDF4]/10", dotClass: "border-[#2D6A4F]", innerDotClass: "bg-[#2D6A4F]" },
+                                { label: "Partnerships", activeClass: "bg-[#FFF7ED]/50 border-[#EA580C] shadow-sm", defaultBorder: "border-[#EA580C]/15", hoverClass: "hover:border-[#EA580C]/35 hover:bg-[#FFF7ED]/10", dotClass: "border-[#EA580C]", innerDotClass: "bg-[#EA580C]" },
+                                { label: "Support", activeClass: "bg-[#FFF5F5]/50 border-[#E11D48] shadow-sm", defaultBorder: "border-[#E11D48]/15", hoverClass: "hover:border-[#E11D48]/35 hover:bg-[#FFF5F5]/10", dotClass: "border-[#E11D48]", innerDotClass: "bg-[#E11D48]" },
+                                { label: "Careers", activeClass: "bg-[#F5F3FF]/50 border-[#6366F1] shadow-sm", defaultBorder: "border-[#6366F1]/15", hoverClass: "hover:border-[#6366F1]/35 hover:bg-[#F5F3FF]/10", dotClass: "border-[#6366F1]", innerDotClass: "bg-[#6366F1]" },
+                                { label: "Other", activeClass: "bg-[#F0FDFA]/50 border-[#0D9488] shadow-sm", defaultBorder: "border-[#0D9488]/15", hoverClass: "hover:border-[#0D9488]/35 hover:bg-[#F0FDFA]/10", dotClass: "border-[#0D9488]", innerDotClass: "bg-[#0D9488]" }
+                            ].map((option) => {
+                                const isSelected = formData.reachType === option.label;
+                                return (
+                                    <label
+                                        key={option.label}
+                                        className={`
                                                             flex items-center gap-2 sm:gap-3 p-3 sm:p-3.5 rounded-2xl border-2 cursor-pointer transition-all duration-300
                                                             ${isSelected
-                                                                ? option.activeClass
-                                                                : `bg-[#FAFCFB] ${option.defaultBorder} ${option.hoverClass}`}
+                                                ? option.activeClass
+                                                : `bg-[#FAFCFB] ${option.defaultBorder} ${option.hoverClass}`}
                                                         `}
-                                                    >
-                                                        <input
-                                                            type="radio"
-                                                            name="reachType"
-                                                            value={option.label}
-                                                            checked={isSelected}
-                                                            onChange={handleChange}
-                                                            className="sr-only"
-                                                        />
-                                                        <div className={`
+                                    >
+                                        <input
+                                            type="radio"
+                                            name="reachType"
+                                            value={option.label}
+                                            checked={isSelected}
+                                            onChange={handleChange}
+                                            className="sr-only"
+                                        />
+                                        <div className={`
                                                             w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors
                                                             ${isSelected ? option.dotClass : 'border-slate-300'}
                                                         `}>
-                                                            {isSelected && <div className={`w-1.5 h-1.5 rounded-full ${option.innerDotClass}`} />}
-                                                        </div>
-                                                        <span className={`text-xs font-semibold ${isSelected ? 'text-gray-950 font-bold' : 'text-slate-600'}`}>
-                                                            {option.label}
-                                                        </span>
-                                                    </label>
-                                                );
-                                            })}
+                                            {isSelected && <div className={`w-1.5 h-1.5 rounded-full ${option.innerDotClass}`} />}
                                         </div>
-                                    </div>
-
-                                    {/* SVC-01 3A Optional Website Development Fields (above projectDetails) */}
-                                    {isWebsiteDev && (
-                                        <div className="rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/70 p-4 sm:p-5 space-y-4">
-                                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                                <span className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
-                                                    Optional website project details
-                                                </span>
-                                                {brief?.existingWebsite && (
-                                                    <span className="text-[11px] font-medium text-[#1B4332]">
-                                                        Existing website: {brief.existingWebsite}
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                                                <InputGroup
-                                                    label="Website Type"
-                                                    name="websiteType"
-                                                    value={websiteType}
-                                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setWebsiteType(e.target.value)}
-                                                    placeholder="e.g. B2B Ordering Portal"
-                                                    required={false}
-                                                />
-                                                <InputGroup
-                                                    label="Existing Website URL"
-                                                    name="existingWebsiteUrl"
-                                                    value={existingWebsiteUrl}
-                                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setExistingWebsiteUrl(e.target.value)}
-                                                    placeholder={brief?.existingWebsite === 'No' ? 'No existing website (optional)' : 'https://example.com'}
-                                                    required={false}
-                                                />
-                                                <InputGroup
-                                                    label="Business Location"
-                                                    name="businessLocation"
-                                                    value={businessLocation}
-                                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setBusinessLocation(e.target.value)}
-                                                    placeholder="e.g. Gurgaon"
-                                                    required={false}
-                                                />
-                                                <InputGroup
-                                                    label="Preferred Launch Period"
-                                                    name="preferredLaunchPeriod"
-                                                    value={preferredLaunchPeriod}
-                                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPreferredLaunchPeriod(e.target.value)}
-                                                    placeholder="e.g. Next 2 months"
-                                                    required={false}
-                                                />
-                                            </div>
-                                            <InputGroup
-                                                label="Required Features"
-                                                name="requiredFeatures"
-                                                value={requiredFeatures}
-                                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRequiredFeatures(e.target.value)}
-                                                placeholder="e.g. Product Catalogue, Online Payments, CRM Integration"
-                                                required={false}
-                                            />
-                                        </div>
-                                    )}
-
-                                    {/* SVC-05 2A Optional AI Consulting Selection (above projectDetails) */}
-                                    {isAiConsulting && (
-                                        <div className="rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/70 p-4 sm:p-5 space-y-3">
-                                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                                <span className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
-                                                    AI consulting focus (optional)
-                                                </span>
-                                                {consultingOption && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setConsultingOption('')}
-                                                        className="text-[11px] font-semibold text-[#2D6A4F] underline hover:text-[#1B4332]"
-                                                    >
-                                                        Clear selection
-                                                    </button>
-                                                )}
-                                            </div>
-                                            <div className="flex flex-wrap gap-2" role="group" aria-label="AI consulting focus options">
-                                                {CONSULTING_SERVICE_OPTIONS.map((opt) => {
-                                                    const selected = consultingOption === opt;
-                                                    return (
-                                                        <button
-                                                            key={opt}
-                                                            type="button"
-                                                            aria-pressed={selected}
-                                                            onClick={() => setConsultingOption((prev) => (prev === opt ? '' : opt))}
-                                                            className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
-                                                                selected
-                                                                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
-                                                                    : 'bg-white text-gray-700 border-gray-200 hover:border-[#2D6A4F]/50'
-                                                            }`}
-                                                        >
-                                                            {opt}
-                                                        </button>
-                                                    );
-                                                })}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {/* Message Textarea */}
-                                    <div className="space-y-2">
-                                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500 font-body">
-                                            Please provide details regarding your enquiry.<span className="text-red-500">*</span>
-                                        </label>
-                                        <textarea
-                                            name="projectDetails"
-                                            value={formData.projectDetails}
-                                            onChange={handleChange}
-                                            rows={4}
-                                            required
-                                            placeholder="Tell us a bit more about what you're looking for..."
-                                            className="w-full px-4 py-3.5 rounded-2xl outline-none border transition-all duration-300 resize-none text-sm bg-white border-gray-200 focus:border-[#2D6A4F] focus:ring-4 focus:ring-[#E8F5EE]/50 text-gray-900 placeholder-slate-400"
-                                        />
-                                    </div>
-
-                                    {/* Privacy Agreement Text */}
-                                    <p className="text-xs text-slate-400 leading-relaxed">
-                                        By submitting this form, your information will be processed securely and in strict accordance with our{' '}
-                                        <Link to="/privacy-policy" className="underline hover:text-[#2D6A4F] text-slate-500 font-medium transition-colors">
-                                            Privacy Policy
-                                        </Link>.
-                                    </p>
-
-                                    {/* Error Display */}
-                                    {error && (
-                                        <motion.div
-                                            initial={{ opacity: 0, y: 10 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold"
-                                        >
-                                            {error}
-                                        </motion.div>
-                                    )}
-
-                                    {/* Submit Button */}
-                                    <button
-                                        type="submit"
-                                        disabled={isSubmitting}
-                                        className="group w-full py-4 rounded-2xl font-medium text-sm text-white shadow-lg shadow-[#2D6A4F]/10 bg-[#2D6A4F] hover:bg-[#1B4332] transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden"
-                                    >
-                                        <FlipText>
-                                            {isSubmitting ? (
-                                                <>
-                                                    <Loader2 className="w-4 h-4 animate-spin" /> Sending Message...
-                                                </>
-                                            ) : (
-                                                <>
-                                                    Send Message <Send className="w-4 h-4" />
-                                                </>
-                                            )}
-                                        </FlipText>
-                                    </button>
-
-                                </form>
-                            ) : (
-                                <motion.div
-                                    initial={{ opacity: 0, scale: 0.95 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    className="py-16 flex flex-col items-center text-center"
-                                >
-                                    <div className="w-20 h-20 rounded-full bg-[#E8F5EE] border border-[#2D6A4F]/20 flex items-center justify-center mb-6">
-                                        <Check className="w-9 h-9 text-[#2D6A4F]" />
-                                    </div>
-                                    <h2 className="text-2xl font-serif font-bold text-gray-900">Message Sent!</h2>
-                                    <p className="text-slate-500 text-sm max-w-xs mt-2.5">
-                                        Thanks for reaching out! We have received your inquiry and will get back to you within 24 hours.
-                                    </p>
-                                    <button
-                                        onClick={() => setIsSuccess(false)}
-                                        className="mt-8 px-6 py-2.5 rounded-xl text-xs font-bold bg-[#E8F5EE] border border-[#2D6A4F]/15 text-[#2D6A4F] hover:bg-[#2D6A4F] hover:text-white transition-all flex items-center gap-1.5 cursor-pointer"
-                                    >
-                                        Send another message <ArrowRight className="w-3.5 h-3.5" />
-                                    </button>
-                                </motion.div>
-                            )}
+                                        <span className={`text-xs font-semibold ${isSelected ? 'text-gray-950 font-bold' : 'text-slate-600'}`}>
+                                            {option.label}
+                                        </span>
+                                    </label>
+                                );
+                            })}
                         </div>
+                    </div>
+
+                    {/* SVC-01 3A Optional Website Development Fields (above projectDetails) */}
+                    {isWebsiteDev && (
+                        <div className="rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/70 p-4 sm:p-5 space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
+                                    Optional website project details
+                                </span>
+                                {brief?.existingWebsite && (
+                                    <span className="text-[11px] font-medium text-[#1B4332]">
+                                        Existing website: {brief.existingWebsite}
+                                    </span>
+                                )}
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <InputGroup
+                                    label="Website Type"
+                                    name="websiteType"
+                                    value={websiteType}
+                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setWebsiteType(e.target.value)}
+                                    placeholder="e.g. B2B Ordering Portal"
+                                    required={false}
+                                />
+                                <InputGroup
+                                    label="Existing Website URL"
+                                    name="existingWebsiteUrl"
+                                    value={existingWebsiteUrl}
+                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setExistingWebsiteUrl(e.target.value)}
+                                    placeholder={brief?.existingWebsite === 'No' ? 'No existing website (optional)' : 'https://example.com'}
+                                    required={false}
+                                />
+                                <InputGroup
+                                    label="Business Location"
+                                    name="businessLocation"
+                                    value={businessLocation}
+                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setBusinessLocation(e.target.value)}
+                                    placeholder="e.g. Gurgaon"
+                                    required={false}
+                                />
+                                <InputGroup
+                                    label="Preferred Launch Period"
+                                    name="preferredLaunchPeriod"
+                                    value={preferredLaunchPeriod}
+                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPreferredLaunchPeriod(e.target.value)}
+                                    placeholder="e.g. Next 2 months"
+                                    required={false}
+                                />
+                            </div>
+                            <InputGroup
+                                label="Required Features"
+                                name="requiredFeatures"
+                                value={requiredFeatures}
+                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRequiredFeatures(e.target.value)}
+                                placeholder="e.g. Product Catalogue, Online Payments, CRM Integration"
+                                required={false}
+                            />
+                        </div>
+                    )}
+
+                    {/* SVC-05 2A Optional AI Consulting Selection (above projectDetails) */}
+                    {isAiConsulting && (
+                        <div className="rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/70 p-4 sm:p-5 space-y-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
+                                    AI consulting focus (optional)
+                                </span>
+                                {consultingOption && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setConsultingOption('')}
+                                        className="text-[11px] font-semibold text-[#2D6A4F] underline hover:text-[#1B4332]"
+                                    >
+                                        Clear selection
+                                    </button>
+                                )}
+                            </div>
+                            <div className="flex flex-wrap gap-2" role="group" aria-label="AI consulting focus options">
+                                {CONSULTING_SERVICE_OPTIONS.map((opt) => {
+                                    const selected = consultingOption === opt;
+                                    return (
+                                        <button
+                                            key={opt}
+                                            type="button"
+                                            aria-pressed={selected}
+                                            onClick={() => setConsultingOption((prev) => (prev === opt ? '' : opt))}
+                                            className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${selected
+                                                ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                : 'bg-white text-gray-700 border-gray-200 hover:border-[#2D6A4F]/50'
+                                                }`}
+                                        >
+                                            {opt}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Message Textarea */}
+                    <div className="space-y-2">
+                        <label className="text-xs font-bold uppercase tracking-wider text-slate-500 font-body">
+                            Please provide details regarding your enquiry.<span className="text-red-500">*</span>
+                        </label>
+                        <textarea
+                            name="projectDetails"
+                            value={formData.projectDetails}
+                            onChange={handleChange}
+                            rows={4}
+                            required
+                            placeholder="Tell us a bit more about what you're looking for..."
+                            className="w-full px-4 py-3.5 rounded-2xl outline-none border transition-all duration-300 resize-none text-sm bg-white border-gray-200 focus:border-[#2D6A4F] focus:ring-4 focus:ring-[#E8F5EE]/50 text-gray-900 placeholder-slate-400"
+                        />
+                    </div>
+
+                    {/* Privacy Agreement Text */}
+                    <p className="text-xs text-slate-400 leading-relaxed">
+                        By submitting this form, your information will be processed securely and in strict accordance with our{' '}
+                        <Link to="/privacy-policy" className="underline hover:text-[#2D6A4F] text-slate-500 font-medium transition-colors">
+                            Privacy Policy
+                        </Link>.
+                    </p>
+
+                    {/* Error Display */}
+                    {error && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold"
+                        >
+                            {error}
+                        </motion.div>
+                    )}
+
+                    {/* Submit Button */}
+                    <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="group w-full py-4 rounded-2xl font-medium text-sm text-white shadow-lg shadow-[#2D6A4F]/10 bg-[#2D6A4F] hover:bg-[#1B4332] transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden"
+                    >
+                        <FlipText>
+                            {isSubmitting ? (
+                                <>
+                                    <Loader2 className="w-4 h-4 animate-spin" /> Sending Message...
+                                </>
+                            ) : (
+                                <>
+                                    Send Message <Send className="w-4 h-4" />
+                                </>
+                            )}
+                        </FlipText>
+                    </button>
+
+                </form>
+            ) : (
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="py-16 flex flex-col items-center text-center"
+                >
+                    <div className="w-20 h-20 rounded-full bg-[#E8F5EE] border border-[#2D6A4F]/20 flex items-center justify-center mb-6">
+                        <Check className="w-9 h-9 text-[#2D6A4F]" />
+                    </div>
+                    <h2 className="text-2xl font-serif font-bold text-gray-900">Message Sent!</h2>
+                    <p className="text-slate-500 text-sm max-w-xs mt-2.5">
+                        Thanks for reaching out! We have received your inquiry and will get back to you within 24 hours.
+                    </p>
+                    <button
+                        onClick={() => setIsSuccess(false)}
+                        className="mt-8 px-6 py-2.5 rounded-xl text-xs font-bold bg-[#E8F5EE] border border-[#2D6A4F]/15 text-[#2D6A4F] hover:bg-[#2D6A4F] hover:text-white transition-all flex items-center gap-1.5 cursor-pointer"
+                    >
+                        Send another message <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                </motion.div>
+            )}
+        </div>
     );
 };
 
