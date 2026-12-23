@@ -6,22 +6,18 @@ import SEO from '../components/seo/SEO';
 import { trackEvent } from '../utils/analytics';
 import FlipText from '../components/ui/FlipText';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
-import SmartEnquiryForm, { type SmartServiceId, type WebsiteBriefPrefill } from '../components/common/SmartEnquiryForm';
+import SmartEnquiryForm from '../components/common/SmartEnquiryForm';
+import {
+    normalizeSmartServiceId,
+    type CanonicalSmartServiceId,
+    type SmartServiceId,
+    type WebsiteBriefPrefill,
+} from '../components/smart-enquiry/serviceMap';
 
 interface ContactLocationState {
     smartEnquiryService?: SmartServiceId;
     websiteBrief?: WebsiteBriefPrefill;
 }
-
-const VALID_SMART_SERVICES: ReadonlySet<string> = new Set<SmartServiceId>([
-    'website-development',
-    'seo-geo-aeo',
-    'custom-software',
-    'llm-training',
-    'ai-consulting',
-    'ai-agents',
-    'llm-evaluation-rlhf',
-]);
 
 const CONSULTING_SERVICE_OPTIONS = [
     'AI Opportunity Assessment',
@@ -39,16 +35,13 @@ const ContactPage = () => {
     const isWebsiteDev = serviceParam === 'website-development';
     const isAiConsulting = serviceParam === 'ai-consulting';
 
-    const resolvedSmartService: SmartServiceId | undefined =
-        serviceParam && VALID_SMART_SERVICES.has(serviceParam)
-            ? (serviceParam as SmartServiceId)
-            : locationState?.smartEnquiryService && VALID_SMART_SERVICES.has(locationState.smartEnquiryService)
-            ? locationState.smartEnquiryService
-            : undefined;
+    const resolvedSmartService: CanonicalSmartServiceId | undefined =
+        normalizeSmartServiceId(serviceParam) ||
+        normalizeSmartServiceId(locationState?.smartEnquiryService);
 
     const brief = resolvedSmartService === 'website-development' ? locationState?.websiteBrief : undefined;
 
-    const formContextKey = `${resolvedSmartService || serviceParam || 'default'}:${location.key}:${brief ? JSON.stringify(brief) : ''}`;
+    const formContextKey = `${serviceParam || 'default'}:${location.key}:${brief ? JSON.stringify(brief) : ''}`;
 
     const localBusinessSchema = JSON.stringify([
         {
@@ -145,7 +138,7 @@ const ContactPage = () => {
                         initial={{ opacity: 0, x: -30 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ duration: 0.6 }}
-                        className={`space-y-6 sm:space-y-8 lg:sticky lg:top-28 ${resolvedSmartService ? 'lg:col-span-5' : ''}`}
+                        className={`space-y-6 sm:space-y-8 lg:sticky lg:top-28 ${resolvedSmartService ? 'lg:col-span-4' : ''}`}
                     >
                         <div>
                             {/* Badge */}
@@ -321,11 +314,10 @@ const ContactPage = () => {
                         initial={{ opacity: 0, scale: 0.96 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.6, delay: 0.2 }}
-                        className={resolvedSmartService ? 'lg:col-span-7' : ''}
+                        className={resolvedSmartService ? 'lg:col-span-8' : ''}
                     >
                         {resolvedSmartService ? (
                             <SmartEnquiryForm
-                                key={formContextKey}
                                 initialService={resolvedSmartService}
                                 initialWebsiteBrief={brief}
                             />

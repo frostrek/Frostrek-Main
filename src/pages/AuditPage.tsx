@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
     Clock,
@@ -108,8 +108,12 @@ interface AuditLocationState {
 
 export default function AuditPage() {
     const location = useLocation();
+    const [searchParams] = useSearchParams();
     const locationState = location.state as AuditLocationState | null;
-    const initialAuditReviewType = locationState?.auditReviewType;
+    const initialAuditReviewType =
+        searchParams.get('review') === 'shopify'
+            ? 'Shopify store'
+            : locationState?.auditReviewType;
 
     return (
         <article className="min-h-screen bg-brand-light-bg pt-28 pb-20 relative overflow-hidden font-body text-primary">
@@ -149,7 +153,7 @@ export default function AuditPage() {
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
                     {/* Left: What You Get */}
-                    <div className="lg:col-span-5 space-y-6">
+                    <div className="lg:col-span-4 space-y-6">
                         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm">
                             <h2 className="font-serif text-2xl text-[#2D6A4F] font-bold mb-3">
                                 What You Get in Your Preliminary Review
@@ -205,11 +209,10 @@ export default function AuditPage() {
                     </div>
 
                     {/* Right: Shared Smart Enquiry Form (SEO, GEO & AEO preselected) */}
-                    <div className="lg:col-span-7">
+                    <div className="lg:col-span-8">
                         <div className="lg:sticky lg:top-28">
                             <SmartEnquiryForm
-                                key={`audit:${location.key}:${initialAuditReviewType || ''}`}
-                                initialService="seo-geo-aeo"
+                                initialService="ai-visibility"
                                 initialAuditReviewType={initialAuditReviewType}
                             />
                         </div>
