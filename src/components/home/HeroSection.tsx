@@ -30,10 +30,7 @@ const HeroSection = () => {
         <div className="flex flex-col lg:flex-row items-center justify-between w-full gap-12 lg:gap-8">
           {/* Left Side: Heading */}
           <div className="flex flex-col items-start text-left lg:w-[55%] shrink-0 hero-fade-in">
-            <p
-              className="uppercase tracking-[0.14em] text-[#2D6A4F] text-base sm:text-lg md:text-xl mb-3 relative z-10 [text-shadow:_0_0_14px_#ffffff]"
-              style={{ fontFamily: "'Oswald', sans-serif", fontWeight: 500 }}
-            >
+            <p className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-badge-bg text-[#2D6A4F] text-xs sm:text-sm font-bold tracking-wide mb-4 border border-[#c4e0d4]/60 relative z-10">
               Time is money. Save both.
             </p>
 
@@ -41,10 +38,10 @@ const HeroSection = () => {
               className="text-4xl sm:text-5xl md:text-[58px] lg:text-[60px] xl:text-[70px] leading-[0.98] drop-shadow-[0_4px_10px_rgba(255,255,255,1)] [text-shadow:_0_0_20px_#ffffff,_0_0_40px_#ffffff] uppercase tracking-tight text-black relative z-10"
               style={{ fontFamily: "'Oswald', sans-serif", fontWeight: 500 }}
             >
-              AI Development and Custom Software Solutions for Businesses
+              AI Development, Automation &amp; Custom Software Solutions
             </h1>
 
-            <p className="mt-5 md:mt-7 text-gray-800 text-base sm:text-lg md:text-[20px] max-w-xl leading-relaxed relative z-10 font-medium [text-shadow:_0_0_10px_#ffffff,_0_0_20px_#ffffff] pointer-events-auto" style={{ animationDelay: '0.2s', fontFamily: "'Quicksand', sans-serif" }}>
+            <p className="mt-5 md:mt-7 text-gray-800 text-base sm:text-lg md:text-[19px] max-w-xl leading-relaxed relative z-10 font-medium [text-shadow:_0_0_10px_#ffffff,_0_0_20px_#ffffff] pointer-events-auto" style={{ animationDelay: '0.2s', fontFamily: "'Quicksand', sans-serif" }}>
               Based in Gurugram (Gurgaon), India, Frostrek AI helps businesses{' '}
               <Link
                 to="/solutions/ai-agents"
@@ -52,7 +49,7 @@ const HeroSection = () => {
               >
                 build AI agents
               </Link>
-              , automate workflows, develop custom software and improve digital visibility. Our services include AI consulting, website development, LLM training, human evaluation and SEO, GEO &amp; AEO.
+              , automate workflows and develop custom software. We also provide AI consulting, website and ecommerce development, LLM training, human evaluation and RLHF, and SEO, GEO &amp; AEO services for businesses in India and worldwide.
             </p>
           </div>
 
