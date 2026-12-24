@@ -528,6 +528,88 @@ const LLMModelTrainingPage = () => {
                 </div>
             </section>
 
+            {/* ═══════ SECTION 2.6 — EXISTING BUSINESS DATA FOR LLM FINE-TUNING (SVC-04 Enterprise training data 1A) ═══════ */}
+            <section aria-label="Can Your Existing Business Data Be Used for LLM Fine-Tuning?" className="py-16 lg:py-20 bg-[#FAFCFB] relative z-10 border-t border-gray-100">
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl space-y-8">
+                    <div className="max-w-3xl space-y-3">
+                        <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-[#2D6A4F] font-bold">
+                            Can Your Existing Business Data Be Used for LLM Fine-Tuning?
+                        </h2>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            Existing customer support conversations, internal documentation and approved feedback records can help create task-specific training examples when the necessary permissions and data safeguards are in place.
+                        </p>
+                    </div>
+
+                    <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-xs">
+                        <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr className="bg-[#F4FAF7] border-b border-gray-200">
+                                    <th scope="col" className="px-4 py-3 font-bold text-[#2D6A4F] w-[42%]">Existing business data</th>
+                                    <th scope="col" className="px-4 py-3 font-bold text-[#2D6A4F]">Potential training output</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100 text-gray-700">
+                                <tr>
+                                    <td className="px-4 py-3 font-medium text-gray-900">Customer support tickets</td>
+                                    <td className="px-4 py-3">Instruction and reference-answer pairs</td>
+                                </tr>
+                                <tr>
+                                    <td className="px-4 py-3 font-medium text-gray-900">Approved customer feedback</td>
+                                    <td className="px-4 py-3">Response preference examples</td>
+                                </tr>
+                                <tr>
+                                    <td className="px-4 py-3 font-medium text-gray-900">Internal knowledge documents</td>
+                                    <td className="px-4 py-3">Domain-specific question-and-answer datasets</td>
+                                </tr>
+                                <tr>
+                                    <td className="px-4 py-3 font-medium text-gray-900">Corrected AI responses</td>
+                                    <td className="px-4 py-3">Examples of preferred model behaviour</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div className="rounded-2xl border border-[#C8E6DA] bg-white p-5 sm:p-7 shadow-xs space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
+                            <h3 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                Illustrative Training Data Example
+                            </h3>
+                            <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                Synthetic example. No real customer information is used.
+                            </span>
+                        </div>
+
+                        <dl className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                            <div className="rounded-xl bg-[#FAFCFB] border border-gray-200 p-3.5 md:col-span-2">
+                                <dt className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1">Customer request</dt>
+                                <dd className="text-gray-900 font-medium">My order has been delayed. Can you confirm when it will arrive?</dd>
+                            </div>
+                            <div className="rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] p-3.5">
+                                <dt className="text-[11px] font-bold uppercase tracking-wider text-[#166534] mb-1">Preferred response</dt>
+                                <dd className="text-gray-800">Please share your order reference so I can check the latest available delivery information.</dd>
+                            </div>
+                            <div className="rounded-xl bg-red-50/60 border border-red-200 p-3.5">
+                                <dt className="text-[11px] font-bold uppercase tracking-wider text-red-700 mb-1">Rejected response</dt>
+                                <dd className="text-gray-800">Your order will definitely arrive tomorrow.</dd>
+                            </div>
+                            <div className="rounded-xl bg-[#FAFCFB] border border-gray-200 p-3.5 md:col-span-2">
+                                <dt className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1">Review reason</dt>
+                                <dd className="text-gray-700">The preferred response avoids an unsupported delivery promise and requests the information needed to verify the order.</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div>
+                        <Link
+                            to="/contact?service=llm-model-training"
+                            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-medium hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
+                        >
+                            Discuss Your Training Data Requirements <ArrowRight className="w-4 h-4" />
+                        </Link>
+                    </div>
+                </div>
+            </section>
+
             {/* ═══════ SECTION 2.4 — AI TRAINING DELIVERY CAPABILITIES (SVC-04) ═══════ */}
             <section aria-label="AI Training Delivery Capabilities" className="py-16 lg:py-20 bg-white relative z-10 border-t border-gray-100">
                 <div className="container mx-auto px-4 md:px-6 max-w-6xl space-y-10">

@@ -30,15 +30,21 @@ const HeroSection = () => {
         <div className="flex flex-col lg:flex-row items-center justify-between w-full gap-12 lg:gap-8">
           {/* Left Side: Heading */}
           <div className="flex flex-col items-start text-left lg:w-[55%] shrink-0 hero-fade-in">
-            <p className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-badge-bg text-brand-badge-text text-xs sm:text-sm font-bold tracking-wide mb-4 border border-[#c4e0d4]/60 relative z-10">
+            <p
+              className="uppercase tracking-[0.14em] text-[#2D6A4F] text-base sm:text-lg md:text-xl mb-3 relative z-10 [text-shadow:_0_0_14px_#ffffff]"
+              style={{ fontFamily: "'Oswald', sans-serif", fontWeight: 500 }}
+            >
               Time is money. Save both.
             </p>
 
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[50px] xl:text-[56px] leading-[1.08] drop-shadow-[0_4px_10px_rgba(255,255,255,1)] [text-shadow:_0_0_20px_#ffffff,_0_0_40px_#ffffff] tracking-tight text-black font-serif font-bold relative z-10">
+            <h1
+              className="text-4xl sm:text-5xl md:text-[58px] lg:text-[60px] xl:text-[70px] leading-[0.98] drop-shadow-[0_4px_10px_rgba(255,255,255,1)] [text-shadow:_0_0_20px_#ffffff,_0_0_40px_#ffffff] uppercase tracking-tight text-black relative z-10"
+              style={{ fontFamily: "'Oswald', sans-serif", fontWeight: 500 }}
+            >
               AI Development and Custom Software Solutions for Businesses
             </h1>
 
-            <p className="mt-5 md:mt-6 text-gray-800 text-base sm:text-lg md:text-xl max-w-xl leading-relaxed relative z-10 font-medium [text-shadow:_0_0_10px_#ffffff,_0_0_20px_#ffffff] pointer-events-auto" style={{ animationDelay: '0.2s', fontFamily: "'Quicksand', sans-serif" }}>
+            <p className="mt-5 md:mt-7 text-gray-800 text-base sm:text-lg md:text-[20px] max-w-xl leading-relaxed relative z-10 font-medium [text-shadow:_0_0_10px_#ffffff,_0_0_20px_#ffffff] pointer-events-auto" style={{ animationDelay: '0.2s', fontFamily: "'Quicksand', sans-serif" }}>
               Based in Gurugram (Gurgaon), India, Frostrek AI helps businesses{' '}
               <Link
                 to="/solutions/ai-agents"

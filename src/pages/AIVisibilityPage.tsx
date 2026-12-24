@@ -1687,6 +1687,61 @@ export default function AIVisibilityPage() {
                 </div>
             </section>
 
+            {/* ────────────────────── SECTION 10.5 ── AEO FOR SERVICE BUSINESSES (SVC-02 Zero-click review 1A) ────────────────────── */}
+            <section aria-label="How Can AEO Help a Service Business Get Found in AI Search?" className="py-16 relative z-10 bg-white border-t border-gray-100">
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl space-y-6">
+                    <div className="max-w-3xl space-y-3">
+                        <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-[#2D6A4F] font-bold">
+                            How Can AEO Help a Service Business Get Found in AI Search?
+                        </h2>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            Whether you run a real estate agency, a consulting firm or a software company, potential customers often ask specific questions before contacting a provider.
+                        </p>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            Frostrek helps service businesses identify these questions, improve their existing service pages and structure clear answers supported by verified business information.
+                        </p>
+                    </div>
+
+                    <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-xs">
+                        <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr className="bg-[#F4FAF7] border-b border-gray-200">
+                                    <th scope="col" className="px-4 py-3 font-bold text-[#2D6A4F] w-[45%]">Example buyer question</th>
+                                    <th scope="col" className="px-4 py-3 font-bold text-[#2D6A4F]">What we would improve</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100 text-gray-700">
+                                <tr>
+                                    <td className="px-4 py-3 font-medium text-gray-900">Which company develops custom software in Gurgaon?</td>
+                                    <td className="px-4 py-3">Service expertise, location details and relevant project examples.</td>
+                                </tr>
+                                <tr>
+                                    <td className="px-4 py-3 font-medium text-gray-900">How much does a business website cost?</td>
+                                    <td className="px-4 py-3">Pricing factors, project scope and enquiry options.</td>
+                                </tr>
+                                <tr>
+                                    <td className="px-4 py-3 font-medium text-gray-900">Which AI agent provider integrates with my CRM?</td>
+                                    <td className="px-4 py-3">Supported integrations, workflow examples and implementation requirements.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-gray-500 italic">
+                        We review whether these improvements help your business appear in relevant search results and AI-generated answers. Rankings and citations cannot be guaranteed.
+                    </p>
+
+                    <div>
+                        <Link
+                            to="/audit"
+                            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-medium hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
+                        >
+                            Request an AI Visibility Audit <ArrowRight className="w-4 h-4" />
+                        </Link>
+                    </div>
+                </div>
+            </section>
+
             {/* ────────────────────── SECTION 11 ── INTERACTIVE 26 FAQS (Tab 5) ────────────────────── */}
             <section
                 ref={faqRef}

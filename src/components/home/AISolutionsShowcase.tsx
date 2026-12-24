@@ -23,6 +23,7 @@ interface Solution {
     description: string;
     icon: any;
     demo: SolutionDemo;
+    contextualNote?: 'ai-visibility' | 'llm-training-data';
     features: string[];
     link: string;
     gradient: string;
@@ -40,6 +41,7 @@ const SOLUTIONS: Solution[] = [
         description: 'Practical search optimisation combining technical SEO, clear answer-focused content (AEO), and generative engine presence (GEO). Improve your brand\'s discoverability, answer clarity, and citation opportunities.',
         icon: "/optimized/ai-agents-red.webp",
         demo: { type: 'chat' },
+        contextualNote: 'ai-visibility',
         features: [
             'Technical SEO, crawlability & Core Web Vitals',
             'Answer-first content & structured schema markup',
@@ -82,6 +84,7 @@ const SOLUTIONS: Solution[] = [
         description: 'Accelerate your AI initiatives with our end-to-end data services. From data annotation and RLHF to model evaluation, we provide the high-quality datasets and human feedback needed to train, fine-tune, and align your Large Language Models.',
         icon: "/optimized/data-analytics-blue.webp",
         demo: { type: 'llm' },
+        contextualNote: 'llm-training-data',
         features: [
             'Data Annotation: Precise labeling for computer vision and NLP',
             'RLHF: Human feedback to align model behavior with human intent',
@@ -104,7 +107,7 @@ const SOLUTIONS: Solution[] = [
         icon: "/optimized/ai-agents-red.webp",
         demo: { type: 'chat' },
         features: [
-            'Natural language understanding with 98% accuracy',
+            'Natural language understanding for customer enquiries and business workflows.',
             'Multi-turn conversation memory',
             'Seamless handoff to human agents',
             'Custom personality & brand voice'
@@ -353,7 +356,7 @@ const LLMDemo = () => {
             </div>
             <div className="text-center z-10">
                 <div className="text-sm font-bold text-black mb-1">Model Aligned</div>
-                <div className="text-3xl font-black font-mono tracking-tight mb-2">99.8% <span className="text-sm">ACCURACY</span></div>
+                <div className="text-lg sm:text-xl font-serif font-bold text-[#2D6A4F] tracking-tight mb-2 px-2">Multi-Stage Quality Review</div>
                 <div className="text-[11px] text-gray-500 bg-white px-3 py-1.5 rounded-lg shadow-sm border border-gray-100 inline-block font-medium">RLHF Pipeline Active</div>
             </div>
         </div>
@@ -369,6 +372,47 @@ const DemoComponent = ({ type }: { type: SolutionDemo['type'] }) => {
         case 'multivendor': return <MultivendorDemo />;
         case 'llm': return <LLMDemo />;
     }
+};
+
+const ContextualPanelParagraph = ({ note, className = '' }: { note?: Solution['contextualNote']; className?: string }) => {
+    if (note === 'llm-training-data') {
+        return (
+            <p className={`text-gray-600 leading-relaxed ${className}`}>
+                Need training data for your model or an independent review of its responses? Explore our{' '}
+                <Link
+                    to="/solutions/llm-model-training"
+                    className="font-semibold text-[#2D6A4F] underline underline-offset-2 hover:text-[#1B4332] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] rounded-xs"
+                >
+                    LLM training and fine-tuning services
+                </Link>{' '}
+                or{' '}
+                <Link
+                    to="/solutions/llm-evaluation-rlhf"
+                    className="font-semibold text-[#2D6A4F] underline underline-offset-2 hover:text-[#1B4332] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] rounded-xs"
+                >
+                    LLM evaluation and RLHF services
+                </Link>
+                .
+            </p>
+        );
+    }
+
+    if (note === 'ai-visibility') {
+        return (
+            <p className={`text-gray-600 leading-relaxed ${className}`}>
+                Want to know why competitors appear in Google Search and AI-generated answers while your business is overlooked? Explore our{' '}
+                <Link
+                    to="/solutions/ai-visibility"
+                    className="font-semibold text-[#2D6A4F] underline underline-offset-2 hover:text-[#1B4332] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] rounded-xs"
+                >
+                    SEO and AI search visibility services
+                </Link>{' '}
+                to identify content, technical and citation gaps.
+            </p>
+        );
+    }
+
+    return null;
 };
 
 const AISolutionsShowcase = () => {
@@ -508,10 +552,11 @@ const AISolutionsShowcase = () => {
                         </div>
 
                         <div ref={contentRef} className="rounded-3xl border border-[#E6EFE6] shadow-[0_20px_50px_rgba(45,106,79,0.05)] bg-white overflow-hidden">
-                            <div className="p-5 border-b border-[#E6EFE6]">
+                            <div className="p-5 border-b border-[#E6EFE6] space-y-2.5">
                                 <p className="text-sm leading-relaxed text-gray-600">
                                     {activeSolution.description}
                                 </p>
+                                <ContextualPanelParagraph note={activeSolution.contextualNote} className="text-xs sm:text-sm" />
                             </div>
                             <div className="p-5 bg-gray-50/50">
                                 <DemoComponent type={activeSolution.demo.type} />
@@ -610,6 +655,7 @@ const AISolutionsShowcase = () => {
                                             <p className="text-base text-gray-600 leading-relaxed">
                                                 {activeSolution.description}
                                             </p>
+                                            <ContextualPanelParagraph note={activeSolution.contextualNote} className="text-sm mt-3" />
                                         </div>
                                     </div>
                                 </div>

@@ -703,6 +703,14 @@ export default function AIConsultingPage() {
                             <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
                                 You can choose to implement the roadmap internally or discuss further development support with Frostrek AI.
                             </p>
+                            <div className="pt-1">
+                                <Link
+                                    to="/contact?service=ai-consulting"
+                                    className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#2D6A4F] hover:text-[#1B4332] underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2 rounded-xs"
+                                >
+                                    Discuss Your AI Roadmap <ArrowRight className="w-3.5 h-3.5" />
+                                </Link>
+                            </div>
                         </div>
 
                         {/* Primary & Secondary CTAs */}

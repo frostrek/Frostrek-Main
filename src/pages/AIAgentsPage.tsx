@@ -900,6 +900,66 @@ export default function AIAgentsPage() {
                 </div>
             </section>
 
+            {/* ═══════ SECTION 3.25 — AUTOMATION VS AI AGENT (SVC-06 Zero-click review 2A) ═══════ */}
+            <section aria-label="Does Your Business Need Automation or an AI Agent?" className="py-16 lg:py-20 bg-[#FAFCFB] relative z-10 border-t border-gray-100">
+                <div className="container mx-auto px-4 md:px-6 max-w-5xl space-y-6">
+                    <div className="max-w-3xl space-y-3">
+                        <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-[#2D6A4F] font-bold">
+                            Does Your Business Need Automation or an AI Agent?
+                        </h2>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                            Some business processes follow fixed rules. Others require understanding customer requests, checking information and deciding what to do next. The right approach depends on your workflow.
+                        </p>
+                    </div>
+
+                    <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-xs">
+                        <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr className="bg-[#F4FAF7] border-b border-gray-200">
+                                    <th scope="col" className="px-4 py-3 font-bold text-[#2D6A4F] w-[58%]">Business requirement</th>
+                                    <th scope="col" className="px-4 py-3 font-bold text-[#2D6A4F]">Recommended approach</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100 text-gray-700">
+                                <tr>
+                                    <td className="px-4 py-3 font-medium text-gray-900">Send an invoice reminder on a fixed date</td>
+                                    <td className="px-4 py-3">Rule-based automation</td>
+                                </tr>
+                                <tr>
+                                    <td className="px-4 py-3 font-medium text-gray-900">Transfer website enquiries into a CRM</td>
+                                    <td className="px-4 py-3">Workflow automation</td>
+                                </tr>
+                                <tr>
+                                    <td className="px-4 py-3 font-medium text-gray-900">Understand customer questions and retrieve order information</td>
+                                    <td className="px-4 py-3">AI agent</td>
+                                </tr>
+                                <tr>
+                                    <td className="px-4 py-3 font-medium text-gray-900">Qualify sales leads through a WhatsApp conversation</td>
+                                    <td className="px-4 py-3">AI agent with CRM integration</td>
+                                </tr>
+                                <tr>
+                                    <td className="px-4 py-3 font-medium text-gray-900">Process refund requests requiring approval</td>
+                                    <td className="px-4 py-3">AI agent with human approval</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-gray-600">
+                        Frostrek reviews your existing process, business rules, systems and approval requirements before recommending an approach.
+                    </p>
+
+                    <div>
+                        <Link
+                            to="/contact?service=ai-agents"
+                            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-medium hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
+                        >
+                            Discuss Your Automation Requirements <ArrowRight className="w-4 h-4" />
+                        </Link>
+                    </div>
+                </div>
+            </section>
+
             {/* ═══════ SECTION 3.5 — HOW AN AI AGENT FITS YOUR WORKFLOW ═══════ */}
             <section className="py-16 lg:py-24 bg-white relative z-10 overflow-hidden border-t border-gray-100">
                 <div className="container mx-auto px-4 md:px-6 max-w-7xl">
