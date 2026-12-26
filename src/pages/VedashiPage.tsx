@@ -521,13 +521,16 @@ const VedashiPage = () => {
                                 something like this?
                             </SplitTextReveal>
                         </div>
-                        <SplitTextReveal
-                            as="p"
-                            className="text-lg md:text-xl text-gray-500 mb-10 max-w-2xl mx-auto leading-relaxed"
-                            type="words" stagger={0.02} once={false} delay={0.3}
-                        >
-                            Let's talk about your next product.
-                        </SplitTextReveal>
+                        <p className="text-lg md:text-xl text-gray-500 mb-10 max-w-2xl mx-auto leading-relaxed">
+                            Planning a store for buyers in India and abroad? Explore our{' '}
+                            <Link
+                                to="/solutions/website-development"
+                                className="text-[#2D6A4F] font-semibold underline decoration-[#2D6A4F]/40 underline-offset-4 hover:text-[#1B4332] hover:decoration-[#1B4332] transition-colors"
+                            >
+                                ecommerce website development
+                            </Link>{' '}
+                            services for multilingual storefronts, payments and shipping.
+                        </p>
                         <div ref={ctaButtonsRef} className="flex flex-col sm:flex-row items-center justify-center gap-4">
                             <Link
                                 to="/contact"

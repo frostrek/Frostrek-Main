@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ArrowUpRight, Clock, Download } from 'lucide-react';
 import { CASE_STUDIES } from '../data/resources';
@@ -178,12 +178,26 @@ export const ResourcesPage = () => {
                 {/* Case Studies Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {CASE_STUDIES.map((study, index) => (
-                        <div key={study.id}>
-                            <CaseStudyCard
-                                study={study}
-                                index={index}
-                                onClick={() => setSelectedStudy(study)}
-                            />
+                        <div key={study.id} className="flex flex-col">
+                            <div className="flex-1">
+                                <CaseStudyCard
+                                    study={study}
+                                    index={index}
+                                    onClick={() => setSelectedStudy(study)}
+                                />
+                            </div>
+                            {study.id === 'cs-frostrek-web3-commerce' && (
+                                <p className="mt-3 px-2 text-sm text-gray-600 leading-relaxed">
+                                    Explore{' '}
+                                    <Link
+                                        to="/solutions/custom-software-ai-integration"
+                                        className="text-[#2D6A4F] font-semibold underline decoration-[#2D6A4F]/40 underline-offset-4 hover:text-[#1B4332] hover:decoration-[#1B4332] transition-colors"
+                                    >
+                                        custom wallet development
+                                    </Link>{' '}
+                                    for loyalty points, redemptions and transaction tracking.
+                                </p>
+                            )}
                         </div>
                     ))}
                 </div>

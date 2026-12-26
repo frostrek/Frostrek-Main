@@ -27,6 +27,7 @@ import CuteBackground from '../components/ui/CuteBackground';
 import SpotlightCard from '../components/ui/SpotlightCard';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
+import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -57,7 +58,15 @@ const graphSchema = JSON.stringify({
                 '@id': 'https://www.frostrek.com/#organization',
                 name: 'Frostrek AI',
             },
-            areaServed: ['IN', 'US', 'GB', 'Global'],
+            areaServed: [
+                'IN',
+                'US',
+                'GB',
+                'Global',
+                { '@type': 'City', name: 'Gurugram', alternateName: 'Gurgaon' },
+                { '@type': 'Place', name: 'Delhi NCR' },
+                { '@type': 'City', name: 'Manesar' },
+            ],
             description: 'Build custom web apps, dashboards and CRM- or ERP-connected workflows with Frostrek AI. From development to AI integration, testing and deployment.',
             url: 'https://www.frostrek.com/solutions/custom-software-ai-integration'
         }
@@ -410,6 +419,66 @@ export default function CustomSoftwarePage() {
     const [moderniseStepIdx, setModerniseStepIdx] = useState(0);
     const [mismatchResolved, setMismatchResolved] = useState(false);
 
+    // SVC-03 NCR buyer demo 2A — What happens when a dealer places an order above their credit limit?
+    const [dealerOrderQty, setDealerOrderQty] = useState<50 | 100>(50);
+    const [dealerSecondarySold, setDealerSecondarySold] = useState<40 | 60>(40);
+    const [dealerPaymentRecorded, setDealerPaymentRecorded] = useState(false);
+    const [dealerCreditNoteApplied, setDealerCreditNoteApplied] = useState(false);
+
+    const dealerPaidAmount = dealerPaymentRecorded ? 30000 : 0;
+    const dealerCreditAmount = dealerCreditNoteApplied ? 5000 : 0;
+    const dealerClosingBeforeNew = 65000 - dealerPaidAmount - dealerCreditAmount;
+    const dealerNewOrderAmount = dealerOrderQty * 500;
+    const dealerProjectedDue = dealerClosingBeforeNew + dealerNewOrderAmount;
+    const dealerOverLimit = Math.max(0, dealerProjectedDue - 100000);
+    const dealerStockOnHand = 80 - dealerSecondarySold;
+    const resetDealerCreditDemo = () => {
+        setDealerOrderQty(50);
+        setDealerSecondarySold(40);
+        setDealerPaymentRecorded(false);
+        setDealerCreditNoteApplied(false);
+    };
+
+    // SVC-03 NCR evening buyer gap 3A — Inventory Reconciliation
+    const [physicalStockInput, setPhysicalStockInput] = useState<string>('820');
+    const [inventoryReviewed, setInventoryReviewed] = useState<boolean>(false);
+    const [inventoryApprovalQueued, setInventoryApprovalQueued] = useState<boolean>(false);
+
+    const physicalStockNum = Number(physicalStockInput);
+    const isPhysicalStockValid =
+        physicalStockInput.trim() !== '' && Number.isSafeInteger(physicalStockNum) && physicalStockNum >= 0;
+    const stockVariance = isPhysicalStockValid ? physicalStockNum - 850 : null;
+    const inventoryOutputText = inventoryApprovalQueued
+        ? 'Sample request queued for human approval. No stock changed.'
+        : !isPhysicalStockValid
+            ? 'Enter a non-negative whole count.'
+            : stockVariance === 0
+                ? 'Variance 0. No adjustment required.'
+                : `Variance ${stockVariance! > 0 ? `+${stockVariance}` : stockVariance} units. Check receipts, transfers and consumption.${inventoryReviewed ? ' Review the count before requesting approval.' : ''}`;
+    const canReviewDiscrepancy = Boolean(isPhysicalStockValid && stockVariance !== 0);
+    const resetInventoryReconciliation = () => {
+        setPhysicalStockInput('820');
+        setInventoryReviewed(false);
+        setInventoryApprovalQueued(false);
+    };
+
+    // SVC-03 D21 GEO-02 — Duplicate barcode dispatch check
+    const [dispatchScanChoice, setDispatchScanChoice] = useState<'carton1' | 'carton2' | null>(null);
+    const DISPATCH_SCAN_RESULTS = {
+        carton1: 'Duplicate scan flagged. Keep one carton on D71 and record the attempted repeat.',
+        carton2: 'New carton reference. D71 now contains two cartons, subject to the order limit.',
+    } as const;
+
+    // SVC-03 NCR 5 Demos #3 — Faridabad Factory Job Card Tracker
+    const [jobAccepted, setJobAccepted] = useState(80);
+    const [jobInspection, setJobInspection] = useState(12);
+    const [jobRework, setJobRework] = useState(8);
+    const resetJobCardTracker = () => {
+        setJobAccepted(80);
+        setJobInspection(12);
+        setJobRework(8);
+    };
+
     const toggleAndScroll = (
         currentOpen: boolean,
         setOpen: React.Dispatch<React.SetStateAction<boolean>>,
@@ -578,7 +647,7 @@ export default function CustomSoftwarePage() {
                         {/* Primary & Secondary CTAs */}
                         <div className="software-hero-el flex flex-col sm:flex-row gap-3.5 w-full sm:w-auto items-center justify-center">
                             <Link
-                                to="/contact"
+                                to="/contact?service=custom-software-ai-integration"
                                 state={{ smartEnquiryService: 'custom-software' }}
                                 aria-label="Discuss Your Project"
                                 className="group relative w-full sm:w-auto flex items-center justify-center gap-2.5 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-base transition-all hover:bg-[#1B4332] shadow-[0_8px_25px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_35px_rgba(45,106,79,0.3)] hover:-translate-y-0.5"
@@ -868,7 +937,7 @@ export default function CustomSoftwarePage() {
 
                             <div>
                                 <Link
-                                    to="/contact"
+                                    to="/contact?service=custom-software-ai-integration"
                                     state={{ smartEnquiryService: 'custom-software' }}
                                     className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
                                 >
@@ -1004,7 +1073,7 @@ export default function CustomSoftwarePage() {
                                                 </p>
                                                 <div>
                                                     <Link
-                                                        to="/contact"
+                                                        to="/contact?service=custom-software-ai-integration"
                                                         state={{ smartEnquiryService: 'custom-software' }}
                                                         className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs font-semibold hover:bg-[#1B4332]"
                                                     >
@@ -1118,7 +1187,7 @@ export default function CustomSoftwarePage() {
 
                                                 <div>
                                                     <Link
-                                                        to="/contact"
+                                                        to="/contact?service=custom-software-ai-integration"
                                                         state={{ smartEnquiryService: 'custom-software' }}
                                                         className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs font-semibold hover:bg-[#1B4332]"
                                                     >
@@ -1220,12 +1289,175 @@ export default function CustomSoftwarePage() {
 
                         <div>
                             <Link
-                                to="/contact"
+                                to="/contact?service=custom-software-ai-integration"
                                 state={{ smartEnquiryService: 'custom-software' }}
                                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
                             >
                                 Discuss Your RFQ Workflow <ArrowRight className="w-4 h-4" />
                             </Link>
+                        </div>
+                    </div>
+
+                    {/* SVC-03 NCR buyer demo 2A — Dealer credit-limit workflow */}
+                    <div className="mt-10 rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-6 sm:p-10 space-y-6">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-2 max-w-3xl">
+                                <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                    Concept only · Sample data
+                                </span>
+                                <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                    What happens when a dealer places an order above their credit limit?
+                                </h3>
+                                <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Follow a Faridabad distributor’s order from stock allocation to payment. Change the receipt and credit note to see what the dealer owes and when a manager needs to review the order.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={resetDealerCreditDemo}
+                                className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Reset
+                            </button>
+                        </div>
+
+                        <div className="rounded-2xl bg-white border border-gray-200 p-5 sm:p-6 space-y-5">
+                            <div className="font-serif text-lg sm:text-xl font-bold text-gray-900">
+                                Dealer 014 · Faridabad
+                            </div>
+
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                                <div className="space-y-4">
+                                    <div>
+                                        <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2">
+                                            Primary order · ₹500 per unit
+                                        </div>
+                                        <div className="flex flex-wrap gap-2" role="group" aria-label="Primary order quantity">
+                                            {([50, 100] as const).map((qty) => (
+                                                <button
+                                                    key={qty}
+                                                    type="button"
+                                                    aria-pressed={dealerOrderQty === qty}
+                                                    onClick={() => setDealerOrderQty(qty)}
+                                                    className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                        dealerOrderQty === qty
+                                                            ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                            : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                                    }`}
+                                                >
+                                                    {qty} units
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2">
+                                            Secondary sales · Dealer to retailer
+                                        </div>
+                                        <div className="flex flex-wrap gap-2" role="group" aria-label="Secondary sales quantity">
+                                            {([40, 60] as const).map((sold) => (
+                                                <button
+                                                    key={sold}
+                                                    type="button"
+                                                    aria-pressed={dealerSecondarySold === sold}
+                                                    onClick={() => setDealerSecondarySold(sold)}
+                                                    className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                        dealerSecondarySold === sold
+                                                            ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                            : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                                    }`}
+                                                >
+                                                    {sold} sold
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-[#FAFCFB] px-4">
+                                        <label htmlFor="dealer-payment-check" className="flex items-center gap-3 py-3 text-xs sm:text-sm font-semibold text-gray-800 cursor-pointer select-none">
+                                            <input
+                                                id="dealer-payment-check"
+                                                type="checkbox"
+                                                checked={dealerPaymentRecorded}
+                                                onChange={(e) => setDealerPaymentRecorded(e.target.checked)}
+                                                className="w-4 h-4 rounded border-gray-300 text-[#2D6A4F] focus:ring-[#2D6A4F]"
+                                            />
+                                            <span>Record ₹30,000 payment</span>
+                                        </label>
+                                        <label htmlFor="dealer-credit-check" className="flex items-center gap-3 py-3 text-xs sm:text-sm font-semibold text-gray-800 cursor-pointer select-none">
+                                            <input
+                                                id="dealer-credit-check"
+                                                type="checkbox"
+                                                checked={dealerCreditNoteApplied}
+                                                onChange={(e) => setDealerCreditNoteApplied(e.target.checked)}
+                                                className="w-4 h-4 rounded border-gray-300 text-[#2D6A4F] focus:ring-[#2D6A4F]"
+                                            />
+                                            <span>Apply ₹5,000 credit note</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div aria-live="polite" className="rounded-2xl bg-[#103F35] text-white p-5 sm:p-6 space-y-3 shadow-sm">
+                                    <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-200/90">
+                                        Projected amount due
+                                    </div>
+                                    <div className="font-serif text-2xl sm:text-3xl font-bold text-white">
+                                        ₹{dealerProjectedDue.toLocaleString('en-IN')}
+                                    </div>
+                                    <div className="divide-y divide-white/15 text-xs sm:text-sm">
+                                        <div className="py-2 flex justify-between gap-2">
+                                            <span className="text-emerald-100/85">Opening balance</span>
+                                            <strong>₹65,000</strong>
+                                        </div>
+                                        <div className="py-2 flex justify-between gap-2">
+                                            <span className="text-emerald-100/85">Payment received</span>
+                                            <strong>−₹{dealerPaidAmount.toLocaleString('en-IN')}</strong>
+                                        </div>
+                                        <div className="py-2 flex justify-between gap-2">
+                                            <span className="text-emerald-100/85">Credit note</span>
+                                            <strong>−₹{dealerCreditAmount.toLocaleString('en-IN')}</strong>
+                                        </div>
+                                        <div className="py-2 flex justify-between gap-2">
+                                            <span className="text-emerald-100/85">New order</span>
+                                            <strong>+₹{dealerNewOrderAmount.toLocaleString('en-IN')}</strong>
+                                        </div>
+                                        <div className="py-2 flex justify-between gap-2">
+                                            <span className="text-emerald-100/85">Credit limit</span>
+                                            <strong>₹1,00,000</strong>
+                                        </div>
+                                    </div>
+                                    <p className={`pt-1 text-xs sm:text-sm font-semibold ${dealerOverLimit ? 'text-amber-300' : 'text-[#D8FD87]'}`}>
+                                        {dealerOverLimit
+                                            ? `Hold for review · ₹${dealerOverLimit.toLocaleString('en-IN')} above limit`
+                                            : `Within limit · ₹${(100000 - dealerProjectedDue).toLocaleString('en-IN')} available`}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div aria-live="polite" className="rounded-xl border-l-4 border-[#2D6A4F] bg-[#F4FAF7] px-4 py-3 text-xs sm:text-sm text-gray-800">
+                                Opening stock 80 − {dealerSecondarySold} sold = {dealerStockOnHand} units on hand.{' '}
+                                {dealerOverLimit
+                                    ? 'Pending order excluded from stock.'
+                                    : `After delivery, projected stock is ${dealerStockOnHand + dealerOrderQty} units.`}
+                            </div>
+
+                            <p className="text-xs text-gray-500">
+                                Secondary sales change stock. Only payments and credits reduce the dealer balance.
+                            </p>
+
+                            <div>
+                                <Link
+                                    to="/contact?service=custom-software-ai-integration"
+                                    state={{
+                                        smartEnquiryService: 'custom-software',
+                                        smartEnquiryPrompt: 'How do you track dealer credit, primary orders and secondary sales today?',
+                                    }}
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Discuss a dealer portal <ArrowRight className="w-3.5 h-3.5" />
+                                </Link>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1386,7 +1618,7 @@ export default function CustomSoftwarePage() {
             {/* ══════════════ SECTION 5: BUILT FOR BUSINESS & IN-HOUSE EXPERIENCE ══════════════ */}
             <section aria-label="Built for practical business requirements" className="py-20 bg-brand-light-bg relative z-10">
                 <div className="container mx-auto px-4 md:px-6 max-w-6xl">
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch mb-12">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch mb-12">
                         {/* Practical Business Needs */}
                         <div className="p-7 rounded-3xl bg-white border border-gray-200/90 shadow-sm flex flex-col justify-between">
                             <div>
@@ -1446,6 +1678,268 @@ export default function CustomSoftwarePage() {
                                 >
                                     Explore Manufacturing Intelligence <ArrowRight className="w-3.5 h-3.5" />
                                 </a>
+                            </div>
+                        </div>
+
+                        {/* SVC-03 NCR 5 Demos #3 — How can a Faridabad factory track job cards across shifts? */}
+                        <div className="lg:col-span-2 p-7 sm:p-8 rounded-3xl bg-white border border-[#C8E6DA] shadow-sm space-y-5">
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div className="space-y-2 max-w-3xl">
+                                    <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                        Illustrative example · Sample data
+                                    </span>
+                                    <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                        How can a Faridabad factory track job cards across shifts?
+                                    </h3>
+                                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                        Start with the batch size. Separate accepted parts from those awaiting inspection or rework. Give each open item an owner and a deadline. When a part passes inspection, move it to accepted so the next shift counts it only once.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={resetJobCardTracker}
+                                    className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Reset
+                                </button>
+                            </div>
+
+                            <div className="rounded-2xl border border-gray-200 bg-[#FAFCFB] p-5 sm:p-6 space-y-4">
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                                    Job card 024 · 100 parts
+                                </div>
+                                <div className="flex h-4 w-full overflow-hidden rounded-full bg-gray-200" aria-hidden="true">
+                                    <div style={{ width: `${jobAccepted}%` }} className="bg-[#2D6A4F] transition-all duration-200" />
+                                    <div style={{ width: `${jobInspection}%` }} className="bg-sky-500 transition-all duration-200" />
+                                    <div style={{ width: `${jobRework}%` }} className="bg-amber-400 transition-all duration-200" />
+                                </div>
+                                <div className="text-xs sm:text-sm text-gray-800 space-y-1">
+                                    <div><strong>Accepted · {jobAccepted}</strong></div>
+                                    <div>Inspection · {jobInspection} — QA lead, 4 pm</div>
+                                    <div>Rework · {jobRework} — Shift lead, 3 pm</div>
+                                </div>
+                                <div className="flex flex-wrap gap-2.5">
+                                    <button
+                                        type="button"
+                                        disabled={jobRework === 0}
+                                        onClick={() => {
+                                            if (jobRework > 0) {
+                                                setJobRework((r) => r - 1);
+                                                setJobInspection((i) => i + 1);
+                                            }
+                                        }}
+                                        className="px-4 py-2 rounded-xl bg-white border border-gray-300 text-xs sm:text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        Recheck 1 reworked part
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={jobInspection === 0}
+                                        onClick={() => {
+                                            if (jobInspection > 0) {
+                                                setJobInspection((i) => i - 1);
+                                                setJobAccepted((a) => a + 1);
+                                            }
+                                        }}
+                                        className="px-4 py-2 rounded-xl bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        Accept 1 inspected part
+                                    </button>
+                                </div>
+                                <output aria-live="polite" className="block rounded-xl bg-[#103F35] text-white p-4">
+                                    <strong className="block font-serif text-lg sm:text-xl text-[#D8FD87]">
+                                        {jobInspection + jobRework} open parts
+                                    </strong>
+                                    <span className="text-xs sm:text-sm text-emerald-50/90">
+                                        {jobAccepted} accepted + {jobInspection} awaiting inspection + {jobRework} in rework = 100
+                                    </span>
+                                </output>
+                                <div>
+                                    <Link
+                                        to="/contact?service=custom-software-ai-integration"
+                                        state={{ smartEnquiryService: 'custom-software' }}
+                                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        Plan my job card workflow <ArrowRight className="w-3.5 h-3.5" />
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* SVC-03 NCR evening buyer gap 3A — Custom Inventory Tracking Software for Manufacturers */}
+                        <div
+                            aria-label="Custom Inventory Tracking Software for Manufacturers"
+                            className="lg:col-span-2 p-7 sm:p-8 rounded-3xl bg-white border border-[#C8E6DA] shadow-sm space-y-5"
+                        >
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div className="space-y-2 max-w-3xl">
+                                    <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                        Synthetic example. Sample data only. No live customer data or transactions.
+                                    </span>
+                                    <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                        Custom Inventory Tracking Software for Manufacturers
+                                    </h2>
+                                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                        Manufacturing businesses in Manesar and Gurugram can use custom inventory software to track material receipts, warehouse transfers, production consumption and dispatches. A stock reconciliation workflow can help teams investigate differences between recorded inventory and physical stock before approving adjustments.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={resetInventoryReconciliation}
+                                    className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Reset
+                                </button>
+                            </div>
+
+                            <div className="rounded-2xl border border-gray-200 bg-[#F4FAF7]/60 p-5 sm:p-6 space-y-4">
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                                    <div className="space-y-4">
+                                        <h3 className="font-serif text-lg sm:text-xl font-bold text-gray-900">
+                                            Inventory Reconciliation
+                                        </h3>
+                                        <p className="text-xs sm:text-sm font-medium text-gray-700">
+                                            Opening stock 1,000 · Material received 500 · Production consumption 650 · Expected stock 850
+                                        </p>
+
+                                        <label className="block space-y-1.5 text-xs font-semibold text-gray-700 max-w-sm">
+                                            <span>Physical stock</span>
+                                            <input
+                                                type="number"
+                                                min={0}
+                                                step={1}
+                                                value={physicalStockInput}
+                                                onChange={(e) => {
+                                                    setPhysicalStockInput(e.target.value);
+                                                    setInventoryReviewed(false);
+                                                    setInventoryApprovalQueued(false);
+                                                }}
+                                                className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                            />
+                                        </label>
+
+                                        <div className="flex flex-wrap gap-3">
+                                            <button
+                                                type="button"
+                                                disabled={!canReviewDiscrepancy}
+                                                onClick={() => {
+                                                    setInventoryReviewed(true);
+                                                    setInventoryApprovalQueued(false);
+                                                }}
+                                                className="px-4 py-2 rounded-xl bg-[#103F35] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                            >
+                                                Review discrepancy
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={!inventoryReviewed || inventoryApprovalQueued}
+                                                onClick={() => setInventoryApprovalQueued(true)}
+                                                className="px-4 py-2 rounded-xl bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                            >
+                                                Request approval
+                                            </button>
+                                        </div>
+
+                                        <output
+                                            aria-live="polite"
+                                            className="block rounded-xl border-l-4 border-[#2D6A4F] bg-white px-4 py-3 text-xs sm:text-sm font-semibold text-[#1B4332]"
+                                        >
+                                            {inventoryOutputText}
+                                        </output>
+                                    </div>
+
+                                    {/* SVC-03 Staging Visual beside Inventory Reconciliation on desktop, below on mobile */}
+                                    <ServiceVisualCard
+                                        src="/images/services/custom-software-stock.png"
+                                        alt="Stock dashboard comparing 1,240 recorded units with 1,216 counted units and a 24-unit shortfall."
+                                        caption="Isolate the stock variance before changing the ledger."
+                                        exampleText="The ledger shows 1,240 units, but the count is 1,216. Bin 02 accounts for the 24 missing units. Recount its 376 units against the expected 400 before updating stock."
+                                    />
+                                </div>
+
+                                {/* GEO-02 Buyer example 3A — Under stock variance example, before ledger update */}
+                                <div className="rounded-xl border border-[#C8E6DA] bg-white p-4 space-y-1">
+                                    <h4 className="font-serif text-base font-bold text-[#2D6A4F]">
+                                        Which record should you trust when stock counts disagree?
+                                    </h4>
+                                    <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                                        Before adjusting a 24-unit difference, check whether a dispatch was recorded after the count began. Compare the same bin at the same cut-off time, then ask the warehouse lead to approve any correction.
+                                    </p>
+                                </div>
+
+                                {/* SVC-03 D21 GEO-02 — Duplicate barcode scan interactive example */}
+                                <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5 space-y-3">
+                                    <div className="flex flex-wrap items-start justify-between gap-2">
+                                        <div className="space-y-1 max-w-3xl">
+                                            <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                                                Illustrative example · Dispatch D71 · carton 01 already scanned
+                                            </span>
+                                            <h4 className="font-serif text-base sm:text-lg font-bold text-[#2D6A4F]">
+                                                How can two warehouses stop a barcode scanned twice from posting the same dispatch twice?
+                                            </h4>
+                                            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                                When a Faridabad warehouse scans the same carton twice, compare the dispatch ID, item and carton reference. A repeat scan and a second carton need different treatment.
+                                            </p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setDispatchScanChoice(null)}
+                                            className="px-3 py-1 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                        >
+                                            Reset
+                                        </button>
+                                    </div>
+
+                                    <div className="flex flex-wrap gap-2" role="group" aria-label="Barcode dispatch scenario">
+                                        {([
+                                            { id: 'carton1', label: 'Rescan carton 01' },
+                                            { id: 'carton2', label: 'Scan carton 02' },
+                                        ] as const).map((opt) => (
+                                            <button
+                                                key={opt.id}
+                                                type="button"
+                                                aria-pressed={dispatchScanChoice === opt.id}
+                                                onClick={() => setDispatchScanChoice(opt.id)}
+                                                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                    dispatchScanChoice === opt.id
+                                                        ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                        : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                                }`}
+                                            >
+                                                {opt.label}
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    {dispatchScanChoice && (
+                                        <div aria-live="polite" className="rounded-xl border-l-4 border-[#2D6A4F] bg-[#F4FAF7] px-4 py-3 text-xs sm:text-sm font-medium text-[#1B4332]">
+                                            {DISPATCH_SCAN_RESULTS[dispatchScanChoice]}
+                                        </div>
+                                    )}
+
+                                    <div>
+                                        <Link
+                                            to="/contact?service=custom-software-ai-integration"
+                                            state={{ smartEnquiryService: 'custom-software' }}
+                                            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                                        >
+                                            Review an inventory workflow <ArrowRight className="w-3.5 h-3.5" />
+                                        </Link>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <Link
+                                        to="/contact?service=custom-software-ai-integration"
+                                        state={{
+                                            smartEnquiryService: 'custom-software',
+                                            smartEnquiryPrompt: 'Inventory Reconciliation',
+                                        }}
+                                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        Discuss Your Inventory Software <ArrowRight className="w-3.5 h-3.5" />
+                                    </Link>
+                                </div>
                             </div>
                         </div>
 
@@ -1677,7 +2171,7 @@ export default function CustomSoftwarePage() {
                             </p>
                             <div className="flex flex-col sm:flex-row gap-3.5 w-full sm:w-auto items-center justify-center">
                                 <Link
-                                    to="/contact"
+                                    to="/contact?service=custom-software-ai-integration"
                                     state={{ smartEnquiryService: 'custom-software' }}
                                     className="group relative w-full sm:w-auto flex items-center justify-center gap-2.5 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-base transition-all hover:bg-[#1B4332] shadow-[0_8px_25px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_35px_rgba(45,106,79,0.3)] hover:-translate-y-0.5"
                                 >

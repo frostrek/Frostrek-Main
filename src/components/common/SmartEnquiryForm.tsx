@@ -3,6 +3,7 @@ import '../smart-enquiry/enquiry.js';
 import type { FrostrekEnquiryElement } from '../smart-enquiry/enquiry.js';
 import {
     normalizeSmartServiceId,
+    servicesList,
     type SmartServiceId,
     type WebsiteBriefPrefill,
 } from '../smart-enquiry/serviceMap';
@@ -11,6 +12,8 @@ export interface SmartEnquiryFormProps {
     initialService?: SmartServiceId;
     initialAuditReviewType?: 'Shopify store' | 'General website';
     initialWebsiteBrief?: WebsiteBriefPrefill;
+    originPage?: string;
+    originButton?: string;
 }
 
 const BRIEF_WEBSITE_TYPE_MAP: Record<string, string> = {
@@ -26,6 +29,8 @@ export default function SmartEnquiryForm({
     initialService = 'website-development',
     initialAuditReviewType,
     initialWebsiteBrief,
+    originPage,
+    originButton,
 }: SmartEnquiryFormProps) {
     const canonicalService = normalizeSmartServiceId(initialService) || 'website-development';
     const elementRef = useRef<FrostrekEnquiryElement | null>(null);
@@ -39,10 +44,29 @@ export default function SmartEnquiryForm({
         setActiveServiceId(canonicalService);
     }
 
-    // Same-page service switching keeps the single component mounted per README.md
+    // Same-page service switching + origin provenance per Frostrek-Forms-26Dec README
     useEffect(() => {
         const el = elementRef.current;
         if (!el) return;
+
+        let resolvedOriginPage = originPage || '';
+        let resolvedOriginButton = originButton || '';
+        if (!resolvedOriginPage && typeof window !== 'undefined') {
+            try {
+                const raw = sessionStorage.getItem('frostrek_last_cta_origin');
+                if (raw) {
+                    const parsed = JSON.parse(raw) as { page?: string; button?: string };
+                    resolvedOriginPage = parsed.page || '';
+                    resolvedOriginButton = parsed.button || '';
+                }
+            } catch {
+                // ignore storage errors
+            }
+        }
+        if (resolvedOriginPage && servicesList.some((s) => `/solutions/${s}` === resolvedOriginPage)) {
+            el.originPage = resolvedOriginPage;
+            el.originButton = resolvedOriginButton ? resolvedOriginButton.slice(0, 120) : '';
+        }
 
         if (el.service?.id !== canonicalService && typeof el.switchTo === 'function') {
             el.switchTo(canonicalService, false);
@@ -53,7 +77,7 @@ export default function SmartEnquiryForm({
                 el.choose('review', initialAuditReviewType);
             }
         }
-    }, [canonicalService, initialAuditReviewType]);
+    }, [canonicalService, initialAuditReviewType, originPage, originButton]);
 
     // Map Website Development brief state after mount without nesting forms
     useEffect(() => {

@@ -198,7 +198,7 @@ const AIDevelopmentCostIndiaPage = () => {
             <SEO
                 title="AI Development Cost in India | INR Calculator & Examples"
                 description="Compare AI consulting, agents, document processing and LLM data costs in India. Estimate setup, rollout and monthly costs with six editable examples."
-                path="/blog/ai-development-cost-in-india"
+                path="/resources/blog/ai-development-cost-in-india"
                 type="article"
                 noindex={true}
             />
@@ -504,7 +504,7 @@ const AIDevelopmentCostIndiaPage = () => {
                     <div className="calc-shell">
                         <div className="calc-top">
                             <div>
-                                <div className="calc-tag">FROSTREK AI　 /　 INDIA</div>
+                                <div className="calc-tag">FROSTREK AI / INDIA</div>
                                 <h2>Plan your AI project budget</h2>
                             </div>
                             <button type="button" onClick={() => loadExample(presetIdx)}>
@@ -617,7 +617,7 @@ const AIDevelopmentCostIndiaPage = () => {
                 </p>
                 <p>
                     Already have two quotes?{' '}
-                    <a href="/blog/how-to-choose-ai-development-company-india#compare">
+                    <a href="/resources/blog/how-to-choose-ai-development-company-india#compare">
                         Compare their first-year costs
                     </a>{' '}
                     using each provider’s setup fee and monthly charges.

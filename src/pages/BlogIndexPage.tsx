@@ -129,7 +129,7 @@ const BlogIndexPage = () => {
                         {[
                             {
                                 id: 'why-ai-agents-fail',
-                                to: '/blog/why-ai-agents-fail-in-real-businesses',
+                                to: '/resources/blog/why-ai-agents-fail-in-real-businesses',
                                 category: 'AI AGENTS',
                                 date: 'DEC 16, 2026',
                                 readTime: '8 MIN READ',
@@ -141,7 +141,7 @@ const BlogIndexPage = () => {
                             },
                             {
                                 id: 'how-to-choose-ai-company-india',
-                                to: '/blog/how-to-choose-ai-development-company-india',
+                                to: '/resources/blog/how-to-choose-ai-development-company-india',
                                 category: 'BUYER GUIDE',
                                 date: 'DEC 16, 2026',
                                 readTime: '12 MIN READ',
@@ -153,7 +153,7 @@ const BlogIndexPage = () => {
                             },
                             {
                                 id: 'shopify-ai-search-visibility-india',
-                                to: '/blog/shopify-ai-search-visibility-india',
+                                to: '/resources/blog/shopify-ai-search-visibility-india',
                                 category: 'ECOMMERCE GUIDE',
                                 date: 'DEC 17, 2026',
                                 readTime: '9 MIN READ',
@@ -165,7 +165,7 @@ const BlogIndexPage = () => {
                             },
                             {
                                 id: 'ai-development-cost-in-india',
-                                to: '/blog/ai-development-cost-in-india',
+                                to: '/resources/blog/ai-development-cost-in-india',
                                 category: 'BUYER GUIDE',
                                 date: 'DEC 17, 2026',
                                 readTime: '10 MIN READ',

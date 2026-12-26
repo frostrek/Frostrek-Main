@@ -425,6 +425,8 @@ This shift has profound implications for data operations. The datasets that powe
 - **Multi-modal training data** spanning text, voice, video, and structured databases
 - **Human-in-the-loop validation** at every critical decision checkpoint
 
+For a Faridabad plant, [AI agents for invoice verification](/solutions/ai-agents) can flag mismatches between invoices and purchase orders for a person to review.
+
 ### What Changes in Data Ops?
 
 Traditional data operations followed a linear pipeline: collect → clean → label → train → deploy. Agentic AI breaks this model entirely.
@@ -542,6 +544,10 @@ For human scoring, preference review and dataset QA, explore our **[LLM evaluati
 
 Every AI company faces the same challenge: you need more labeled data, faster. But every time you scale your annotation team, quality drops. It's a paradox that has killed more AI projects than bad algorithms ever have.
 
+### How can I speed up annotation without reducing quality?
+
+Time one small batch from assignment to acceptance. Separate time spent labelling from time spent waiting for review or correcting errors. If review is the bottleneck, adding annotators will only lengthen the queue.
+
 At Frostrek, we've scaled annotation teams from 10 to 85+ people while maintaining 95%+ sustained quality accuracy. Here's how.
 
 ### The Three Pillars of Quality-at-Scale
@@ -552,6 +558,8 @@ We don't use a flat structure. Every annotation team operates within a pyramid:
 - **QA Specialists** (the validation layer) - audit every batch
 - **Team Leads** (the governance layer) - manage escalations and set standards
 - **Project Managers** (the client layer) - ensure SLA compliance
+
+Before expanding an annotation team, ask two reviewers to label the same sample of [LLM training data](/solutions/llm-model-training) and resolve disagreements.
 
 For our largest program (85 annotators, 15 QAs, 4 leads), this structure reduced rework rates by 30% compared to flat team models.
 
@@ -565,6 +573,10 @@ Our rapid onboarding protocol includes:
 
 **3. Continuous Performance Monitoring**
 We track individual annotator accuracy daily, not weekly. Any annotator dropping below threshold gets immediate coaching, not a quarterly review.
+
+### Would you release this batch?
+
+*Illustrative example only.* Of 100 items, reviewers accepted 94 on the first pass. The agreed minimum was 95. Hold the next batch, group the six rejected items by error type and check a fresh sample after clarifying the rules.
 
 ### Real Results
 
@@ -785,6 +797,8 @@ In customer service AI, it includes:
 - Multi-issue tickets requiring judgment calls
 - Regulatory-sensitive requests
 - Cultural context that varies by region
+
+A Gurugram support team can use [human evaluation of LLM responses](/solutions/llm-evaluation-rlhf) to check whether the model escalates complaints that need a supervisor.
 
 ### Frostrek's HITL Framework
 

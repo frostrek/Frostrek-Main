@@ -1,2 +1,5 @@
 /products/frosty-agent  /products/tosmi-ai  301!
 /products/frosty-agent/ /products/tosmi-ai  301!
+/blog                   /resources/blog     301!
+/blog/                  /resources/blog     301!
+/blog/*                 /resources/blog/:splat 301!

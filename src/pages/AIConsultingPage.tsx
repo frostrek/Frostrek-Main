@@ -28,6 +28,7 @@ import CuteBackground from '../components/ui/CuteBackground';
 import SpotlightCard from '../components/ui/SpotlightCard';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
+import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -58,7 +59,14 @@ const graphSchema = JSON.stringify({
                 '@id': 'https://www.frostrek.com/#organization',
                 name: 'Frostrek AI',
             },
-            areaServed: ['IN', 'US', 'GB', 'Global'],
+            areaServed: [
+                'IN',
+                'US',
+                'GB',
+                'Global',
+                { '@type': 'City', name: 'Gurugram', alternateName: 'Gurgaon' },
+                { '@type': 'Place', name: 'Delhi NCR' },
+            ],
             description: 'Move from AI readiness checks and workflow discovery to a practical pilot decision, architecture roadmap, and custom delivery with Frostrek AI.',
             url: 'https://www.frostrek.com/solutions/ai-consulting'
         }
@@ -510,6 +518,23 @@ export default function AIConsultingPage() {
     } as const;
     const [selectedControlMode, setSelectedControlMode] = useState<'Allowed' | 'Human Approval Required' | 'Blocked'>('Allowed');
 
+    // SVC-05 NCR buyer demo 6A — Who should approve an AI workflow before it goes live?
+    const [riskUseCase, setRiskUseCase] = useState<'support' | 'invoice'>('support');
+    const [riskDataType, setRiskDataType] = useState<'synthetic' | 'customer'>('synthetic');
+    const [riskDecisionRights, setRiskDecisionRights] = useState<'draft' | 'automatic'>('draft');
+    const resetRiskRegisterDemo = () => {
+        setRiskUseCase('support');
+        setRiskDataType('synthetic');
+        setRiskDecisionRights('draft');
+    };
+    const isRiskPause = riskDataType === 'customer' && riskDecisionRights === 'automatic';
+    const isRiskCheckpoint = !isRiskPause && (riskDataType === 'customer' || riskDecisionRights === 'automatic');
+    const riskReviewStatus = isRiskPause
+        ? 'Pause for review'
+        : isRiskCheckpoint
+            ? 'Add a checkpoint'
+            : 'Limited pilot';
+
     useEffect(() => {
         const currentHash = (hash || window.location.hash).replace(/^#/, '');
         if (!currentHash) return;
@@ -526,6 +551,60 @@ export default function AIConsultingPage() {
 
     // SVC-05 3A Business Value Calculator defaults (K23)
     const [monthlyEnquiries, setMonthlyEnquiries] = useState('3000');
+
+    // SVC-05 NCR evening buyer gap 5A — Which AI Project Should You Start First?
+    const [mfgUseCase, setMfgUseCase] = useState<
+        'Production report automation' | 'Equipment downtime prediction' | 'Quality defect detection' | 'Purchase order processing'
+    >('Production report automation');
+    const MFG_FEASIBILITY_MAP = {
+        'Production report automation': 'High · Start pilot',
+        'Equipment downtime prediction': 'Low · Collect historical data',
+        'Quality defect detection': 'Medium · Validate sample images',
+        'Purchase order processing': 'High · Review integration',
+    } as const;
+
+    // SVC-05 D23 GEO-02 — Vendor handover portability check
+    const [handoverAssetChoice, setHandoverAssetChoice] = useState<'prompts' | 'licensed' | null>(null);
+    const HANDOVER_ASSET_RESULTS = {
+        prompts: 'Confirm ownership, remove secrets and agree on an export format and test import.',
+        licensed: 'Check licence and transfer rights first. Arrange an alternative test set if export is restricted.',
+    } as const;
+
+    // SVC-05 NCR 5 Demo #4 — Should a Gurgaon team build or buy an AI tool?
+    const DEFAULT_BUILD_BUY = {
+        buySetup: 20000,
+        buildDev: 200000,
+        buyMonth: 6000,
+        buildMonth: 4000,
+        buyPerReq: 2,
+        buildPerReq: 0.5,
+        volume: 5000,
+    };
+    const [buildBuyInputs, setBuildBuyInputs] = useState(DEFAULT_BUILD_BUY);
+    const buildBuyComparison = useMemo(() => {
+        const safeNum = (v: number) => (Number.isFinite(v) && v >= 0 ? v : 0);
+        const vol = safeNum(buildBuyInputs.volume);
+        const buyYear1 =
+            safeNum(buildBuyInputs.buySetup) +
+            12 * (safeNum(buildBuyInputs.buyMonth) + safeNum(buildBuyInputs.buyPerReq) * vol);
+        const buildYear1 =
+            safeNum(buildBuyInputs.buildDev) +
+            12 * (safeNum(buildBuyInputs.buildMonth) + safeNum(buildBuyInputs.buildPerReq) * vol);
+        const diff = Math.abs(buyYear1 - buildYear1);
+        const formatCost = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+        let summary = 'Buying and building cost the same in year one.';
+        if (buildYear1 < buyYear1) {
+            summary = `Building costs ${formatCost(diff)} less in year one.`;
+        } else if (buyYear1 < buildYear1) {
+            summary = `Buying costs ${formatCost(diff)} less in year one.`;
+        }
+        return {
+            buyLabel: formatCost(buyYear1),
+            buildLabel: formatCost(buildYear1),
+            summary,
+            canDouble: vol > 0 && vol <= 5000000,
+        };
+    }, [buildBuyInputs]);
     const [handlingMinutes, setHandlingMinutes] = useState('10');
     const [savedMinutes, setSavedMinutes] = useState('4');
     const [hourlyStaffCost, setHourlyStaffCost] = useState('300');
@@ -878,7 +957,7 @@ export default function AIConsultingPage() {
                                                 </p>
                                                 <div>
                                                     <Link
-                                                        to="/contact"
+                                                        to="/contact?service=ai-consulting"
                                                         state={{ smartEnquiryService: 'ai-consulting' }}
                                                         className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs font-semibold hover:bg-[#1B4332]"
                                                     >
@@ -1133,7 +1212,7 @@ export default function AIConsultingPage() {
                     <p className="text-sm sm:text-base text-gray-600 text-center mt-8 max-w-3xl mx-auto leading-relaxed">
                         Evaluating potential AI development partners? Read{' '}
                         <a
-                            href="/blog/how-to-choose-ai-development-company-india"
+                            href="/resources/blog/how-to-choose-ai-development-company-india"
                             className="text-[#2D6A4F] font-semibold underline hover:text-[#1B4332]"
                         >
                             How to Choose an AI Development Company in India
@@ -1381,6 +1460,67 @@ export default function AIConsultingPage() {
                                 <strong className="text-[#2D6A4F]">Go, refine or stop:</strong> Review whether the workflow uses the approved information, flags missing or conflicting details, routes exceptions to a person and respects access restrictions. Compare reviewer effort and completion quality with the existing process only after collecting a baseline. Agree numerical thresholds before any real pilot; this example claims no measured saving or accuracy result.
                             </p>
                         </div>
+
+                        {/* SVC-05 D23 GEO-02 — Vendor handover portability before vendor selection */}
+                        <div className="mt-6 rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/65 p-5 space-y-4">
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                                <div className="space-y-1 max-w-3xl">
+                                    <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                                        Illustrative example · Select an asset
+                                    </span>
+                                    <h3 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                        If we change AI vendors after a pilot, which prompts, evaluation sets and workflows can we take with us?
+                                    </h3>
+                                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                        For a Delhi AI pilot, list the prompts, evaluation sets and workflow configurations you will need at handover. Confirm rights and export formats before choosing a vendor.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setHandoverAssetChoice(null)}
+                                    className="px-3 py-1 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Reset
+                                </button>
+                            </div>
+
+                            <div className="flex flex-wrap gap-2" role="group" aria-label="Select pilot handover asset">
+                                {([
+                                    { id: 'prompts', label: 'Client-authored prompts' },
+                                    { id: 'licensed', label: 'Licensed evaluation set' },
+                                ] as const).map((opt) => (
+                                    <button
+                                        key={opt.id}
+                                        type="button"
+                                        aria-pressed={handoverAssetChoice === opt.id}
+                                        onClick={() => setHandoverAssetChoice(opt.id)}
+                                        className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                            handoverAssetChoice === opt.id
+                                                ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                : 'bg-white text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                        }`}
+                                    >
+                                        {opt.label}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {handoverAssetChoice && (
+                                <div aria-live="polite" className="rounded-xl border-l-4 border-[#2D6A4F] bg-white px-4 py-3 text-xs sm:text-sm font-medium text-[#1B4332]">
+                                    {HANDOVER_ASSET_RESULTS[handoverAssetChoice]}
+                                </div>
+                            )}
+
+                            <div>
+                                <Link
+                                    to="/contact?service=ai-consulting"
+                                    state={{ smartEnquiryService: 'ai-consulting' }}
+                                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                                >
+                                    Plan a vendor handover <ArrowRight className="w-3.5 h-3.5" />
+                                </Link>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -1510,6 +1650,177 @@ export default function AIConsultingPage() {
                         <p className="text-xs sm:text-sm text-gray-500 italic">
                             Illustrative example only. Actual permissions and responsibilities depend on the agreed implementation scope.
                         </p>
+
+                        {/* SVC-05 NCR buyer demo 6A — Who should approve an AI workflow before it goes live? */}
+                        <div className="pt-6 border-t border-[#C8E6DA] space-y-5">
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div className="space-y-2 max-w-3xl">
+                                    <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                        Readiness sample · Sample data
+                                    </span>
+                                    <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                        Who should approve an AI workflow before it goes live?
+                                    </h3>
+                                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                        Build a sample AI risk register for a Gurugram operations team. Change the data type and decision rights to see where a human checkpoint belongs.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={resetRiskRegisterDemo}
+                                    className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Reset
+                                </button>
+                            </div>
+
+                            <div className="rounded-2xl border border-[#C8E6DA] bg-white p-5 sm:p-6 space-y-5">
+                                <div className="font-serif text-lg font-bold text-gray-900">
+                                    Build one risk register entry
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div>
+                                        <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2">
+                                            Use case
+                                        </div>
+                                        <div className="flex flex-wrap gap-2" role="group" aria-label="Risk register use case">
+                                            {([
+                                                { id: 'support', label: 'Support reply' },
+                                                { id: 'invoice', label: 'Invoice routing' },
+                                            ] as const).map((opt) => (
+                                                <button
+                                                    key={opt.id}
+                                                    type="button"
+                                                    aria-pressed={riskUseCase === opt.id}
+                                                    onClick={() => setRiskUseCase(opt.id)}
+                                                    className={`flex-1 min-w-[115px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                        riskUseCase === opt.id
+                                                            ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                            : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                                    }`}
+                                                >
+                                                    {opt.label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2">
+                                            Source material
+                                        </div>
+                                        <div className="flex flex-wrap gap-2" role="group" aria-label="Risk register source material">
+                                            {([
+                                                { id: 'synthetic', label: 'Synthetic data' },
+                                                { id: 'customer', label: 'Customer records' },
+                                            ] as const).map((opt) => (
+                                                <button
+                                                    key={opt.id}
+                                                    type="button"
+                                                    aria-pressed={riskDataType === opt.id}
+                                                    onClick={() => setRiskDataType(opt.id)}
+                                                    className={`flex-1 min-w-[115px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                        riskDataType === opt.id
+                                                            ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                            : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                                    }`}
+                                                >
+                                                    {opt.label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2">
+                                            Decision rights
+                                        </div>
+                                        <div className="flex flex-wrap gap-2" role="group" aria-label="Risk register decision rights">
+                                            {([
+                                                { id: 'draft', label: 'Draft only' },
+                                                { id: 'automatic', label: 'Act automatically' },
+                                            ] as const).map((opt) => (
+                                                <button
+                                                    key={opt.id}
+                                                    type="button"
+                                                    aria-pressed={riskDecisionRights === opt.id}
+                                                    onClick={() => setRiskDecisionRights(opt.id)}
+                                                    className={`flex-1 min-w-[115px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                        riskDecisionRights === opt.id
+                                                            ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                            : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                                    }`}
+                                                >
+                                                    {opt.label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div aria-live="polite" className="rounded-2xl bg-[#103F35] text-white p-5 sm:p-6 space-y-3 shadow-sm">
+                                    <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-200/90">
+                                        Illustrative review status
+                                    </div>
+                                    <div className={`font-serif text-xl sm:text-2xl font-bold ${isRiskPause ? 'text-amber-300' : 'text-[#D8FD87]'}`}>
+                                        {riskReviewStatus}
+                                    </div>
+                                    <div className="divide-y divide-white/15 text-xs sm:text-sm">
+                                        <div className="py-2 flex justify-between gap-2">
+                                            <span className="text-emerald-100/85">Owner</span>
+                                            <strong>{riskUseCase === 'invoice' ? 'Finance operations lead' : 'Support lead'}</strong>
+                                        </div>
+                                        <div className="py-2 flex justify-between gap-2">
+                                            <span className="text-emerald-100/85">Proposed action</span>
+                                            <strong>
+                                                {riskUseCase === 'invoice'
+                                                    ? riskDecisionRights === 'automatic'
+                                                        ? 'Route an invoice'
+                                                        : 'Suggest a queue'
+                                                    : riskDecisionRights === 'automatic'
+                                                        ? 'Send a reply'
+                                                        : 'Draft a reply'}
+                                            </strong>
+                                        </div>
+                                        <div className="py-2 flex justify-between gap-2">
+                                            <span className="text-emerald-100/85">Data review</span>
+                                            <strong>
+                                                {riskDataType === 'customer'
+                                                    ? 'Check permission and retention'
+                                                    : 'Keep pilot data isolated'}
+                                            </strong>
+                                        </div>
+                                    </div>
+                                    <p className="text-xs sm:text-sm text-emerald-50/90 leading-relaxed pt-1">
+                                        {isRiskPause
+                                            ? 'Block automatic actions until access, escalation and rollback tests pass.'
+                                            : riskDecisionRights === 'automatic'
+                                                ? 'Test the stop control with synthetic inputs before wider access.'
+                                                : riskDataType === 'customer'
+                                                    ? 'Restrict access and require a named reviewer before use.'
+                                                    : 'A reviewer checks every proposed output before use.'}
+                                    </p>
+                                </div>
+
+                                <p className="text-xs text-gray-500">
+                                    Example decision rules for planning. This is not a compliance certification.
+                                </p>
+
+                                <div>
+                                    <Link
+                                        to="/contact?service=ai-consulting"
+                                        state={{
+                                            smartEnquiryService: 'ai-consulting',
+                                            smartEnquiryPrompt: 'Which teams own the data, approve decisions and handle exceptions?',
+                                        }}
+                                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        Plan a governance review <ArrowRight className="w-3.5 h-3.5" />
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -1638,12 +1949,128 @@ export default function AIConsultingPage() {
                 </div>
             </section>
 
+            {/* ══════════════ SECTION 7.25: CONSULTING DELIVERABLES & ASSESSMENT CTA (SVC-05 SEO 2A) ══════════════ */}
+            <section
+                aria-label="What will you receive from an AI consulting engagement?"
+                className="py-16 bg-white relative z-10 border-t border-gray-100"
+            >
+                <div className="container mx-auto px-4 md:px-6 max-w-4xl space-y-10">
+                    <div className="rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/70 p-7 sm:p-10 shadow-xs space-y-5">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F5EE] text-[#2D6A4F] text-xs font-bold uppercase tracking-wider">
+                            <FileCheck className="w-3.5 h-3.5" />
+                            Consulting Deliverables
+                        </div>
+                        <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                            What will you receive from an AI consulting engagement?
+                        </h2>
+                        <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
+                            Depending on your business needs, Frostrek AI can prepare a prioritized list of AI opportunities, a review of your existing systems and data, an implementation cost estimate, and a pilot plan with measurable success criteria. Your team can use these deliverables to decide what to build, what to buy and where human oversight is needed.
+                        </p>
+                        <div>
+                            <Link
+                                to="/contact?service=ai-consulting"
+                                state={{ smartEnquiryService: 'ai-consulting' }}
+                                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Request an AI Consulting Assessment <ArrowRight className="w-4 h-4" />
+                            </Link>
+                        </div>
+                    </div>
+
+                    {/* SVC-05 NCR evening buyer gap 5A — AI Feasibility Assessment for Manufacturing Businesses */}
+                    <div
+                        aria-label="AI Feasibility Assessment for Manufacturing Businesses"
+                        className="rounded-3xl border border-[#C8E6DA] bg-white p-7 sm:p-10 shadow-xs space-y-6"
+                    >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-2 max-w-3xl">
+                                <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                    Synthetic example. Sample data only. No live customer data or transactions.
+                                </span>
+                                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                    AI Feasibility Assessment for Manufacturing Businesses
+                                </h2>
+                                <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Before investing in AI, manufacturers in Delhi NCR can compare potential use cases against data availability, operational impact, integration requirements and implementation risk. This assessment helps decision-makers identify which opportunity is suitable for a controlled pilot and which needs further preparation.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setMfgUseCase('Production report automation')}
+                                className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Reset
+                            </button>
+                        </div>
+
+                        <div className="rounded-2xl border border-gray-200 bg-[#F4FAF7]/60 p-5 sm:p-6 space-y-4">
+                            <h3 className="font-serif text-lg sm:text-xl font-bold text-gray-900">
+                                Which AI Project Should You Start First?
+                            </h3>
+                            <p className="text-xs sm:text-sm text-gray-600">
+                                Choose each use case to compare example data readiness and a suggested next decision. No guaranteed outcome.
+                            </p>
+
+                            <label className="block space-y-1.5 text-xs font-semibold text-gray-700">
+                                <span>Use case</span>
+                                <select
+                                    value={mfgUseCase}
+                                    onChange={(e) =>
+                                        setMfgUseCase(
+                                            e.target.value as
+                                                | 'Production report automation'
+                                                | 'Equipment downtime prediction'
+                                                | 'Quality defect detection'
+                                                | 'Purchase order processing'
+                                        )
+                                    }
+                                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    <option value="Production report automation">Production report automation</option>
+                                    <option value="Equipment downtime prediction">Equipment downtime prediction</option>
+                                    <option value="Quality defect detection">Quality defect detection</option>
+                                    <option value="Purchase order processing">Purchase order processing</option>
+                                </select>
+                            </label>
+
+                            <output
+                                aria-live="polite"
+                                className="block rounded-xl border-l-4 border-[#2D6A4F] bg-white px-4 py-3 text-sm font-semibold text-[#1B4332]"
+                            >
+                                {MFG_FEASIBILITY_MAP[mfgUseCase]}
+                            </output>
+
+                            <div>
+                                <Link
+                                    to="/contact?service=ai-consulting"
+                                    state={{
+                                        smartEnquiryService: 'ai-consulting',
+                                        smartEnquiryPrompt: 'Which AI Project Should You Start First?',
+                                    }}
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Assess Your Manufacturing AI Opportunities <ArrowRight className="w-3.5 h-3.5" />
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             {/* ══════════════ SECTION 7.5: IS AI AUTOMATION WORTH THE INVESTMENT? (SVC-05 3A) ══════════════ */}
             <section
                 aria-label="Is AI Automation Worth the Investment?"
                 className="py-16 md:py-20 bg-white relative z-10 border-t border-gray-100"
             >
-                <div className="container mx-auto px-4 md:px-6 max-w-4xl">
+                <div className="container mx-auto px-4 md:px-6 max-w-4xl space-y-10">
+                    {/* SVC-05 Visual — Readiness Matrix & Governance Boundary */}
+                    <ServiceVisualCard
+                        src="/images/services/ai-consulting-readiness.png"
+                        alt="A readiness matrix compares three AI pilots by business value and data readiness."
+                        caption="Start with a bounded pilot and keep approvals with people."
+                        exampleText="Start with invoice triage because the data is ready and the business value is high. Prepare the data for demand forecasting and revisit meeting summaries later."
+                    />
+
                     <div className="rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-6 sm:p-10 shadow-xs space-y-6">
                         <div className="space-y-2">
                             <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-[#2D6A4F]">
@@ -1787,6 +2214,16 @@ export default function AIConsultingPage() {
                             <p className="text-xs sm:text-sm text-gray-500">
                                 These figures are hypothetical. Time saved does not automatically translate to cash savings. Actual business value depends on adoption, operating costs, review requirements and how recovered capacity is used.
                             </p>
+
+                            {/* GEO-02 Buyer example 5A — Immediately below Business Value Calculator result */}
+                            <div className="rounded-xl border border-[#C8E6DA] bg-[#F4FAF7] p-4 sm:p-5 space-y-1.5">
+                                <h4 className="font-serif text-base sm:text-lg font-bold text-[#2D6A4F]">
+                                    How will you know whether the pilot worked?
+                                </h4>
+                                <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                                    For an invoice pilot, compare staff minutes per approved invoice before and after the trial. Include time spent correcting mistakes. Ask the finance lead to check error rates before expanding the pilot.
+                                </p>
+                            </div>
                         </div>
 
                         <div>
@@ -1795,6 +2232,184 @@ export default function AIConsultingPage() {
                                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
                             >
                                 Discuss Your AI Business Case <ArrowRight className="w-4 h-4" />
+                            </Link>
+                        </div>
+                    </div>
+
+                    {/* SVC-05 NCR 5 Demo #4 — Should a Gurgaon team build or buy an AI tool? */}
+                    <div
+                        id="svc05-build-buy-calculator"
+                        className="rounded-3xl border border-[#C8E6DA] bg-white p-6 sm:p-9 shadow-xs space-y-5"
+                    >
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="space-y-1">
+                                <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
+                                    Illustrative example · Year-one cost comparison
+                                </div>
+                                <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                    Should a Gurgaon team build or buy an AI tool?
+                                </h3>
+                                <p className="text-sm text-gray-600 leading-relaxed">
+                                    Compare year-one setup, monthly subscriptions, hosting and per-request usage fees as your volume scales.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setBuildBuyInputs(DEFAULT_BUILD_BUY)}
+                                className="px-4 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Reset
+                            </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <label className="space-y-1 text-xs font-semibold text-gray-700">
+                                <span>Buy setup cost (₹)</span>
+                                <input
+                                    type="number"
+                                    min={0}
+                                    value={buildBuyInputs.buySetup}
+                                    onChange={(e) =>
+                                        setBuildBuyInputs((prev) => ({ ...prev, buySetup: Number(e.target.value) || 0 }))
+                                    }
+                                    className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                />
+                            </label>
+                            <label className="space-y-1 text-xs font-semibold text-gray-700">
+                                <span>Build development cost (₹)</span>
+                                <input
+                                    type="number"
+                                    min={0}
+                                    value={buildBuyInputs.buildDev}
+                                    onChange={(e) =>
+                                        setBuildBuyInputs((prev) => ({ ...prev, buildDev: Number(e.target.value) || 0 }))
+                                    }
+                                    className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                />
+                            </label>
+                            <label className="space-y-1 text-xs font-semibold text-gray-700">
+                                <span>Buy monthly subscription (₹)</span>
+                                <input
+                                    type="number"
+                                    min={0}
+                                    value={buildBuyInputs.buyMonth}
+                                    onChange={(e) =>
+                                        setBuildBuyInputs((prev) => ({ ...prev, buyMonth: Number(e.target.value) || 0 }))
+                                    }
+                                    className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                />
+                            </label>
+                            <label className="space-y-1 text-xs font-semibold text-gray-700">
+                                <span>Build monthly infra cost (₹)</span>
+                                <input
+                                    type="number"
+                                    min={0}
+                                    value={buildBuyInputs.buildMonth}
+                                    onChange={(e) =>
+                                        setBuildBuyInputs((prev) => ({ ...prev, buildMonth: Number(e.target.value) || 0 }))
+                                    }
+                                    className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                />
+                            </label>
+                            <label className="space-y-1 text-xs font-semibold text-gray-700">
+                                <span>Buy cost per request (₹)</span>
+                                <input
+                                    type="number"
+                                    min={0}
+                                    step="0.5"
+                                    value={buildBuyInputs.buyPerReq}
+                                    onChange={(e) =>
+                                        setBuildBuyInputs((prev) => ({ ...prev, buyPerReq: Number(e.target.value) || 0 }))
+                                    }
+                                    className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                />
+                            </label>
+                            <label className="space-y-1 text-xs font-semibold text-gray-700">
+                                <span>Build cost per request (₹)</span>
+                                <input
+                                    type="number"
+                                    min={0}
+                                    step="0.5"
+                                    value={buildBuyInputs.buildPerReq}
+                                    onChange={(e) =>
+                                        setBuildBuyInputs((prev) => ({ ...prev, buildPerReq: Number(e.target.value) || 0 }))
+                                    }
+                                    className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                />
+                            </label>
+                            <label className="space-y-1 text-xs font-semibold text-gray-700 sm:col-span-2">
+                                <span>Monthly requests</span>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <input
+                                        type="number"
+                                        min={0}
+                                        value={buildBuyInputs.volume}
+                                        onChange={(e) =>
+                                            setBuildBuyInputs((prev) => ({ ...prev, volume: Number(e.target.value) || 0 }))
+                                        }
+                                        className="flex-1 min-w-[120px] rounded-xl border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    />
+                                    <button
+                                        type="button"
+                                        disabled={!buildBuyComparison.canDouble}
+                                        onClick={() =>
+                                            setBuildBuyInputs((prev) => ({ ...prev, volume: prev.volume * 2 }))
+                                        }
+                                        className="px-4 py-2 rounded-xl bg-[#2D6A4F] text-white text-xs font-semibold hover:bg-[#1B4332] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                    >
+                                        Double volume
+                                    </button>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div
+                            aria-live="polite"
+                            className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-2xl bg-[#F4FAF7] border border-[#C8E6DA] p-4 sm:p-5"
+                        >
+                            <div>
+                                <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                    Buy (Year 1 total)
+                                </div>
+                                <div
+                                    data-testid="svc05-buy-total"
+                                    className="font-serif text-2xl font-bold text-[#103F35]"
+                                >
+                                    Buy {buildBuyComparison.buyLabel}
+                                </div>
+                            </div>
+                            <div>
+                                <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                    Build (Year 1 total)
+                                </div>
+                                <div
+                                    data-testid="svc05-build-total"
+                                    className="font-serif text-2xl font-bold text-[#2D6A4F]"
+                                >
+                                    Build {buildBuyComparison.buildLabel}
+                                </div>
+                            </div>
+                            <p
+                                data-testid="svc05-build-buy-summary"
+                                className="sm:col-span-2 text-sm font-semibold text-[#1B4332]"
+                            >
+                                {buildBuyComparison.summary}
+                            </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-4">
+                            <p className="text-xs text-gray-500">
+                                Illustrative inputs only. Final licensing, model token usage and maintenance costs are reviewed in your scoping call.
+                            </p>
+                            <Link
+                                to="/contact?service=ai-consulting"
+                                state={{
+                                    smartEnquiryService: 'ai-consulting',
+                                    smartEnquiryPrompt: 'Should a Gurgaon team build or buy an AI tool?',
+                                }}
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors"
+                            >
+                                Compare my AI options <ArrowRight className="w-3.5 h-3.5" />
                             </Link>
                         </div>
                     </div>

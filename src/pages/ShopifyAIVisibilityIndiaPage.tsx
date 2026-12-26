@@ -65,7 +65,7 @@ const ShopifyAIVisibilityIndiaPage = () => {
             <SEO
                 title="Shopify AI Search Visibility Audit for India | Frostrek AI"
                 description="Check how your Shopify products appear in Google and ChatGPT. Use a six-point scorecard to catch wrong variants, prices and stock before shoppers reach the cart."
-                path="/blog/shopify-ai-search-visibility-india"
+                path="/resources/blog/shopify-ai-search-visibility-india"
                 type="article"
                 noindex={true}
             />

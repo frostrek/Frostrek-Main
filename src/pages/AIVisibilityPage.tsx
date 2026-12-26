@@ -31,6 +31,7 @@ import CuteBackground from '../components/ui/CuteBackground';
 import SpotlightCard from '../components/ui/SpotlightCard';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
+import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
 import { 
     PILLARS_OVERVIEW, 
     ALL_36_SERVICES, 
@@ -78,6 +79,7 @@ const graphSchema = JSON.stringify({
                 'United States',
                 'United Kingdom',
                 'United Arab Emirates',
+                { '@type': 'City', name: 'Gurugram', alternateName: 'Gurgaon' },
             ],
             url: 'https://www.frostrek.com/solutions/ai-visibility',
             description: 'Audit, implementation and monthly management for technical SEO, content, local and e-commerce SEO, GEO, AEO, AI search monitoring, reporting and related advanced optimisation. Custom pricing based on scope.',
@@ -262,6 +264,80 @@ export default function AIVisibilityPage() {
     const [faqSearch, setFaqSearch] = useState<string>('');
     const [saasOpen, setSaasOpen] = useState<boolean>(false);
 
+    // SVC-02 D20 1A — SMB AI visibility tools 5-check audit
+    const [smbChecks, setSmbChecks] = useState<boolean[]>([false, false, false, false, false]);
+    const smbFirstUnchecked = smbChecks.findIndex((checked) => !checked);
+    const smbCheckedCount = smbChecks.filter(Boolean).length;
+    const smbNextHint =
+        smbFirstUnchecked >= 0
+            ? [
+                  'Check page access first.',
+                  'Compare the inspected URL and Google-selected canonical.',
+                  'Check that the answer appears in rendered text.',
+                  'Verify claims before editing the copy.',
+                  'Log a dated search sample and its sources.',
+              ][smbFirstUnchecked]
+            : 'Checks documented. Compare future results using the same question and location.';
+
+    // SVC-02 D20 2A — What would you change before publishing? (#svc02-edit)
+    const [svc02DraftView, setSvc02DraftView] = useState<'before' | 'after'>('before');
+
+    // SVC-02 NCR buyer demo 4A — SaaS citation audit
+    const [citationCaseIdx, setCitationCaseIdx] = useState<0 | 1 | 2>(0);
+    const [citationSourceVisible, setCitationSourceVisible] = useState<boolean>(false);
+    const SAAS_CITATION_CASES = [
+        {
+            tab: '01 · Mention only',
+            question: 'Which NCR vendor offers a SaaS onboarding audit?',
+            summary: 'Vendor A is mentioned with a link to its homepage.',
+            sourceDetail: 'Homepage mentions software consulting only.',
+            verdict: 'No supporting detail',
+            action: 'Add the audit scope and a sample deliverable to the service page.',
+        },
+        {
+            tab: '02 · Verified',
+            question: 'Who compares AI search visibility for SaaS teams?',
+            summary: 'Vendor B is cited for a three-platform comparison.',
+            sourceDetail: 'The sample service page lists all three platforms and an example report.',
+            verdict: 'Supported',
+            action: 'Keep the dated example and rerun the question after the next update.',
+        },
+        {
+            tab: '03 · Missing',
+            question: 'Which SaaS agency publishes its audit process?',
+            summary: 'The answer lists other providers. Vendor C is absent.',
+            sourceDetail: 'No source is linked for Vendor C.',
+            verdict: 'No mention',
+            action: 'Publish a methodology and link it from the relevant service page.',
+        },
+    ] as const;
+    const activeCitationCase = SAAS_CITATION_CASES[citationCaseIdx];
+
+    // SVC-02 NCR evening buyer gap 2A — International Product SEO Audit
+    const [intlMarket, setIntlMarket] = useState<'India' | 'UAE' | 'UK'>('India');
+
+    // SVC-02 D20 GEO-02 — Which source carries the old address?
+    const [oldAddressSource, setOldAddressSource] = useState<'company' | 'directory' | null>(null);
+    const OLD_ADDRESS_RESULTS = {
+        company: 'Verify the office record, then queue a correction to the contact page and visible address.',
+        directory: 'Record the listing URL. Ask its owner for a correction after approval. Keep a dated comparison.',
+    } as const;
+
+    // SVC-02 NCR 5 Demos #2 — Noida Google Maps Geo-Grid
+    const GEO_GRID_RANKS: Record<1 | 2, number[]> = {
+        1: [2, 6, 8, 3, 4, 7, 9, 5, 1],
+        2: [1, 4, 3, 2, 5, 6, 7, 3, 1],
+    };
+    const [geoGridMonth, setGeoGridMonth] = useState<1 | 2>(2);
+    const [geoGridPointIdx, setGeoGridPointIdx] = useState<number>(4);
+    const activeGridRanks = GEO_GRID_RANKS[geoGridMonth];
+    const geoTopThreeCount = activeGridRanks.filter((r) => r <= 3).length;
+    const INTL_MARKET_RESULTS = {
+        India: 'English · INR · Local delivery · Indexing',
+        UAE: 'Arabic / English · AED · Regional availability · Hreflang',
+        UK: 'English · GBP · Shipping and returns · Regional URLs',
+    } as const;
+
     useEffect(() => {
         const currentHash = (hash || window.location.hash).replace(/^#/, '');
         if (!currentHash) {
@@ -433,7 +509,7 @@ export default function AIVisibilityPage() {
 
                             {/* Order 5: Exact Approved Secondary CTA */}
                             <Link
-                                to="/contact"
+                                to="/contact?service=ai-visibility"
                                 state={{ smartEnquiryService: 'seo-geo-aeo' }}
                                 aria-label="Get a Custom Quote"
                                 className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 bg-white text-[#2D6A4F] rounded-full font-medium text-sm sm:text-base transition-all border border-[#2D6A4F]/20 hover:bg-[#F4FAF7] hover:-translate-y-0.5 shadow-sm"
@@ -604,7 +680,7 @@ export default function AIVisibilityPage() {
                                 ].map((tab) => (
                                     <button
                                         key={tab.id}
-                                        onClick={() => setSelectedCategory(tab.id as any)}
+                                        onClick={() => setSelectedCategory(tab.id as 'all' | 'seo' | 'geo' | 'aeo' | 'advanced')}
                                         className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
                                             selectedCategory === tab.id
                                                 ? 'bg-[#2D6A4F] text-white shadow-xs'
@@ -825,6 +901,201 @@ export default function AIVisibilityPage() {
                             No services found matching "{searchQuery}". Try another keyword or switch category tabs.
                         </div>
                     )}
+
+                    {/* SVC-02 D20 1A + GEO-02 2A — Which AI visibility tools should a small business use first? */}
+                    <div
+                        id="svc02-audit"
+                        aria-label="Which AI visibility tools should a small business use first?"
+                        className="mt-12 rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/65 p-6 sm:p-10 shadow-xs space-y-6"
+                    >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-2 max-w-3xl">
+                                <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                    Illustrative checklist · Sample workflow
+                                </span>
+                                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                    Which AI visibility tools should a small business use first?
+                                </h2>
+                                <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Start with one buyer question and one page. Use Google Search Console’s URL Inspection to check what Google indexed. Compare the rendered page with your offer, then record which sources an AI answer actually links to. A mention and a link are different outcomes.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                id="svc02-reset"
+                                onClick={() => setSmbChecks([false, false, false, false, false])}
+                                className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Reset
+                            </button>
+                        </div>
+
+                        <div className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 space-y-4">
+                            <div className="space-y-1">
+                                <h3 className="font-serif text-lg sm:text-xl font-bold text-gray-900">
+                                    Check one public page
+                                </h3>
+                                <p className="text-xs sm:text-sm text-gray-600">
+                                    Tick only what you have verified. Unchecked items are unknown.
+                                </p>
+                            </div>
+
+                            <div className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-[#FAFCFB] px-4">
+                                {[
+                                    'The intended page opens without a login or error.',
+                                    'URL Inspection shows the intended public URL as indexed and canonical.',
+                                    'The rendered page answers the buyer’s question in visible text.',
+                                    'The claims match the evidence and business details on the page.',
+                                    'I recorded the question, date, location and linked sources.',
+                                ].map((item, idx) => (
+                                    <label
+                                        key={item}
+                                        className="flex items-start gap-3 py-3 text-xs sm:text-sm font-medium text-gray-800 cursor-pointer select-none"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={smbChecks[idx]}
+                                            onChange={(e) => {
+                                                const checked = e.target.checked;
+                                                setSmbChecks((prev) => prev.map((val, cIdx) => (cIdx === idx ? checked : val)));
+                                            }}
+                                            className="mt-0.5 w-4 h-4 rounded border-gray-300 text-[#2D6A4F] focus:ring-[#2D6A4F] shrink-0"
+                                        />
+                                        <span>{item}</span>
+                                    </label>
+                                ))}
+                            </div>
+
+                            <aside
+                                aria-live="polite"
+                                className="rounded-xl bg-[#103F35] text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                            >
+                                <div>
+                                    <output id="svc02-count" className="font-serif text-xl sm:text-2xl font-bold text-[#D8FD87] block">
+                                        {smbCheckedCount} / 5 verified
+                                    </output>
+                                    <div id="svc02-next" className="text-xs sm:text-sm text-emerald-50/90 mt-1">
+                                        {smbNextHint}
+                                    </div>
+                                </div>
+                            </aside>
+
+                            {/* GEO-02 Buyer example 2A — Below the five checks in the SMB audit, before its CTA */}
+                            <div className="rounded-xl border border-[#C8E6DA] bg-[#F4FAF7] p-4 sm:p-5 space-y-1.5">
+                                <h4 className="font-serif text-base sm:text-lg font-bold text-[#2D6A4F]">
+                                    Did the answer name your business or link to it?
+                                </h4>
+                                <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                                    Example: a Gurgaon buyer asks for a local supplier. The answer names your company but links only to a directory. Record one mention, one directory citation and zero direct links to your website.
+                                </p>
+                            </div>
+
+                            <div>
+                                <Link
+                                    to="/audit"
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Request a visibility audit <ArrowRight className="w-3.5 h-3.5" />
+                                </Link>
+                            </div>
+
+                            {/* SVC-02 D20 GEO-02 — Old office address correction + AI Shield case study */}
+                            <div className="rounded-2xl border border-gray-200 bg-[#FAFCFB] p-5 space-y-4">
+                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                    <div className="space-y-1 max-w-3xl">
+                                        <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                                            Illustrative example · Which source carries the old address?
+                                        </span>
+                                        <h4 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                            If an AI answer shows our old office address, how do you find the source and verify the correction?
+                                        </h4>
+                                        <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                            A Gurugram office move can leave old information in AI answers. Save the exact question, date and source. Correct the relevant record and check the same question again.
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setOldAddressSource(null)}
+                                        className="px-3 py-1 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        Reset
+                                    </button>
+                                </div>
+
+                                <div className="flex flex-wrap gap-2" role="group" aria-label="Old address source type">
+                                    {([
+                                        { id: 'company', label: 'Company page' },
+                                        { id: 'directory', label: 'External directory' },
+                                    ] as const).map((opt) => (
+                                        <button
+                                            key={opt.id}
+                                            type="button"
+                                            aria-pressed={oldAddressSource === opt.id}
+                                            onClick={() => setOldAddressSource(opt.id)}
+                                            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                oldAddressSource === opt.id
+                                                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                    : 'bg-white text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                            }`}
+                                        >
+                                            {opt.label}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                {oldAddressSource && (
+                                    <div aria-live="polite" className="rounded-xl border-l-4 border-[#2D6A4F] bg-white px-4 py-3 text-xs sm:text-sm font-medium text-[#1B4332]">
+                                        {OLD_ADDRESS_RESULTS[oldAddressSource]}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* AI Shield Approved Case Study (SVC-02 D20) */}
+                            <div className="rounded-2xl border border-[#C8E6DA] bg-white p-5 sm:p-6 space-y-4">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="inline-flex px-3 py-1 rounded-full bg-[#E8F5EE] text-[#1B4332] text-xs font-bold uppercase tracking-wider">
+                                        AI Shield · Client-Reported Case Study
+                                    </span>
+                                    <a
+                                        href="https://clutch.co/profile/frostrek-llp"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-xs font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                                    >
+                                        Client review on Clutch ↗
+                                    </a>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+                                    <div className="rounded-xl overflow-hidden border border-gray-200 bg-[#FAFCFB]">
+                                        <img
+                                            src="/ai-shield-screenshot.jpg"
+                                            alt="AI Shield assessment screen and chatbot interface"
+                                            className="w-full h-auto object-contain"
+                                            loading="lazy"
+                                        />
+                                    </div>
+                                    <div className="space-y-3 text-xs sm:text-sm text-gray-700 leading-relaxed">
+                                        <p>
+                                            <strong>Client-reported October figures:</strong> Google impressions rose from <strong>522 to 901 (+72.6%)</strong>, clicks from <strong>6 to 17 (+183.3%)</strong>, with <strong>77 Microsoft Copilot citations</strong>. <strong>23</strong> organic sessions, <strong>60.87%</strong> engagement. <strong>Six workflow checks</strong> vs zero in September.
+                                        </p>
+                                        <p className="text-xs text-gray-500">
+                                            No claim of qualified enquiries, ROI or guaranteed results.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-wrap gap-3">
+                                <Link
+                                    to="/audit"
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Discuss a citation audit <ArrowRight className="w-3.5 h-3.5" />
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -910,6 +1181,14 @@ export default function AIVisibilityPage() {
                                 </p>
                             </div>
                         </div>
+
+                        {/* SVC-02 Staging Visual (Frostrek-SVC-01-07-Staging) */}
+                        <ServiceVisualCard
+                            src="/images/services/seo-geo-aeo-audit.png"
+                            alt="Illustrative Gurugram search audit comparing a Maps listing, organic page and AI citation."
+                            caption="Check which page each channel sends buyers to."
+                            exampleText="For “Who builds B2B websites in Gurugram?”, check the office pin in Maps, the service page in organic results and the source cited in the AI answer. In this example, the AI answer cites only a directory."
+                        />
                     </div>
                 </div>
             </section>
@@ -1080,7 +1359,7 @@ export default function AIVisibilityPage() {
                         <p className="mt-8 text-sm sm:text-base text-gray-700 leading-relaxed">
                             Use our{' '}
                             <a
-                                href="/blog/shopify-ai-search-visibility-india#scorecard"
+                                href="/resources/blog/shopify-ai-search-visibility-india#scorecard"
                                 className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
                             >
                                 Shopify AI search visibility scorecard
@@ -1205,6 +1484,87 @@ export default function AIVisibilityPage() {
                             <p className="text-xs sm:text-sm text-gray-500 italic">
                                 Illustrative audit example. Actual findings depend on the website and agreed scope of review.
                             </p>
+
+                            {/* SVC-02 D20 2A — What would you change before publishing? (#svc02-edit) */}
+                            <div
+                                id="svc02-edit"
+                                aria-label="What would you change before publishing?"
+                                className="pt-5 border-t border-[#C8E6DA] space-y-4"
+                            >
+                                <div className="space-y-1.5">
+                                    <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                        What would you change before publishing?
+                                    </h3>
+                                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                        Compare a draft with an edit for a Gurugram manufacturer. This is a managed review example. It cannot predict whether an AI engine will cite the page.
+                                    </p>
+                                    <p className="text-xs sm:text-sm text-gray-800">
+                                        <strong>Buyer question</strong> · Can I request a quote for a custom part without uploading a drawing?
+                                    </p>
+                                </div>
+
+                                <div className="flex flex-wrap gap-2" role="group" aria-label="Draft comparison view">
+                                    <button
+                                        type="button"
+                                        id="svc02-before"
+                                        aria-pressed={svc02DraftView === 'before'}
+                                        onClick={() => setSvc02DraftView('before')}
+                                        className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                            svc02DraftView === 'before'
+                                                ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                : 'bg-white text-gray-800 border-gray-300 hover:bg-gray-50'
+                                        }`}
+                                    >
+                                        Original draft
+                                    </button>
+                                    <button
+                                        type="button"
+                                        id="svc02-after"
+                                        aria-pressed={svc02DraftView === 'after'}
+                                        onClick={() => setSvc02DraftView('after')}
+                                        className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                            svc02DraftView === 'after'
+                                                ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                : 'bg-white text-gray-800 border-gray-300 hover:bg-gray-50'
+                                        }`}
+                                    >
+                                        Suggested edit
+                                    </button>
+                                </div>
+
+                                <article
+                                    id="svc02-sample"
+                                    aria-live="polite"
+                                    className={`rounded-2xl border p-4 sm:p-5 text-sm leading-relaxed ${
+                                        svc02DraftView === 'after'
+                                            ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#14532D]'
+                                            : 'bg-white border-gray-200 text-gray-800'
+                                    }`}
+                                >
+                                    {svc02DraftView === 'after'
+                                        ? 'Yes. Enter the part name, quantity and delivery city. You can send the drawing later if the sales team needs it to confirm a price.'
+                                        : 'We offer end-to-end solutions for every manufacturing requirement. Contact our experts today.'}
+                                </article>
+
+                                <details className="rounded-xl border border-gray-200 bg-white p-4 text-xs sm:text-sm text-gray-700">
+                                    <summary className="cursor-pointer font-bold text-[#1B4332] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] rounded">
+                                        What still needs verification?
+                                    </summary>
+                                    <p className="mt-2 leading-relaxed text-gray-600">
+                                        Confirm that the drawing field is optional and that the form accepts the details listed. Keep staging private. Check the public URL and citations separately after release.
+                                    </p>
+                                </details>
+
+                                <div>
+                                    <Link
+                                        to="/contact?service=ai-visibility"
+                                        state={{ smartEnquiryService: 'seo-geo-aeo' }}
+                                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        Request a draft review <ArrowRight className="w-3.5 h-3.5" />
+                                    </Link>
+                                </div>
+                            </div>
                         </div>
 
                         {PROCESS_STAGES.slice(2).map((stg) => (
@@ -1316,6 +1676,97 @@ export default function AIVisibilityPage() {
                                 <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
                                     Managing several branches requires understanding how each location performs independently.
                                 </p>
+
+                                {/* SVC-02 NCR 5 Demos #2 — Where does your business appear on Google Maps in Noida? */}
+                                <div className="rounded-2xl border border-[#C8E6DA] bg-white p-4 sm:p-5 space-y-4">
+                                    <div className="flex flex-wrap items-start justify-between gap-2">
+                                        <div className="space-y-1">
+                                            <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                                                Illustrative example · Sample data · No Google data is collected
+                                            </span>
+                                            <h3 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                                Where does your business appear on Google Maps in Noida?
+                                            </h3>
+                                            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                                A single search can hide gaps between neighbourhoods. For a geo-grid audit, compare the same service query at nine fixed points, using the same device settings and language. Count top-three results and track calls separately.
+                                            </p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setGeoGridMonth(2);
+                                                setGeoGridPointIdx(4);
+                                            }}
+                                            className="px-3 py-1 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                        >
+                                            Reset
+                                        </button>
+                                    </div>
+
+                                    <div className="flex flex-wrap gap-2" role="group" aria-label="Sample audit period">
+                                        {([1, 2] as const).map((m) => (
+                                            <button
+                                                key={m}
+                                                type="button"
+                                                aria-pressed={geoGridMonth === m}
+                                                onClick={() => setGeoGridMonth(m)}
+                                                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                    geoGridMonth === m
+                                                        ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                        : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                                }`}
+                                            >
+                                                Month {m}
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    <p className="text-xs text-gray-500">
+                                        Illustrative positions · Noida · Light green = top three · Select any point
+                                    </p>
+
+                                    <div className="grid grid-cols-3 gap-2" role="group" aria-label="Noida nine-point grid">
+                                        {activeGridRanks.map((rank, idx) => {
+                                            const letter = String.fromCharCode(65 + idx);
+                                            const selected = geoGridPointIdx === idx;
+                                            const isTop3 = rank <= 3;
+                                            return (
+                                                <button
+                                                    key={letter}
+                                                    type="button"
+                                                    aria-pressed={selected}
+                                                    onClick={() => setGeoGridPointIdx(idx)}
+                                                    className={`px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                        isTop3
+                                                            ? 'bg-[#D8F89C] text-[#103F35] border-[#8ABB51]'
+                                                            : 'bg-[#103F35] text-white border-[#23483C]'
+                                                    } ${selected ? 'ring-2 ring-offset-1 ring-[#2D6A4F]' : ''}`}
+                                                >
+                                                    {letter} · #{rank}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+
+                                    <div aria-live="polite" className="rounded-xl bg-[#103F35] text-white p-4 space-y-1">
+                                        <div className="font-serif text-base sm:text-lg font-bold text-[#D8FD87]">
+                                            {geoTopThreeCount} of 9 in the top three
+                                        </div>
+                                        <div className="text-xs sm:text-sm text-emerald-50/90">
+                                            Month {geoGridMonth} · Point {String.fromCharCode(65 + geoGridPointIdx)} moved from #{GEO_GRID_RANKS[1][geoGridPointIdx]} to #{GEO_GRID_RANKS[2][geoGridPointIdx]}.
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <Link
+                                            to="/contact?service=ai-visibility"
+                                            state={{ smartEnquiryService: 'seo-geo-aeo' }}
+                                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                        >
+                                            Discuss my local visibility <ArrowRight className="w-3.5 h-3.5" />
+                                        </Link>
+                                    </div>
+                                </div>
                                 <p className="text-xs sm:text-sm font-medium text-gray-800">
                                     A multi-location SEO review can include:
                                 </p>
@@ -1331,11 +1782,61 @@ export default function AIVisibilityPage() {
                                 </p>
                                 <div className="pt-1">
                                     <Link
-                                        to="/contact"
+                                        to="/contact?service=ai-visibility"
                                         state={{ smartEnquiryService: 'seo-geo-aeo' }}
                                         className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors"
                                     >
                                         Discuss Your Local SEO Requirements <ArrowRight className="w-3.5 h-3.5" />
+                                    </Link>
+                                </div>
+                            </div>
+
+                            {/* SVC-02 NCR evening buyer gap 2A — Multilingual Ecommerce SEO for International Markets */}
+                            <div className="pt-4 border-t border-gray-200 space-y-3">
+                                <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                                    Synthetic example · Sample data only
+                                </span>
+                                <h2 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                    Multilingual Ecommerce SEO for International Markets
+                                </h2>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    For ecommerce businesses in Gurgaon expanding internationally, search visibility depends on how customers discover products in each market. An international SEO review can identify language-specific search terms, incorrect regional URLs, duplicate product pages and gaps in localised product information.
+                                </p>
+                                <details open className="rounded-xl border border-[#C8E6DA] bg-white p-4 space-y-3">
+                                    <summary className="cursor-pointer font-serif text-sm sm:text-base font-bold text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] rounded">
+                                        International Product SEO Audit
+                                    </summary>
+                                    <div className="pt-2 space-y-3">
+                                        <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                            <span>Market</span>
+                                            <select
+                                                value={intlMarket}
+                                                onChange={(e) => setIntlMarket(e.target.value as 'India' | 'UAE' | 'UK')}
+                                                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                            >
+                                                <option value="India">India</option>
+                                                <option value="UAE">UAE</option>
+                                                <option value="UK">UK</option>
+                                            </select>
+                                        </label>
+                                        <output
+                                            aria-live="polite"
+                                            className="block rounded-xl border-l-4 border-[#2D6A4F] bg-[#F4FAF7] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#1B4332]"
+                                        >
+                                            {INTL_MARKET_RESULTS[intlMarket]}
+                                        </output>
+                                    </div>
+                                </details>
+                                <div>
+                                    <Link
+                                        to="/contact?service=ai-visibility"
+                                        state={{
+                                            smartEnquiryService: 'seo-geo-aeo',
+                                            smartEnquiryPrompt: 'International Product SEO Audit',
+                                        }}
+                                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        Request an International SEO Audit <ArrowRight className="w-3.5 h-3.5" />
                                     </Link>
                                 </div>
                             </div>
@@ -1529,6 +2030,118 @@ export default function AIVisibilityPage() {
                         </div>
                     </div>
 
+                    {/* SVC-02 NCR buyer demo 4A — Which sources do AI answers cite when buyers compare SaaS vendors? */}
+                    <div className="bg-white rounded-2xl border border-[#C8E6DA] shadow-sm p-6 sm:p-8 mb-8 space-y-5">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-2 max-w-3xl">
+                                <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                    Method verified · Sample data
+                                </span>
+                                <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                    Which sources do AI answers cite when buyers compare SaaS vendors?
+                                </h3>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    Open a sample Delhi NCR citation audit. See which vendor was named, where the evidence came from and which page a buyer would need to verify the answer.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setCitationCaseIdx(0);
+                                    setCitationSourceVisible(false);
+                                }}
+                                className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Reset
+                            </button>
+                        </div>
+
+                        <div className="rounded-2xl border border-gray-200 bg-[#FAFCFB] p-4 sm:p-6 space-y-4">
+                            <div className="font-serif text-base sm:text-lg font-bold text-gray-900">
+                                Sample audit · Three buyer questions
+                            </div>
+
+                            <div className="flex flex-wrap gap-2" role="group" aria-label="Sample buyer questions">
+                                {SAAS_CITATION_CASES.map((item, idx) => {
+                                    const active = citationCaseIdx === idx;
+                                    return (
+                                        <button
+                                            key={item.tab}
+                                            type="button"
+                                            aria-pressed={active}
+                                            onClick={() => {
+                                                setCitationCaseIdx(idx as 0 | 1 | 2);
+                                                setCitationSourceVisible(false);
+                                            }}
+                                            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                active
+                                                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                    : 'bg-white text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                            }`}
+                                        >
+                                            {item.tab}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            <div aria-live="polite" className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5 space-y-3">
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                                    Buyer question
+                                </div>
+                                <div className="font-serif text-lg sm:text-xl font-bold text-gray-900">
+                                    {activeCitationCase.question}
+                                </div>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    {activeCitationCase.summary}
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => setCitationSourceVisible(true)}
+                                    className="px-4 py-2 rounded-xl border border-[#2D6A4F]/30 bg-[#F4FAF7] text-xs font-semibold text-[#1B4332] hover:bg-[#E8F5EE] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Inspect source evidence
+                                </button>
+                                {citationSourceVisible && (
+                                    <div className="rounded-xl border-l-4 border-[#2D6A4F] bg-[#F4FAF7] px-4 py-3 text-xs sm:text-sm text-gray-800 space-y-1">
+                                        <div>{activeCitationCase.sourceDetail}</div>
+                                        <div>
+                                            <strong className="text-[#1B4332]">{activeCitationCase.verdict}</strong> · {activeCitationCase.action}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="divide-y divide-gray-200 rounded-xl border border-gray-200 bg-white px-4 text-xs sm:text-sm">
+                                <div className="py-2.5 flex justify-between gap-2">
+                                    <span className="text-gray-600">Questions naming the target vendor</span>
+                                    <strong className="text-gray-900">2 / 3</strong>
+                                </div>
+                                <div className="py-2.5 flex justify-between gap-2">
+                                    <span className="text-gray-600">Questions with supporting evidence</span>
+                                    <strong className="text-gray-900">1 / 3</strong>
+                                </div>
+                            </div>
+
+                            <p className="text-xs text-gray-500">
+                                Illustrative answers only. A mention alone cannot establish a citation, a click or a qualified lead.
+                            </p>
+
+                            <div>
+                                <Link
+                                    to="/audit"
+                                    state={{
+                                        smartEnquiryService: 'seo-geo-aeo',
+                                        smartEnquiryPrompt: 'Which buying questions and competing vendors should we compare?',
+                                    }}
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Request a citation audit <ArrowRight className="w-3.5 h-3.5" />
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+
                     {/* From Findings to Implementation */}
                     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 mb-8">
                         <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F] mb-4">
@@ -1621,7 +2234,7 @@ export default function AIVisibilityPage() {
                                 Request a Free SEO & AI Visibility Audit
                             </Link>
                             <Link
-                                to="/contact"
+                                to="/contact?service=ai-visibility"
                                 state={{ smartEnquiryService: 'seo-geo-aeo' }}
                                 className="w-full sm:w-auto px-8 py-3.5 bg-white text-[#2D6A4F] rounded-full font-medium text-sm sm:text-base border border-[#2D6A4F]/30 hover:bg-gray-50 transition-all text-center"
                             >
@@ -1954,7 +2567,7 @@ export default function AIVisibilityPage() {
 
                                 {/* Order 55: Secondary CTA Button */}
                                 <Link
-                                    to="/contact"
+                                    to="/contact?service=ai-visibility"
                                     state={{ smartEnquiryService: 'seo-geo-aeo' }}
                                     aria-label="Get a Custom Quote"
                                     className="group relative inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-full font-semibold text-sm sm:text-base transition-all text-white border border-white/30 hover:bg-white/10 hover:-translate-y-0.5"

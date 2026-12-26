@@ -62,7 +62,7 @@ const Footer = () => {
   }, [isVisible]);
 
   const handleLocationClick = () => {
-    window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(COMPANY_INFO.address), '_blank');
+    window.open('https://maps.app.goo.gl/y4zg2Bnaq7zqKnmh9', '_blank');
   };
 
   return (

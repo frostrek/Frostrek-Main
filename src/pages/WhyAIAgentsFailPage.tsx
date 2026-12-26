@@ -32,7 +32,7 @@ const WhyAIAgentsFailPage = () => {
             <SEO
                 title="Why AI Agents Fail in Business and How to Fix Them | Frostrek AI"
                 description="Discover why AI agents fail in real businesses, with practical examples of CRM integration, customer support, e-commerce automation, guardrails and AI testing."
-                path="/blog/why-ai-agents-fail-in-real-businesses"
+                path="/resources/blog/why-ai-agents-fail-in-real-businesses"
                 type="article"
                 noindex={true}
             />
@@ -469,7 +469,7 @@ const WhyAIAgentsFailPage = () => {
                     <p>Ask for a demonstration using a realistic business workflow. Include at least one failure scenario, one restricted action and one human escalation.</p>
                     <p>The answers will reveal how much attention the provider gives to operational reliability.</p>
                     <p>
-                        Use our <a href="/blog/how-to-choose-ai-development-company-india#vendors">AI development company comparison scorecard</a> to evaluate potential partners against the same business, technical and operational requirements.
+                        Use our <a href="/resources/blog/how-to-choose-ai-development-company-india#vendors">AI development company comparison scorecard</a> to evaluate potential partners against the same business, technical and operational requirements.
                     </p>
 
                     <h2 id="start">Start With One Business Workflow</h2>

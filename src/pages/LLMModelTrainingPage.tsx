@@ -9,6 +9,7 @@ import CuteBackground from '../components/ui/CuteBackground';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
 import WorkSampleLab, { type WorkSampleItem } from '../components/solutions/WorkSampleLab';
+import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -194,6 +195,21 @@ const LLMModelTrainingPage = () => {
         'Vendor Name': 'Unreadable. Flag for human review instead of guessing.',
     } as const;
 
+    // SVC-04 NCR evening buyer gap 4A — What Happens When Neither AI Response Is Correct?
+    const [prefReturnDecision, setPrefReturnDecision] = useState<string>('A — Yes, returns are accepted within 60 days.');
+    const PREF_RETURN_RATIONALES: Record<string, string> = {
+        'A — Yes, returns are accepted within 60 days.': 'Incorrect. The policy allows 30 days.',
+        'B — Returns are never accepted.': 'Incorrect. The policy permits returns within 30 days.',
+        'Neither response is correct': 'Preferred decision. Both responses contradict the supplied return policy.',
+    };
+
+    // SVC-04 D22 GEO-02 — Relabelling responsibility & accepted unit pricing (100 submitted, 94 accepted, 6 disputed)
+    const [batchDisputeChoice, setBatchDisputeChoice] = useState<'original' | 'changed' | null>(null);
+    const BATCH_DISPUTE_RESULTS = {
+        original: 'Review six items against the original rule. Apply the agreed correction terms before billing.',
+        changed: 'Separate the six items for change review. Agree on scope and pricing before relabelling.',
+    } as const;
+
     useEffect(() => {
         if (!window.location.hash) {
             window.scrollTo(0, 0);
@@ -283,6 +299,7 @@ const LLMModelTrainingPage = () => {
                         "description": "Scope supervised training data, human preference comparisons and model fine-tuning support with Frostrek AI.",
                         "provider": {
                             "@type": "Organization",
+                            "@id": "https://www.frostrek.com/#organization",
                             "name": "Frostrek AI",
                             "url": "https://www.frostrek.com",
                             "logo": "https://www.frostrek.com/logonew.png",
@@ -386,7 +403,7 @@ const LLMModelTrainingPage = () => {
                             className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto"
                         >
                             <Link
-                                to="/contact"
+                                to="/contact?service=llm-model-training"
                                 state={{ smartEnquiryService: 'llm-training' }}
                                 id="llm-hero-cta-primary"
                                 className="group relative w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-lg transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
@@ -744,6 +761,84 @@ const LLMModelTrainingPage = () => {
                             <p className="text-xs sm:text-sm text-gray-500 italic">
                                 This example has not been used to train or test a model.
                             </p>
+
+                            {/* SVC-04 NCR evening buyer gap 4A — What Happens When Neither AI Response Is Correct? */}
+                            <div className="pt-6 border-t border-gray-200 space-y-5">
+                                <div className="flex flex-wrap items-start justify-between gap-3">
+                                    <div className="space-y-2 max-w-3xl">
+                                        <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                            Synthetic example. Sample data only. No live customer data or transactions.
+                                        </span>
+                                        <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                            What Happens When Neither AI Response Is Correct?
+                                        </h3>
+                                        <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                            Preference data annotation requires clear instructions for cases where both responses are incorrect, equally acceptable or missing essential information. Depending on the project guidelines, reviewers may flag these examples for adjudication, request clarification or record that neither response meets the required standard.
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setPrefReturnDecision('A — Yes, returns are accepted within 60 days.')}
+                                        className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        Reset
+                                    </button>
+                                </div>
+
+                                <div className="rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/65 p-5 sm:p-6 space-y-4">
+                                    <div className="font-serif text-lg font-bold text-gray-900">
+                                        Synthetic return policy exercise
+                                    </div>
+                                    <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                                        Customer question — Can I return this product after 45 days? Source policy — Returns are accepted within 30 days of delivery. Select A, B or neither to reveal the rationale.
+                                    </p>
+
+                                    <label className="block space-y-1.5 text-xs font-semibold text-gray-700">
+                                        <span>Reviewer decision</span>
+                                        <select
+                                            value={prefReturnDecision}
+                                            onChange={(e) => setPrefReturnDecision(e.target.value)}
+                                            className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                        >
+                                            <option value="A — Yes, returns are accepted within 60 days.">A — Yes, returns are accepted within 60 days.</option>
+                                            <option value="B — Returns are never accepted.">B — Returns are never accepted.</option>
+                                            <option value="Neither response is correct">Neither response is correct</option>
+                                        </select>
+                                    </label>
+
+                                    <output
+                                        aria-live="polite"
+                                        className={`block rounded-xl border-l-4 px-4 py-3 text-xs sm:text-sm font-semibold ${
+                                            prefReturnDecision === 'Neither response is correct'
+                                                ? 'border-[#2D6A4F] bg-white text-[#1B4332]'
+                                                : 'border-amber-600 bg-amber-50 text-amber-950'
+                                        }`}
+                                    >
+                                        {PREF_RETURN_RATIONALES[prefReturnDecision]}
+                                    </output>
+
+                                    <div>
+                                        <Link
+                                            to="/contact?service=llm-model-training"
+                                            state={{
+                                                smartEnquiryService: 'llm-training',
+                                                smartEnquiryPrompt: 'Synthetic return policy exercise',
+                                            }}
+                                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                        >
+                                            Discuss Your Preference Data Requirements <ArrowRight className="w-3.5 h-3.5" />
+                                        </Link>
+                                    </div>
+                                </div>
+
+                                {/* SVC-04 Staging Visual (Frostrek-SVC-01-07-Staging) */}
+                                <ServiceVisualCard
+                                    src="/images/services/llm-training-preference.png"
+                                    alt="Two candidate replies conflict with a 14-day return policy. The reviewer rejects both."
+                                    caption="A preference pair can require a corrected response."
+                                    exampleText="A customer asks about a return on day 16. One reply gives 30 days and the other gives seven. Reject both because the policy allows 14 days from delivery. The return window has closed."
+                                />
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1006,6 +1101,70 @@ const LLMModelTrainingPage = () => {
                             <p className="text-xs sm:text-sm text-gray-500 italic">
                                 Acceptance criteria, sample size and reviewer qualification requirements are agreed for each project.
                             </p>
+
+                            {/* SVC-04 D22 GEO-02 — Relabelling dispute & accepted unit pricing */}
+                            <div className="pt-4 border-t border-gray-200 grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+                                <div className="space-y-2">
+                                    <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                                        Illustrative example · 100 submitted · 94 accepted · 6 disputed
+                                    </span>
+                                    <h3 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                        If reviewers reject part of a pilot batch, who pays for relabelling and how is the accepted unit priced?
+                                    </h3>
+                                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                        A Noida pilot should define the accepted unit, the rejection reason and who covers corrections before work starts. Agree how revised instructions affect earlier batches.
+                                    </p>
+                                </div>
+
+                                <div className="rounded-xl border border-[#C8E6DA] bg-white p-4 space-y-3">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-xs font-bold uppercase tracking-wider text-gray-600">
+                                            Review reason
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() => setBatchDisputeChoice(null)}
+                                            className="px-2.5 py-1 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                        >
+                                            Reset
+                                        </button>
+                                    </div>
+                                    <div className="flex flex-wrap gap-2" role="group" aria-label="Pilot batch dispute scenario">
+                                        {([
+                                            { id: 'original', label: 'Original rule missed' },
+                                            { id: 'changed', label: 'Rule changed later' },
+                                        ] as const).map((opt) => (
+                                            <button
+                                                key={opt.id}
+                                                type="button"
+                                                aria-pressed={batchDisputeChoice === opt.id}
+                                                onClick={() => setBatchDisputeChoice(opt.id)}
+                                                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                    batchDisputeChoice === opt.id
+                                                        ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                        : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                                }`}
+                                            >
+                                                {opt.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                    {batchDisputeChoice && (
+                                        <div aria-live="polite" className="rounded-xl border-l-4 border-[#2D6A4F] bg-[#F4FAF7] px-3.5 py-2.5 text-xs sm:text-sm font-medium text-[#1B4332]">
+                                            {BATCH_DISPUTE_RESULTS[batchDisputeChoice]}
+                                        </div>
+                                    )}
+                                    <div>
+                                        <Link
+                                            to="/contact?service=llm-model-training"
+                                            state={{ smartEnquiryService: 'llm-training' }}
+                                            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                                        >
+                                            Discuss an annotation pilot <ArrowRight className="w-3.5 h-3.5" />
+                                        </Link>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -1266,7 +1425,7 @@ const LLMModelTrainingPage = () => {
 
                     <div className="text-center">
                         <Link
-                            to="/contact"
+                            to="/contact?service=llm-model-training"
                             state={{ smartEnquiryService: 'llm-training' }}
                             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-semibold text-sm sm:text-base transition-colors shadow-sm"
                         >
@@ -1341,7 +1500,7 @@ const LLMModelTrainingPage = () => {
                             </div>
                             <div>
                                 <Link
-                                    to="/contact"
+                                    to="/contact?service=llm-model-training"
                                     state={{ smartEnquiryService: 'llm-training' }}
                                     className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors"
                                 >
@@ -1389,9 +1548,19 @@ const LLMModelTrainingPage = () => {
                             </p>
                         </div>
 
+                        {/* GEO-02 Buyer example 4A — Below the training pilot brief, before its CTA */}
+                        <div className="rounded-xl border border-[#C8E6DA] bg-[#F4FAF7] p-4 sm:p-5 space-y-1.5">
+                            <h4 className="font-serif text-base sm:text-lg font-bold text-[#2D6A4F]">
+                                Who signs off on a change to the labelling rules?
+                            </h4>
+                            <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                                For a pilot managed across Noida and Gurugram, name one person to approve rule changes. Record the old rule, the new example and the first batch it applies to. Flag earlier batches that may need review.
+                            </p>
+                        </div>
+
                         <div className="pt-2">
                             <Link
-                                to="/contact"
+                                to="/contact?service=llm-model-training"
                                 state={{ smartEnquiryService: 'llm-training' }}
                                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-semibold text-sm sm:text-base transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
                             >
@@ -1483,7 +1652,7 @@ const LLMModelTrainingPage = () => {
                         </p>
                         <div ref={ctaButtonsRef} className="flex flex-col sm:flex-row items-center justify-center gap-4">
                             <Link
-                                to="/contact"
+                                to="/contact?service=llm-model-training"
                                 state={{ smartEnquiryService: 'llm-training' }}
                                 id="llm-cta-talk-ml-team"
                                 className="cta-btn group relative flex items-center gap-3 px-10 py-5 bg-[#2D6A4F] text-white rounded-full text-lg transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 overflow-hidden"

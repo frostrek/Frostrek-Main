@@ -10,6 +10,7 @@ import CuteBackground from '../components/ui/CuteBackground';
 import SpotlightCard from '../components/ui/SpotlightCard';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
+import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -508,7 +509,7 @@ function InteractiveChatTranscript({
 
             <div>
                 <Link
-                    to="/contact"
+                    to="/contact?service=ai-agents"
                     state={{ smartEnquiryService: 'ai-agents' }}
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
                 >
@@ -657,11 +658,114 @@ export default function AIAgentsPage() {
     const [helpdeskMatchMode, setHelpdeskMatchMode] = useState<'match' | 'unverified'>('match');
     const [helpdeskStep, setHelpdeskStep] = useState<'message' | 'check' | 'update' | 'handoff'>('message');
 
+    // SVC-06 NCR 5 Demo #5 — Who gets the next WhatsApp enquiry in Gurugram?
+    const ROUTING_REPS = ['Asha', 'Dev', 'Ira'] as const;
+    type RoutingRep = (typeof ROUTING_REPS)[number];
+    const [repAvailability, setRepAvailability] = useState<Record<RoutingRep, boolean>>({
+        Asha: true,
+        Dev: true,
+        Ira: true,
+    });
+    const [nextRepIndex, setNextRepIndex] = useState<number>(0);
+    const [routingSamplesCount, setRoutingSamplesCount] = useState<number>(0);
+    const [routingResult, setRoutingResult] = useState<string>('Choose New enquiry or Returning buyer to test assignment.');
+
+    const handleSimulateNewEnquiry = () => {
+        setRoutingSamplesCount((c) => c + 1);
+        for (let offset = 0; offset < ROUTING_REPS.length; offset += 1) {
+            const candidateIdx = (nextRepIndex + offset) % ROUTING_REPS.length;
+            const rep = ROUTING_REPS[candidateIdx];
+            if (repAvailability[rep]) {
+                setNextRepIndex((candidateIdx + 1) % ROUTING_REPS.length);
+                setRoutingResult(`Assigned to ${rep} (round-robin).`);
+                return;
+            }
+        }
+        setRoutingResult('Queued for manager (all reps offline).');
+    };
+
+    const handleSimulateReturningBuyer = () => {
+        setRoutingSamplesCount((c) => c + 1);
+        if (repAvailability.Asha) {
+            setRoutingResult('Assigned to Asha (returning buyer owner).');
+            return;
+        }
+        setRoutingResult('Queued for manager (Asha is offline).');
+    };
+
+    const handleResetRoutingDemo = () => {
+        setRepAvailability({ Asha: true, Dev: true, Ira: true });
+        setNextRepIndex(0);
+        setRoutingSamplesCount(0);
+        setRoutingResult('Choose New enquiry or Returning buyer to test assignment.');
+    };
+
     const handleHelpdeskModeChange = (mode: 'match' | 'unverified') => {
         setHelpdeskMatchMode(mode);
         if (mode === 'unverified' && helpdeskStep === 'update') {
             setHelpdeskStep('check');
         }
+    };
+
+    // SVC-06 NCR buyer demo 1A — Can a voice agent book a test drive without promising a slot too soon?
+    const [voiceLang, setVoiceLang] = useState<'en' | 'hi'>('en');
+    const [voiceSlot, setVoiceSlot] = useState<'11:00 AM' | '4:00 PM'>('11:00 AM');
+    const [voiceResult, setVoiceResult] = useState<'accepted' | 'taken' | 'offline'>('accepted');
+    const [voiceChecked, setVoiceChecked] = useState(false);
+    const [voiceHandoffRequested, setVoiceHandoffRequested] = useState(false);
+    const [voiceSpeechNote, setVoiceSpeechNote] = useState('Uses a local device voice if available.');
+
+    const handleVoiceSlotOrResultChange = (next: { slot?: '11:00 AM' | '4:00 PM'; result?: 'accepted' | 'taken' | 'offline' }) => {
+        if (next.slot) setVoiceSlot(next.slot);
+        if (next.result) setVoiceResult(next.result);
+        setVoiceChecked(false);
+        setVoiceHandoffRequested(false);
+    };
+
+    const resetVoiceBookingDemo = () => {
+        setVoiceLang('en');
+        setVoiceSlot('11:00 AM');
+        setVoiceResult('accepted');
+        setVoiceChecked(false);
+        setVoiceHandoffRequested(false);
+        setVoiceSpeechNote('Uses a local device voice if available.');
+    };
+
+    const voiceAgentReply = !voiceChecked
+        ? voiceLang === 'hi'
+            ? 'मैं पहले कैलेंडर चेक करूँगी।'
+            : 'Let me check the calendar first.'
+        : voiceLang === 'hi'
+            ? {
+                  accepted: `आपकी टेस्ट ड्राइव मंगलवार को ${voiceSlot} पर बुक हो गई है।`,
+                  taken: 'यह समय अब उपलब्ध नहीं है। क्या आप दूसरा समय चुनना चाहेंगे?',
+                  offline: 'कैलेंडर से जवाब नहीं मिला। बुकिंग की पुष्टि नहीं हुई है। हमारी टीम इसे चेक कर सकती है।',
+              }[voiceResult]
+            : {
+                  accepted: `Your test drive is booked for Tuesday at ${voiceSlot}.`,
+                  taken: 'That slot was just taken. Would another time work?',
+                  offline: 'The calendar did not respond. Your booking is still unconfirmed. I can ask the showroom to call you.',
+              }[voiceResult];
+
+    const playVoiceReply = () => {
+        if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+            setVoiceSpeechNote('No matching local voice. Read the transcript above.');
+            return;
+        }
+        const voices = window.speechSynthesis.getVoices();
+        const match = voices.find((v) => v.localService && v.lang.toLowerCase().startsWith(voiceLang === 'hi' ? 'hi' : 'en'));
+        if (!match) {
+            setVoiceSpeechNote('No matching local voice. Read the transcript above.');
+            return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(voiceAgentReply);
+        utterance.voice = match;
+        utterance.lang = match.lang;
+        setVoiceSpeechNote('Playing the local voice…');
+        utterance.onend = () => setVoiceSpeechNote('Playback complete.');
+        utterance.onerror = () => setVoiceSpeechNote('Use the transcript on this device.');
+        window.speechSynthesis.speak(utterance);
     };
 
     const handleResetHelpdesk = () => {
@@ -694,6 +798,45 @@ export default function AIAgentsPage() {
             : crmStepIdx === 5
                 ? 'Permitted CRM fields updated after simulated confirmation'
                 : 'No write action performed yet';
+
+    // SVC-06 NCR evening buyer gap 6A — Invoice Verification Agent
+    const [invoiceScenario, setInvoiceScenario] = useState<
+        'Amount mismatch' | 'Matching invoice' | 'Duplicate invoice' | 'Missing purchase order'
+    >('Amount mismatch');
+
+    // SVC-06 D24 GEO-02 — WhatsApp opt-out queue suppression
+    const [waOptOutChoice, setWaOptOutChoice] = useState<'optout' | 'unknown' | null>(null);
+    const WA_OPTOUT_RESULTS = {
+        optout: 'Cancel the reminder, update the CRM preference and log the cancellation. No message sent.',
+        unknown: 'Pause the queue until the preference is verified. No message sent.',
+    } as const;
+    const INVOICE_SCENARIO_RESULTS = {
+        'Amount mismatch': 'INV-1024 · PO ₹50,000 · Invoice ₹55,000 · Difference ₹5,000 · Hold for human review',
+        'Matching invoice': 'INV-1024 · PO ₹50,000 · Invoice ₹50,000 · Difference ₹0 · Send for finance approval',
+        'Duplicate invoice': 'INV-1024 · PO ₹50,000 · Invoice ₹50,000 · Difference ₹0 · Duplicate ID found. Hold for review.',
+        'Missing purchase order': 'INV-1024 · PO unavailable · Invoice ₹55,000 · Difference unknown · Request the purchase order.',
+    } as const;
+
+    const serviceSchema = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: 'AI Agent Development for Businesses in Gurgaon and Delhi NCR',
+        serviceType: 'AI Agent Development',
+        url: 'https://www.frostrek.com/solutions/ai-agents',
+        provider: {
+            '@id': 'https://www.frostrek.com/#organization',
+        },
+        areaServed: [
+            { '@type': 'City', name: 'Gurugram', alternateName: 'Gurgaon' },
+            { '@type': 'Place', name: 'Delhi NCR' },
+            { '@type': 'City', name: 'Noida' },
+            { '@type': 'City', name: 'Faridabad' },
+            'IN',
+            'US',
+            'GB',
+            'Global',
+        ],
+    });
 
     const faqSchema = JSON.stringify({
         '@context': 'https://schema.org',
@@ -785,9 +928,9 @@ export default function AIAgentsPage() {
         <div className="bg-brand-light-bg min-h-screen pt-24 font-body text-primary overflow-x-hidden">
             <SEO
                 title="AI Agent Development Company in Gurgaon | Frostrek AI"
-                description="Looking for an AI agent development company in Gurgaon? Explore AI agents for WhatsApp, customer support, lead qualification and CRM integration with Frostrek AI."
+                description="Build AI agents for customer support, lead qualification, appointment booking and CRM automation. Work with Frostrek AI in Gurugram, India."
                 path="/solutions/ai-agents"
-                schema={[faqSchema]}
+                schema={[serviceSchema, faqSchema]}
             />
             <Helmet>
                 <link
@@ -842,7 +985,7 @@ export default function AIAgentsPage() {
                             className="hero-el w-full sm:w-auto"
                         >
                             <Link
-                                to="/contact"
+                                to="/contact?service=ai-agents"
                                 state={{ smartEnquiryService: 'ai-agents' }}
                                 className="group relative w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-lg transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
                             >
@@ -892,6 +1035,20 @@ export default function AIAgentsPage() {
                                     <div className="flex-1">
                                         <h3 className={`font-serif text-[14px] md:text-xl font-bold mb-1 md:mb-3 ${agent.headingColor}`}>{agent.title}</h3>
                                         <p className="text-gray-600 text-[11px] md:text-sm leading-snug md:leading-relaxed">{agent.description}</p>
+                                        {agent.title === 'Workflow Automation Agents' && (
+                                            <div className="mt-2.5">
+                                                <a
+                                                    href="#invoice-processing"
+                                                    onClick={(e) => {
+                                                        e.preventDefault();
+                                                        document.getElementById('invoice-processing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                                    }}
+                                                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#166534] underline underline-offset-4 hover:text-[#2D6A4F]"
+                                                >
+                                                    Invoice processing and approval <ArrowRight className="w-3 h-3" />
+                                                </a>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </SpotlightCard>
@@ -994,7 +1151,7 @@ export default function AIAgentsPage() {
                     <p className="text-sm sm:text-base text-gray-600 text-center mt-8 max-w-3xl mx-auto leading-relaxed">
                         Before deploying an AI agent, understand what can go wrong with CRM updates, customer requests, approvals and human handoffs. Read{' '}
                         <a
-                            href="/blog/why-ai-agents-fail-in-real-businesses"
+                            href="/resources/blog/why-ai-agents-fail-in-real-businesses"
                             className="text-[#2D6A4F] font-semibold underline hover:text-[#1B4332]"
                         >
                             Why AI Agents Fail in Real Businesses and How to Fix Them
@@ -1157,7 +1314,7 @@ export default function AIAgentsPage() {
 
                     <div className="text-center mt-8">
                         <Link
-                            to="/contact"
+                            to="/contact?service=ai-agents"
                             state={{ smartEnquiryService: 'ai-agents' }}
                             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-semibold text-sm sm:text-base transition-colors shadow-sm"
                         >
@@ -1196,6 +1353,202 @@ export default function AIAgentsPage() {
                                 </div>
                             </SpotlightCard>
                         ))}
+                    </div>
+
+                    {/* SVC-06 NCR buyer demo 1A — Can a voice agent book a test drive without promising a slot too soon? */}
+                    <div className="mt-14 rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/65 p-6 sm:p-10 shadow-xs space-y-6">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-2 max-w-3xl">
+                                <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                    Booking flow sample · Sample data
+                                </span>
+                                <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                    Can a voice agent book a test drive without promising a slot too soon?
+                                </h3>
+                                <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Try a booking for a Noida showroom. Choose a language and a time. See what the assistant says if the calendar accepts the request, the slot is taken or the connection fails.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={resetVoiceBookingDemo}
+                                className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Reset
+                            </button>
+                        </div>
+
+                        <div className="rounded-2xl bg-white border border-gray-200 p-5 sm:p-6 space-y-5">
+                            <div className="flex flex-wrap gap-2" role="group" aria-label="Voice assistant language">
+                                {([
+                                    { id: 'en', label: 'English' },
+                                    { id: 'hi', label: 'हिन्दी' },
+                                ] as const).map((langOpt) => (
+                                    <button
+                                        key={langOpt.id}
+                                        type="button"
+                                        aria-pressed={voiceLang === langOpt.id}
+                                        onClick={() => setVoiceLang(langOpt.id)}
+                                        className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                            voiceLang === langOpt.id
+                                                ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                        }`}
+                                    >
+                                        {langOpt.label}
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                                <div className="space-y-4">
+                                    <div>
+                                        <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2">
+                                            Tuesday · Noida showroom
+                                        </div>
+                                        <div className="flex flex-wrap gap-2" role="group" aria-label="Test drive time slot">
+                                            {(['11:00 AM', '4:00 PM'] as const).map((slotOpt) => (
+                                                <button
+                                                    key={slotOpt}
+                                                    type="button"
+                                                    aria-pressed={voiceSlot === slotOpt}
+                                                    onClick={() => handleVoiceSlotOrResultChange({ slot: slotOpt })}
+                                                    className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                        voiceSlot === slotOpt
+                                                            ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                            : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                                    }`}
+                                                >
+                                                    {slotOpt}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2">
+                                            Simulate the calendar response
+                                        </div>
+                                        <div className="flex flex-wrap gap-2" role="group" aria-label="Simulated calendar response">
+                                            {([
+                                                { id: 'accepted', label: 'Accepted' },
+                                                { id: 'taken', label: 'Slot taken' },
+                                                { id: 'offline', label: 'Offline' },
+                                            ] as const).map((resOpt) => (
+                                                <button
+                                                    key={resOpt.id}
+                                                    type="button"
+                                                    aria-pressed={voiceResult === resOpt.id}
+                                                    onClick={() => handleVoiceSlotOrResultChange({ result: resOpt.id })}
+                                                    className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                        voiceResult === resOpt.id
+                                                            ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                            : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                                    }`}
+                                                >
+                                                    {resOpt.label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setVoiceChecked(true)}
+                                        className="px-5 py-2.5 rounded-xl bg-[#103F35] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        Check booking →
+                                    </button>
+                                </div>
+
+                                <div className="rounded-2xl border border-gray-200 bg-[#FAFCFB] p-4 space-y-3">
+                                    <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                                        Call transcript
+                                    </div>
+                                    <div className="ml-auto max-w-[90%] rounded-2xl rounded-br-xs bg-[#DCFCE7] text-[#14532D] px-4 py-2.5 text-xs sm:text-sm">
+                                        {voiceLang === 'hi'
+                                            ? `मंगलवार को ${voiceSlot} की टेस्ट ड्राइव चाहिए।`
+                                            : `Can I book a test drive for Tuesday at ${voiceSlot}?`}
+                                    </div>
+                                    <div aria-live="polite" className="max-w-[90%] rounded-2xl rounded-bl-xs bg-white border border-gray-200 text-gray-800 px-4 py-2.5 text-xs sm:text-sm shadow-2xs">
+                                        {voiceAgentReply}
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                                        <button
+                                            type="button"
+                                            onClick={playVoiceReply}
+                                            className="px-3.5 py-2 rounded-xl border border-gray-300 bg-white text-xs font-semibold text-gray-800 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                        >
+                                            ▷ Hear reply
+                                        </button>
+                                        <span className="text-xs text-gray-500">{voiceSpeechNote}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div aria-live="polite" className="rounded-2xl bg-[#103F35] text-white p-5 sm:p-6 space-y-2.5 shadow-sm">
+                                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-200/90">
+                                    Booking status
+                                </div>
+                                <div className="font-serif text-xl sm:text-2xl font-bold text-[#D8FD87]">
+                                    {!voiceChecked
+                                        ? 'Awaiting check'
+                                        : voiceResult === 'accepted'
+                                            ? 'Confirmed'
+                                            : voiceResult === 'taken'
+                                                ? 'Choose another slot'
+                                                : 'Human review'}
+                                </div>
+                                {!voiceChecked ? (
+                                    <p className="text-xs sm:text-sm text-emerald-50/90">No calendar entry yet.</p>
+                                ) : voiceResult === 'accepted' ? (
+                                    <p className="text-xs sm:text-sm text-emerald-50/90">
+                                        WhatsApp preview · Test drive confirmed for Tuesday, {voiceSlot} IST. Reference DEMO-42.
+                                    </p>
+                                ) : voiceResult === 'taken' ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setVoiceSlot((prev) => (prev === '11:00 AM' ? '4:00 PM' : '11:00 AM'));
+                                            setVoiceResult('accepted');
+                                            setVoiceChecked(false);
+                                        }}
+                                        className="px-4 py-2 rounded-xl bg-white text-[#103F35] text-xs font-semibold hover:bg-emerald-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                                    >
+                                        Try the other time
+                                    </button>
+                                ) : voiceHandoffRequested ? (
+                                    <p className="text-xs sm:text-sm text-emerald-50/90">
+                                        Callback request added to the sample queue.
+                                    </p>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={() => setVoiceHandoffRequested(true)}
+                                        className="px-4 py-2 rounded-xl bg-white text-[#103F35] text-xs font-semibold hover:bg-emerald-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                                    >
+                                        Request a callback
+                                    </button>
+                                )}
+                            </div>
+
+                            <p className="text-xs text-gray-500">
+                                No phone call, reservation or message leaves this preview.
+                            </p>
+
+                            <div>
+                                <Link
+                                    to="/contact?service=ai-agents"
+                                    state={{
+                                        smartEnquiryService: 'ai-agents',
+                                        smartEnquiryPrompt: 'Which calendar, opening hours and handoff rules should the pilot use?',
+                                    }}
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Plan a voice booking pilot <ArrowRight className="w-3.5 h-3.5" />
+                                </Link>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -1329,6 +1682,86 @@ export default function AIAgentsPage() {
                                 </div>
                             </SpotlightCard>
                         ))}
+                    </div>
+
+                    {/* SVC-06 NCR evening buyer gap 6A — Finance: AI Agents for Invoice Processing and Approval */}
+                    <div
+                        id="invoice-processing"
+                        aria-label="AI Agents for Invoice Processing and Approval"
+                        className="mt-10 scroll-mt-24 rounded-3xl border border-[#DDD6FE] bg-[#F5F3FF]/50 p-6 sm:p-8 shadow-xs space-y-5"
+                    >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-2 max-w-3xl">
+                                <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                    Synthetic example. Sample data only. No live customer data or transactions.
+                                </span>
+                                <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                    AI Agents for Invoice Processing and Approval
+                                </h2>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    Businesses in Faridabad and Delhi NCR can explore AI-assisted invoice processing to extract supplier details, compare invoice values with purchase orders and flag duplicate or mismatched records. Finance teams retain control over exceptions and final payment approvals.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setInvoiceScenario('Amount mismatch')}
+                                className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Reset
+                            </button>
+                        </div>
+
+                        <div className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 space-y-4">
+                            <h3 className="font-serif text-lg sm:text-xl font-bold text-gray-900">
+                                Invoice Verification Agent
+                            </h3>
+
+                            <label className="block space-y-1.5 text-xs font-semibold text-gray-700">
+                                <span>Invoice scenario</span>
+                                <select
+                                    value={invoiceScenario}
+                                    onChange={(e) =>
+                                        setInvoiceScenario(
+                                            e.target.value as
+                                                | 'Amount mismatch'
+                                                | 'Matching invoice'
+                                                | 'Duplicate invoice'
+                                                | 'Missing purchase order'
+                                        )
+                                    }
+                                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    <option value="Amount mismatch">Amount mismatch</option>
+                                    <option value="Matching invoice">Matching invoice</option>
+                                    <option value="Duplicate invoice">Duplicate invoice</option>
+                                    <option value="Missing purchase order">Missing purchase order</option>
+                                </select>
+                            </label>
+
+                            <output
+                                aria-live="polite"
+                                className={`block rounded-xl border-l-4 px-4 py-3 text-xs sm:text-sm font-semibold ${
+                                    invoiceScenario === 'Matching invoice'
+                                        ? 'border-[#2D6A4F] bg-[#F4FAF7] text-[#1B4332]'
+                                        : 'border-amber-600 bg-amber-50 text-amber-950'
+                                }`}
+                            >
+                                {INVOICE_SCENARIO_RESULTS[invoiceScenario]}
+                            </output>
+
+                            <div>
+                                <Link
+                                    to="/contact?service=ai-agents"
+                                    state={{
+                                        smartEnquiryService: 'ai-agents',
+                                        smartEnquiryPrompt: 'Invoice Verification Agent',
+                                    }}
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Explore Invoice Automation <ArrowRight className="w-3.5 h-3.5" />
+                                </Link>
+                            </div>
+                        </div>
                     </div>
 
                     {/* SVC-06 NCR 6A — How Should AI Work With Your Existing Helpdesk? */}
@@ -1566,6 +1999,14 @@ export default function AIAgentsPage() {
                         <p className="text-xs sm:text-sm text-gray-600 italic">
                             Duplicate records, uncertain matches and exceptions can be routed for human review.
                         </p>
+
+                        {/* SVC-06 Visual — CRM Handoff with Case Context */}
+                        <ServiceVisualCard
+                            src="/images/services/ai-agents-crm-handoff.png"
+                            alt="A support agent routes a repeat charge query to billing with the order reference and case history."
+                            caption="An AI agent prepares the case. A person decides the outcome."
+                            exampleText="A customer reports two charges for order 4831. The AI agent sends the order number and chat history to billing. A person reviews the charge before deciding on a refund."
+                        />
                     </div>
                 </div>
             </section>
@@ -1826,14 +2267,187 @@ export default function AIAgentsPage() {
                             Final pricing, stock availability, delivery commitments and discounts remain subject to authorised business rules and approvals.
                         </p>
 
+                        {/* GEO-02 Buyer example 6A — After WhatsApp demo hands an enquiry to CRM */}
+                        <div className="rounded-xl border border-[#C8E6DA] bg-white p-4 sm:p-5 space-y-1.5">
+                            <h4 className="font-serif text-base sm:text-lg font-bold text-[#2D6A4F]">
+                                What if the same buyer messages twice?
+                            </h4>
+                            <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                                Example: a buyer asks for a quote on Monday and sends the quantity on Tuesday. Match the open enquiry before creating a new lead. If two accounts share a number, ask a person to confirm the match.
+                            </p>
+                        </div>
+
+                        {/* SVC-06 D24 GEO-02 — WhatsApp opt-out CRM suppression */}
+                        <div className="rounded-2xl border border-[#C8E6DA] bg-white p-5 space-y-4">
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                                <div className="space-y-1 max-w-3xl">
+                                    <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                                        Illustrative example · A marketing reminder is queued
+                                    </span>
+                                    <h4 className="font-serif text-base sm:text-lg font-bold text-[#2D6A4F]">
+                                        If a buyer opts out on WhatsApp, how do we stop the next scheduled follow-up in the CRM?
+                                    </h4>
+                                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                        A Gurgaon buyer opts out after a follow-up enters the queue. Check the latest preference before sending, cancel the queued marketing message and record the reason.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setWaOptOutChoice(null)}
+                                    className="px-3 py-1 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Reset
+                                </button>
+                            </div>
+
+                            <div className="flex flex-wrap gap-2" role="group" aria-label="WhatsApp consent status">
+                                {([
+                                    { id: 'optout', label: 'Buyer opts out' },
+                                    { id: 'unknown', label: 'Consent status unknown' },
+                                ] as const).map((opt) => (
+                                    <button
+                                        key={opt.id}
+                                        type="button"
+                                        aria-pressed={waOptOutChoice === opt.id}
+                                        onClick={() => setWaOptOutChoice(opt.id)}
+                                        className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                            waOptOutChoice === opt.id
+                                                ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                        }`}
+                                    >
+                                        {opt.label}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {waOptOutChoice && (
+                                <div aria-live="polite" className="rounded-xl border-l-4 border-[#2D6A4F] bg-[#F4FAF7] px-4 py-3 text-xs sm:text-sm font-medium text-[#1B4332]">
+                                    {WA_OPTOUT_RESULTS[waOptOutChoice]}
+                                </div>
+                            )}
+
+                            <div>
+                                <Link
+                                    to="/contact?service=ai-agents"
+                                    state={{ smartEnquiryService: 'ai-agents' }}
+                                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                                >
+                                    Discuss CRM follow-ups <ArrowRight className="w-3.5 h-3.5" />
+                                </Link>
+                            </div>
+                        </div>
+
                         <div>
                             <Link
-                                to="/contact"
+                                to="/contact?service=ai-agents"
                                 state={{ smartEnquiryService: 'ai-agents' }}
                                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
                             >
                                 Discuss WhatsApp Automation <ArrowRight className="w-4 h-4" />
                             </Link>
+                        </div>
+
+                        {/* SVC-06 NCR 5 Demo #5 — Who gets the next WhatsApp enquiry in Gurugram? */}
+                        <div
+                            id="svc06-lead-routing-demo"
+                            className="rounded-2xl border border-[#C8E6DA] bg-white p-5 sm:p-7 space-y-5 shadow-2xs"
+                        >
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div className="space-y-1">
+                                    <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
+                                        Illustrative example · WhatsApp lead routing
+                                    </div>
+                                    <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                        Who gets the next WhatsApp enquiry in Gurugram?
+                                    </h3>
+                                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                        Simulate round-robin assignment for new buyers, priority routing for returning buyers and manager fallback when reps go offline.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={handleResetRoutingDemo}
+                                    className="px-4 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                                >
+                                    Reset
+                                </button>
+                            </div>
+
+                            <div className="space-y-2">
+                                <div className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                    Sales rep availability
+                                </div>
+                                <div className="flex flex-wrap gap-3">
+                                    {ROUTING_REPS.map((rep) => (
+                                        <label
+                                            key={rep}
+                                            className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
+                                                repAvailability[rep]
+                                                    ? 'border-[#2D6A4F] bg-[#F4FAF7] text-[#1B4332]'
+                                                    : 'border-gray-200 bg-gray-50 text-gray-500'
+                                            }`}
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                checked={repAvailability[rep]}
+                                                onChange={(e) =>
+                                                    setRepAvailability((prev) => ({ ...prev, [rep]: e.target.checked }))
+                                                }
+                                                className="rounded border-gray-300 text-[#2D6A4F] focus:ring-[#2D6A4F]"
+                                            />
+                                            <span>{rep}: {repAvailability[rep] ? 'On' : 'Off'}</span>
+                                        </label>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2.5">
+                                <button
+                                    type="button"
+                                    onClick={handleSimulateNewEnquiry}
+                                    className="px-4 py-2.5 rounded-xl bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] cursor-pointer transition-colors"
+                                >
+                                    New enquiry
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleSimulateReturningBuyer}
+                                    className="px-4 py-2.5 rounded-xl border border-[#2D6A4F] bg-white text-[#2D6A4F] text-xs sm:text-sm font-semibold hover:bg-[#F4FAF7] cursor-pointer transition-colors"
+                                >
+                                    Returning buyer
+                                </button>
+                                <span
+                                    data-testid="svc06-routing-samples"
+                                    className="ml-auto text-xs font-semibold text-gray-600"
+                                >
+                                    Simulated enquiries: {routingSamplesCount}
+                                </span>
+                            </div>
+
+                            <div
+                                aria-live="polite"
+                                data-testid="svc06-routing-outcome"
+                                className="rounded-xl border-l-4 border-[#2D6A4F] bg-[#F4FAF7] px-4 py-3 text-sm font-semibold text-[#1B4332]"
+                            >
+                                {routingResult}
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <p className="text-xs text-gray-500">
+                                    Illustrative routing logic. Ownership rules, SLA timers and CRM sync match your team setup.
+                                </p>
+                                <Link
+                                    to="/contact?service=ai-agents"
+                                    state={{
+                                        smartEnquiryService: 'ai-agents',
+                                        smartEnquiryPrompt: 'Who gets the next WhatsApp enquiry in Gurugram?',
+                                    }}
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors"
+                                >
+                                    Discuss my lead routing <ArrowRight className="w-3.5 h-3.5" />
+                                </Link>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1935,7 +2549,7 @@ export default function AIAgentsPage() {
 
                         <div>
                             <Link
-                                to="/contact"
+                                to="/contact?service=ai-agents"
                                 state={{ smartEnquiryService: 'ai-agents' }}
                                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
                             >
@@ -2073,7 +2687,7 @@ export default function AIAgentsPage() {
                                 transition={{ delay: 0.8, duration: 0.6 }}
                             >
                                 <Link
-                                    to="/contact"
+                                    to="/contact?service=ai-agents"
                                     state={{ smartEnquiryService: 'ai-agents' }}
                                     className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-lg transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5"
                                 >

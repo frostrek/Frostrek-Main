@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 const Header = lazy(() => import('./components/layout/Header'));
 const Footer = lazy(() => import('./components/layout/Footer'));
@@ -52,6 +52,13 @@ const PageLoader = () => (
   </div>
 );
 
+const LegacyBlogRedirect = () => {
+  const { slug } = useParams<{ slug: string }>();
+  const { search, hash } = useLocation();
+  if (!slug) return <Navigate to="/resources/blog" replace />;
+  return <Navigate to={`/resources/blog/${slug}${search}${hash}`} replace />;
+};
+
 function App() {
   return (
     <Router>
@@ -90,11 +97,13 @@ function App() {
                   <Route path="/solutions/website-development" element={<WebsiteDevelopmentPage />} />
                   <Route path="/audit" element={<AuditPage />} />
 
+                  <Route path="/resources/blog/why-ai-agents-fail-in-real-businesses" element={<WhyAIAgentsFailPage />} />
+                  <Route path="/resources/blog/how-to-choose-ai-development-company-india" element={<HowToChooseAICompanyIndiaPage />} />
+                  <Route path="/resources/blog/shopify-ai-search-visibility-india" element={<ShopifyAIVisibilityIndiaPage />} />
+                  <Route path="/resources/blog/ai-development-cost-in-india" element={<AIDevelopmentCostIndiaPage />} />
                   <Route path="/resources/blog/:slug" element={<BlogPostPage />} />
-                  <Route path="/blog/why-ai-agents-fail-in-real-businesses" element={<WhyAIAgentsFailPage />} />
-                  <Route path="/blog/how-to-choose-ai-development-company-india" element={<HowToChooseAICompanyIndiaPage />} />
-                  <Route path="/blog/shopify-ai-search-visibility-india" element={<ShopifyAIVisibilityIndiaPage />} />
-                  <Route path="/blog/ai-development-cost-in-india" element={<AIDevelopmentCostIndiaPage />} />
+                  <Route path="/blog" element={<Navigate to="/resources/blog" replace />} />
+                  <Route path="/blog/:slug" element={<LegacyBlogRedirect />} />
                   <Route path="/resources/case-studies" element={<ResourcesPage />} />
                   <Route path="/resources/blog" element={<BlogIndexPage />} />
                   <Route path="/about" element={<About />} />

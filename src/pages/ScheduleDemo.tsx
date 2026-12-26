@@ -1,5 +1,6 @@
-import { useEffect, useState, useRef } from 'react';
-import { CalendarIcon, Clock, MapPin, ArrowRight, Sparkles, type LucideIcon } from 'lucide-react';
+import { useEffect, useState, useRef, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import { CalendarIcon, Clock, MapPin, ArrowRight, Sparkles, RefreshCw, type LucideIcon } from 'lucide-react';
 import { trackEvent } from '../utils/analytics';
 import SEO from '../components/seo/SEO';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
@@ -101,13 +102,38 @@ const InfoCard = ({
     );
 };
 
+interface CalendlyWindow extends Window {
+    Calendly?: {
+        initInlineWidget: (options: {
+            url: string;
+            parentElement: HTMLElement;
+            resize?: boolean;
+        }) => void;
+    };
+}
+
 const ScheduleDemo = () => {
     const [widgetReady, setWidgetReady] = useState(false);
+    const [loadFailed, setLoadFailed] = useState(false);
+    const [widgetHeight, setWidgetHeight] = useState(760);
+    const [retrySeed, setRetrySeed] = useState(0);
+    const containerRef = useRef<HTMLDivElement>(null);
     const messageListenerRef = useRef<((e: MessageEvent) => void) | null>(null);
     const fallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const readyRef = useRef(false);
+
+    const markReady = useCallback(() => {
+        readyRef.current = true;
+        setWidgetReady(true);
+        setLoadFailed(false);
+        if (fallbackTimerRef.current) {
+            clearTimeout(fallbackTimerRef.current);
+            fallbackTimerRef.current = null;
+        }
+    }, []);
 
     useEffect(() => {
-        setWidgetReady(false);
+        readyRef.current = false;
 
         // Clean up previous listeners
         if (messageListenerRef.current) {
@@ -125,59 +151,95 @@ const ScheduleDemo = () => {
             document.head.appendChild(linkEl);
         }
 
-        // Add Calendly JS
-        const existingScript = document.querySelector('script[src*="calendly.com"]');
-        if (existingScript) {
-            initCalendly();
-        } else {
-            const scriptEl = document.createElement('script');
-            scriptEl.src = 'https://assets.calendly.com/assets/external/widget.js';
-            scriptEl.async = true;
-            scriptEl.onload = () => initCalendly();
-            document.body.appendChild(scriptEl);
-        }
+        let cancelled = false;
+        let initialized = false;
+        let pollTimer: ReturnType<typeof setInterval> | null = null;
+
+        const onMessage = (e: MessageEvent) => {
+            const eventName = e.data?.event;
+            if (typeof eventName !== 'string' || !eventName.startsWith('calendly.')) return;
+
+            if (eventName === 'calendly.page_height') {
+                const parsedHeight = parseInt(String(e.data?.payload?.height ?? ''), 10);
+                if (!Number.isNaN(parsedHeight) && parsedHeight >= 520) {
+                    setWidgetHeight(Math.max(parsedHeight + 24, 720));
+                }
+                markReady();
+            } else if (eventName === 'calendly.event_type_viewed') {
+                markReady();
+            }
+
+            // Track successful demo scheduled conversion
+            if (eventName === 'calendly.event_scheduled') {
+                trackEvent('demo_booking_confirmed', { source: 'calendly_inline', event_type: 'demo_call' });
+            }
+        };
+        messageListenerRef.current = onMessage;
+        window.addEventListener('message', onMessage);
 
         function initCalendly() {
-            const container = document.getElementById('calendly-inline-widget');
-            if (!container || !(window as any).Calendly) return;
+            if (cancelled || initialized) return true;
+            const container = containerRef.current || document.getElementById('calendly-inline-widget');
+            const calendly = (window as CalendlyWindow).Calendly;
+            if (!container || !calendly) return false;
 
+            initialized = true;
             container.innerHTML = '';
 
             // ALWAYS use beautiful premium light style for Calendly Embed to align with white theme
             const bgColor = 'ffffff';
             const textColor = '1a1a1a';
             const primaryColor = '2d6a4f'; // Exact Forest Green BRAND tone
+            const embedDomain = typeof window !== 'undefined' ? window.location.hostname : 'www.frostrek.ai';
 
-            (window as any).Calendly.initInlineWidget({
-                url: `${CALENDLY_URL}?hide_gdpr_banner=1&hide_landing_page_details=1&background_color=${bgColor}&text_color=${textColor}&primary_color=${primaryColor}`,
+            calendly.initInlineWidget({
+                url: `${CALENDLY_URL}?hide_gdpr_banner=1&hide_landing_page_details=1&embed_domain=${encodeURIComponent(embedDomain)}&embed_type=Inline&background_color=${bgColor}&text_color=${textColor}&primary_color=${primaryColor}`,
                 parentElement: container,
+                resize: true,
             });
-
-            // Listen for Calendly events
-            const onMessage = (e: MessageEvent) => {
-                const eventName = e.data?.event;
-
-                // Track Calendly initialization to remove skeleton
-                if (
-                    eventName === 'calendly.page_height' ||
-                    eventName === 'calendly.event_type_viewed'
-                ) {
-                    setWidgetReady(true);
-                }
-
-                // Track successful demo scheduled conversion
-                if (eventName === 'calendly.event_scheduled') {
-                    trackEvent('demo_booking_confirmed', { source: 'calendly_inline', event_type: 'demo_call' });
-                }
-            };
-            messageListenerRef.current = onMessage;
-            window.addEventListener('message', onMessage);
-
-            // Fallback: show widget after 3.5s regardless
-            fallbackTimerRef.current = setTimeout(() => setWidgetReady(true), 3500);
+            return true;
         }
 
+        // Ensure Calendly JS loads cleanly even across SPA route switches or slow connections
+        let scriptEl = document.querySelector('script[src*="calendly.com"]') as HTMLScriptElement | null;
+        if (!scriptEl) {
+            scriptEl = document.createElement('script');
+            scriptEl.src = 'https://assets.calendly.com/assets/external/widget.js';
+            scriptEl.async = true;
+            scriptEl.onerror = () => {
+                if (!cancelled && !readyRef.current) {
+                    setLoadFailed(true);
+                }
+            };
+            document.body.appendChild(scriptEl);
+        }
+
+        if (!initCalendly()) {
+            scriptEl.addEventListener('load', initCalendly, { once: true });
+            pollTimer = setInterval(() => {
+                if (initCalendly() && pollTimer) {
+                    clearInterval(pollTimer);
+                    pollTimer = null;
+                }
+            }, 150);
+        }
+
+        // Fallback if Calendly fails to respond (script blocked, offline, or iframe load issue)
+        fallbackTimerRef.current = setTimeout(() => {
+            if (cancelled || readyRef.current) return;
+            const container = containerRef.current || document.getElementById('calendly-inline-widget');
+            const iframe = container?.querySelector('iframe');
+            if (iframe && (window as CalendlyWindow).Calendly) {
+                setWidgetReady(true);
+            } else {
+                setLoadFailed(true);
+            }
+        }, 7000);
+
         return () => {
+            cancelled = true;
+            if (pollTimer) clearInterval(pollTimer);
+            scriptEl?.removeEventListener('load', initCalendly);
             if (messageListenerRef.current) {
                 window.removeEventListener('message', messageListenerRef.current);
             }
@@ -185,7 +247,7 @@ const ScheduleDemo = () => {
                 clearTimeout(fallbackTimerRef.current);
             }
         };
-    }, []);
+    }, [retrySeed, markReady]);
 
     return (
         <div className="min-h-screen pt-24 pb-16 bg-gradient-to-b from-white via-[#FAFCFB] to-white relative font-body overflow-hidden">
@@ -281,23 +343,78 @@ const ScheduleDemo = () => {
                     </div>
 
                     {/* Right Column - Calendly Widget Container (3 cols) */}
-                    <div className="lg:col-span-3 rounded-3xl overflow-hidden relative bg-white border border-[#2D6A4F]/10 shadow-2xl shadow-[#2D6A4F]/5 p-3 sm:p-4">
-                        {/* Skeleton loading state */}
-                        {!widgetReady && (
-                            <div className="absolute inset-0 z-10">
-                                <CalendarSkeleton />
-                            </div>
-                        )}
+                    <div className="lg:col-span-3 flex flex-col gap-4">
+                        <div className="rounded-3xl relative bg-white border border-[#2D6A4F]/10 shadow-2xl shadow-[#2D6A4F]/5 p-3 sm:p-4 overflow-hidden">
+                            {/* Skeleton loading state */}
+                            {!widgetReady && !loadFailed && (
+                                <div className="relative z-10 min-h-[680px]">
+                                    <CalendarSkeleton />
+                                </div>
+                            )}
 
-                        {/* Calendly inline widget container */}
-                        <div
-                            id="calendly-inline-widget"
-                            className="w-full transition-opacity duration-500"
-                            style={{
-                                minHeight: '750px',
-                                opacity: widgetReady ? 1 : 0,
-                            }}
-                        />
+                            {/* Calendar load failure fallback */}
+                            {loadFailed && !widgetReady && (
+                                <div className="min-h-[420px] flex flex-col items-center justify-center text-center px-6 py-12 bg-[#FAFCFB] rounded-2xl border border-[#2D6A4F]/15">
+                                    <div className="w-12 h-12 rounded-2xl bg-[#E8F5EE] text-[#2D6A4F] flex items-center justify-center mb-4">
+                                        <CalendarIcon className="w-6 h-6" />
+                                    </div>
+                                    <h3 className="text-xl font-bold text-[#1B4332] mb-2">
+                                        Booking calendar could not load
+                                    </h3>
+                                    <p className="text-sm text-gray-600 max-w-md mb-6 leading-relaxed">
+                                        Your browser, network, or privacy extension may be blocking the live scheduling calendar. Contact our team directly or retry loading the calendar.
+                                    </p>
+                                    <div className="flex flex-wrap items-center justify-center gap-3">
+                                        <Link
+                                            to="/contact"
+                                            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#2D6A4F] text-white font-semibold text-sm hover:bg-[#1B4332] transition-colors shadow-sm"
+                                        >
+                                            Contact our team to arrange a demo
+                                            <ArrowRight className="w-4 h-4" />
+                                        </Link>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setWidgetReady(false);
+                                                setLoadFailed(false);
+                                                setRetrySeed((s) => s + 1);
+                                            }}
+                                            className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-[#2D6A4F]/25 bg-white text-[#2D6A4F] font-semibold text-sm hover:bg-[#F0FDF4] transition-colors cursor-pointer"
+                                        >
+                                            <RefreshCw className="w-4 h-4" />
+                                            Retry calendar
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Calendly inline widget container */}
+                            <div
+                                ref={containerRef}
+                                id="calendly-inline-widget"
+                                className={`w-full transition-opacity duration-500 ${loadFailed && !widgetReady ? 'hidden' : 'block'}`}
+                                style={{
+                                    minHeight: `${widgetHeight}px`,
+                                    opacity: widgetReady ? 1 : 0,
+                                    position: widgetReady ? 'relative' : 'absolute',
+                                    inset: widgetReady ? undefined : 0,
+                                }}
+                            />
+                        </div>
+
+                        {/* GA4-04 Fallback CTA Bar */}
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 rounded-2xl bg-[#F4FAF7] border border-[#2D6A4F]/15">
+                            <p className="text-sm text-[#1B4332]/85">
+                                Having trouble seeing available dates or preferred time slots on your device?
+                            </p>
+                            <Link
+                                to="/contact"
+                                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#2D6A4F]/25 text-[#2D6A4F] font-semibold text-sm hover:bg-[#2D6A4F] hover:text-white transition-colors shrink-0"
+                            >
+                                Contact our team to arrange a demo
+                                <ArrowRight className="w-4 h-4" />
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -309,10 +426,10 @@ const ScheduleDemo = () => {
                     100% { transform: translateX(100%); }
                 }
                 #calendly-inline-widget iframe {
-                    min-height: 750px !important;
-                    height: 100% !important;
+                    min-height: ${widgetHeight}px !important;
                     width: 100% !important;
                     border-radius: 18px;
+                    border: none !important;
                 }
             `}</style>
         </div>

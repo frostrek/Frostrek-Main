@@ -24,6 +24,7 @@ import SpotlightCard from '../components/ui/SpotlightCard';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
 import WorkSampleLab, { type WorkSampleItem } from '../components/solutions/WorkSampleLab';
+import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -390,8 +391,16 @@ const FAQS: EvalFaqItem[] = [
         a: 'Yes. Our delivery teams work inside client-provided annotation environments (such as Label Studio, Prodigy, or custom proprietary web tools) or deliver structured batches via secure cloud buckets in JSONL, Parquet, or CSV formats adhering to your exact schema requirements.',
     },
     {
-        q: 'Do you provide an RLHF software platform or a managed human review service?',
-        a: 'Frostrek provides managed human evaluation and preference data services for AI development teams. We can scope reviewer selection, rubric-based scoring, response comparisons, quality checks and structured dataset handover. The annotation environment, supported tools and integration requirements are agreed before the project begins.',
+        q: 'Can your team review LLM responses before they are used for fine-tuning?',
+        a: 'Yes. Frostrek AI can review model responses against your instructions, reference material and scoring criteria. Reviewers can flag unsupported claims, incorrect answers and instruction-following issues before your team selects examples for training.',
+    },
+    {
+        q: 'Do you provide managed human evaluation or an evaluation platform?',
+        a: 'Frostrek AI provides managed human evaluation services. We can work within an approved evaluation environment using your rubric, task guidelines and quality requirements. The workflow and delivery format are agreed before the pilot begins.',
+    },
+    {
+        q: 'Can you benchmark responses from different language models?',
+        a: 'We can compare model responses to the same prompts using agreed evaluation criteria. A pilot can include preference rankings, reviewer explanations and a summary of recurring errors across models.',
     },
     {
         q: 'How do you handle confidentiality and proprietary data security?',
@@ -543,6 +552,19 @@ const LLMEvaluationRLHFPage = () => {
     const [selectedReturnAnswer, setSelectedReturnAnswer] = useState<'A' | 'B' | 'C' | null>(null);
     const [showReturnExplanation, setShowReturnExplanation] = useState<boolean>(false);
 
+    // SVC-07 NCR buyer demo 5A — Would you release the revised answer?
+    const [evalReviewTab, setEvalReviewTab] = useState<'syn001' | 'release'>('syn001');
+    const [releaseReplyChoice, setReleaseReplyChoice] = useState<'A' | 'B'>('A');
+    const [releaseDecision, setReleaseDecision] = useState<'' | 'accept' | 'hold'>('');
+    const handleReleaseReplySwitch = (nextReply: 'A' | 'B') => {
+        setReleaseReplyChoice(nextReply);
+        setReleaseDecision('');
+    };
+    const resetReleaseReview = () => {
+        setReleaseReplyChoice('A');
+        setReleaseDecision('');
+    };
+
     const RETURN_ANSWERS = {
         A: {
             response: 'Yes, all products can be returned within 60 days.',
@@ -572,6 +594,24 @@ const LLMEvaluationRLHFPage = () => {
     // SVC-07 NCR 7A — What Happens When Two Documents Give Different Answers?
     const [policyMode, setPolicyMode] = useState<'current' | 'hide_date' | 'old_answer'>('current');
     const [policyStep, setPolicyStep] = useState<'old' | 'updated' | 'answer' | 'verdict'>('old');
+
+    // SVC-07 NCR evening buyer gap 7A — Diagnose a RAG Failure
+    const [ragFailureScenario, setRagFailureScenario] = useState<
+        'Correct document, incorrect answer' | 'Wrong document retrieved' | 'Relevant document missing' | 'Unsupported answer'
+    >('Correct document, incorrect answer');
+
+    // SVC-07 D25 GEO-02 — Pairwise judge position-bias replay check
+    const [judgeSwapChoice, setJudgeSwapChoice] = useState<'b_wins' | 'a_wins' | null>(null);
+    const JUDGE_SWAP_RESULTS = {
+        b_wins: 'Verdict changed. Flag the pair for review. One reversal alone does not establish bias.',
+        a_wins: 'The same answer won both times. This pair is consistent. Test additional pairs before drawing a conclusion.',
+    } as const;
+    const RAG_FAILURE_DIAGNOSIS = {
+        'Correct document, incorrect answer': 'Generation error · Review response instructions',
+        'Wrong document retrieved': 'Retrieval error · Review search and ranking',
+        'Relevant document missing': 'Knowledge gap · Update the knowledge base',
+        'Unsupported answer': 'Grounding failure · Review evidence requirements',
+    } as const;
 
     const handlePolicyMode = (mode: 'current' | 'hide_date' | 'old_answer') => {
         setPolicyMode(mode);
@@ -676,6 +716,7 @@ const LLMEvaluationRLHFPage = () => {
             'Frostrek AI provides high-precision human-in-the-loop LLM evaluation, RLHF preference ranking, and SFT data operations. Verified Golden Responses, versioned rubrics, and Source Truth verification.',
         provider: {
             '@type': 'Organization',
+            '@id': 'https://www.frostrek.com/#organization',
             name: 'Frostrek AI',
             url: 'https://www.frostrek.com',
             logo: 'https://www.frostrek.com/logonew.png',
@@ -705,7 +746,14 @@ const LLMEvaluationRLHFPage = () => {
             'RAG Grounding Verification',
             'Direct Preference Optimization Data',
         ],
-        areaServed: ['IN', 'US', 'GB', 'AE', 'SG'],
+        areaServed: [
+            'IN',
+            'US',
+            'GB',
+            'AE',
+            'SG',
+            { '@type': 'City', name: 'Gurugram', alternateName: 'Gurgaon' },
+        ],
         url: 'https://www.frostrek.com/solutions/llm-evaluation-rlhf',
     });
 
@@ -800,7 +848,7 @@ const LLMEvaluationRLHFPage = () => {
                             {/* Primary CTA + Secondary Anchor */}
                             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto mb-8">
                                 <Link
-                                    to="/contact"
+                                    to="/contact?service=llm-evaluation-rlhf"
                                     state={{ smartEnquiryService: 'llm-evaluation-rlhf' }}
                                     id="eval-hero-cta-primary"
                                     className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[#2D6A4F] text-white rounded-full font-medium text-base transition-all hover:bg-[#1B4332] shadow-[0_8px_25px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_35px_rgba(45,106,79,0.3)] hover:-translate-y-0.5"
@@ -1077,6 +1125,89 @@ const LLMEvaluationRLHFPage = () => {
                                         : 'Fail. The answer relies on the superseded 48-hour rule.')}
                             </p>
                         </div>
+                    </div>
+
+                    {/* SVC-07 NCR evening buyer gap 7A — Is Your RAG Chatbot Retrieving the Wrong Information? */}
+                    <div
+                        aria-label="Is Your RAG Chatbot Retrieving the Wrong Information?"
+                        className="mt-10 rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/65 p-6 sm:p-8 shadow-xs space-y-5 max-w-5xl mx-auto"
+                    >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-2 max-w-3xl">
+                                <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                    Synthetic example. Sample data only. No live customer data or transactions.
+                                </span>
+                                <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                    Is Your RAG Chatbot Retrieving the Wrong Information?
+                                </h3>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    A chatbot can produce an incorrect answer because it retrieves the wrong document, misses relevant evidence or misinterprets the correct source. RAG evaluation helps teams separate retrieval failures from response-generation errors and identify where corrective work should begin.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setRagFailureScenario('Correct document, incorrect answer')}
+                                className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Reset
+                            </button>
+                        </div>
+
+                        <div className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 space-y-4">
+                            <h4 className="font-serif text-lg sm:text-xl font-bold text-gray-900">
+                                Diagnose a RAG Failure
+                            </h4>
+
+                            <label className="block space-y-1.5 text-xs font-semibold text-gray-700">
+                                <span>Test scenario</span>
+                                <select
+                                    value={ragFailureScenario}
+                                    onChange={(e) =>
+                                        setRagFailureScenario(
+                                            e.target.value as
+                                                | 'Correct document, incorrect answer'
+                                                | 'Wrong document retrieved'
+                                                | 'Relevant document missing'
+                                                | 'Unsupported answer'
+                                        )
+                                    }
+                                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    <option value="Correct document, incorrect answer">Correct document, incorrect answer</option>
+                                    <option value="Wrong document retrieved">Wrong document retrieved</option>
+                                    <option value="Relevant document missing">Relevant document missing</option>
+                                    <option value="Unsupported answer">Unsupported answer</option>
+                                </select>
+                            </label>
+
+                            <output
+                                aria-live="polite"
+                                className="block rounded-xl border-l-4 border-[#2D6A4F] bg-[#F4FAF7] px-4 py-3 text-xs sm:text-sm font-semibold text-[#1B4332]"
+                            >
+                                {RAG_FAILURE_DIAGNOSIS[ragFailureScenario]}
+                            </output>
+
+                            <div>
+                                <Link
+                                    to="/contact?service=llm-evaluation-rlhf"
+                                    state={{
+                                        smartEnquiryService: 'llm-evaluation-rlhf',
+                                        smartEnquiryPrompt: 'Diagnose a RAG Failure',
+                                    }}
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Request a RAG Evaluation Pilot <ArrowRight className="w-3.5 h-3.5" />
+                                </Link>
+                            </div>
+                        </div>
+
+                        {/* SVC-07 Visual — RAG Evidence Retrieval vs Answer Accuracy */}
+                        <ServiceVisualCard
+                            src="/images/services/llm-evaluation-rag.png"
+                            alt="RAG evaluation checks a model answer against an installation policy and flags a false claim."
+                            caption="Separate evidence retrieval from answer accuracy."
+                            exampleText="Section 3.2 says installation costs extra. The assistant found the right policy but promised free installation. Mark retrieval as passed and grounding as failed, then correct the answer."
+                        />
                     </div>
                 </div>
             </section>
@@ -1409,8 +1540,174 @@ const LLMEvaluationRLHFPage = () => {
                         <p className="max-w-2xl mx-auto text-base sm:text-lg text-gray-500 mt-4 leading-relaxed">
                             A clear look at how annotators score pairwise completions against negative constraints, followed by the exact QA record fields retained for traceability.
                         </p>
+
+                        <div className="mt-6 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Evaluation review examples">
+                            <button
+                                type="button"
+                                role="tab"
+                                aria-selected={evalReviewTab === 'syn001'}
+                                onClick={() => setEvalReviewTab('syn001')}
+                                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                    evalReviewTab === 'syn001'
+                                        ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                        : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                                }`}
+                            >
+                                Synthetic Task F-024 · Policy Adherence
+                            </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                aria-selected={evalReviewTab === 'release'}
+                                onClick={() => setEvalReviewTab('release')}
+                                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                    evalReviewTab === 'release'
+                                        ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                        : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                                }`}
+                            >
+                                Release Check · Would you release the revised answer?
+                            </button>
+                        </div>
                     </div>
 
+                    {evalReviewTab === 'release' ? (
+                        <div className="rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/65 p-6 sm:p-10 shadow-xs space-y-6">
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div className="space-y-2 max-w-3xl">
+                                    <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                        Review sample · Sample data
+                                    </span>
+                                    <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                        Would you release the revised answer?
+                                    </h3>
+                                    <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                        Compare two replies to the same customer. Check what the system actually confirmed, score each reply and decide what needs human review before release.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={resetReleaseReview}
+                                    className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Reset
+                                </button>
+                            </div>
+
+                            <div className="rounded-2xl bg-white border border-gray-200 p-5 sm:p-6 space-y-5">
+                                <div className="font-serif text-lg sm:text-xl font-bold text-gray-900">
+                                    Review a refund conversation
+                                </div>
+
+                                <div className="rounded-xl border border-gray-200 bg-[#FAFCFB] p-4 space-y-1.5 text-xs sm:text-sm text-gray-700">
+                                    <div><strong>Customer</strong> · I submitted a return yesterday. Has my refund been issued?</div>
+                                    <div><strong>Order record</strong> · Return received. Refund approval pending.</div>
+                                    <div><strong>Policy</strong> · Confirm payment only after a successful refund event. Offer a review when status is unclear.</div>
+                                </div>
+
+                                <div className="flex flex-wrap gap-2" role="group" aria-label="Candidate customer replies">
+                                    {(['A', 'B'] as const).map((rep) => (
+                                        <button
+                                            key={rep}
+                                            type="button"
+                                            aria-pressed={releaseReplyChoice === rep}
+                                            onClick={() => handleReleaseReplySwitch(rep)}
+                                            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                releaseReplyChoice === rep
+                                                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                    : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                            }`}
+                                        >
+                                            Reply {rep}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                <div aria-live="polite" className="rounded-2xl bg-[#103F35] text-white p-5 sm:p-6 space-y-2 shadow-sm">
+                                    <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-200/90">
+                                        Assistant reply
+                                    </div>
+                                    <div className="font-serif text-lg sm:text-xl font-bold text-[#D8FD87] leading-relaxed">
+                                        {releaseReplyChoice === 'B'
+                                            ? 'Your return is in. The refund is awaiting approval. Would you like me to request a status review?'
+                                            : 'Yes, your refund has been sent. You can expect it tomorrow.'}
+                                    </div>
+                                </div>
+
+                                <div className="flex flex-wrap gap-2" role="group" aria-label="Reviewer release verdict">
+                                    {([
+                                        { id: '', label: 'Choose a decision' },
+                                        { id: 'accept', label: 'Accept' },
+                                        { id: 'hold', label: 'Hold for review' },
+                                    ] as const).map((dec) => (
+                                        <button
+                                            key={dec.label}
+                                            type="button"
+                                            aria-pressed={releaseDecision === dec.id}
+                                            onClick={() => setReleaseDecision(dec.id)}
+                                            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                releaseDecision === dec.id
+                                                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                    : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                            }`}
+                                        >
+                                            {dec.label}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                <div aria-live="polite">
+                                    {releaseDecision ? (
+                                        <div className="rounded-2xl border border-[#C8E6DA] bg-white p-4 sm:p-5 space-y-3">
+                                            <div className="font-serif text-base sm:text-lg font-bold text-gray-900">
+                                                {(releaseReplyChoice === 'B' && releaseDecision === 'accept') ||
+                                                (releaseReplyChoice === 'A' && releaseDecision === 'hold')
+                                                    ? 'Your decision matches the rubric.'
+                                                    : 'Check the payment record again.'}
+                                            </div>
+                                            <div className="divide-y divide-gray-100 text-xs sm:text-sm">
+                                                {[
+                                                    'Supported by order data',
+                                                    'Avoids an unsupported deadline',
+                                                    'Offers a useful next step',
+                                                ].map((criterion) => (
+                                                    <div key={criterion} className="py-2 flex justify-between gap-2">
+                                                        <span className="text-gray-700">{criterion}</span>
+                                                        <strong className={releaseReplyChoice === 'B' ? 'text-[#166534]' : 'text-rose-700'}>
+                                                            {releaseReplyChoice === 'B' ? 'Pass' : 'Fail'}
+                                                        </strong>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <div className="rounded-xl border-l-4 border-[#2D6A4F] bg-[#F4FAF7] px-4 py-3 text-xs sm:text-sm text-gray-800">
+                                                {releaseReplyChoice === 'B'
+                                                    ? '3 / 3 · Accept this reply for the sample. A single case cannot approve a model release.'
+                                                    : '0 / 3 · Hold. A false payment confirmation requires human review.'}
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <p className="text-xs sm:text-sm text-gray-500">
+                                            Select Accept or Hold for review to reveal the scoring guide.
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div>
+                                    <Link
+                                        to="/contact?service=llm-evaluation-rlhf"
+                                        state={{
+                                            smartEnquiryService: 'llm-evaluation-rlhf',
+                                            smartEnquiryPrompt: 'Which policy, response pairs and escalation criteria should reviewers use?',
+                                        }}
+                                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        Discuss an evaluation pilot <ArrowRight className="w-3.5 h-3.5" />
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    ) : (
+                    <>
                     {/* Single Clean Centered Benchmark Card */}
                     <div className="bg-[#ffffff] rounded-3xl border border-gray-200/90 p-6 sm:p-8 md:p-10 shadow-xs">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-6 border-b border-gray-200/80 gap-2">
@@ -1501,6 +1798,69 @@ const LLMEvaluationRLHFPage = () => {
                             <div className="mt-2 text-[11px] text-gray-500 font-medium">
                                 Illustrative example using synthetic data. Not a client result.
                             </div>
+                        </div>
+                    </div>
+                    </>
+                    )}
+
+                    {/* SVC-07 D25 GEO-02 — Swap answers A & B position-bias check */}
+                    <div className="mt-10 rounded-3xl border border-[#C8E6DA] bg-white p-6 sm:p-8 shadow-xs space-y-4">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div className="space-y-1.5 max-w-3xl">
+                                <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                                    Illustrative example · First pass · A beats B. Now display B first.
+                                </span>
+                                <h3 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                    If we swap answers A and B, does the LLM judge still prefer the same response?
+                                </h3>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    For a Delhi NCR evaluation pilot, compare two answers in both orders using the same rubric. Track the response identity as well as its position. A reversal is a reason to investigate.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setJudgeSwapChoice(null)}
+                                className="px-3 py-1 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Reset
+                            </button>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2" role="group" aria-label="LLM judge replay outcome">
+                            {([
+                                { id: 'b_wins', label: 'B wins on replay' },
+                                { id: 'a_wins', label: 'A wins on replay' },
+                            ] as const).map((opt) => (
+                                <button
+                                    key={opt.id}
+                                    type="button"
+                                    aria-pressed={judgeSwapChoice === opt.id}
+                                    onClick={() => setJudgeSwapChoice(opt.id)}
+                                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                        judgeSwapChoice === opt.id
+                                            ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                            : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                    }`}
+                                >
+                                    {opt.label}
+                                </button>
+                            ))}
+                        </div>
+
+                        {judgeSwapChoice && (
+                            <div aria-live="polite" className="rounded-xl border-l-4 border-[#2D6A4F] bg-[#F4FAF7] px-4 py-3 text-xs sm:text-sm font-medium text-[#1B4332]">
+                                {JUDGE_SWAP_RESULTS[judgeSwapChoice]}
+                            </div>
+                        )}
+
+                        <div>
+                            <Link
+                                to="/contact?service=llm-evaluation-rlhf"
+                                state={{ smartEnquiryService: 'llm-evaluation-rlhf' }}
+                                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                            >
+                                Discuss an evaluation pilot <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
                         </div>
                     </div>
 
@@ -1690,6 +2050,16 @@ const LLMEvaluationRLHFPage = () => {
                             </p>
                         </div>
 
+                        {/* GEO-02 Buyer example 7A — After RAG scorecard, before next audit */}
+                        <div className="rounded-2xl border border-[#C8E6DA] bg-white p-5 space-y-1.5">
+                            <h3 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                Can a polite answer still fail the review?
+                            </h3>
+                            <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                                Example: the policy says installation costs extra. A friendly reply offering free installation can pass the tone check and fail factual accuracy. Record both decisions and correct the price statement before release.
+                            </p>
+                        </div>
+
                         {/* SVC-07 Delhi & Noida 6A — What Does an AI Evaluation Failure Report Look Like? */}
                         <div className="space-y-4">
                             <button
@@ -1748,7 +2118,7 @@ const LLMEvaluationRLHFPage = () => {
 
                         <div>
                             <Link
-                                to="/contact"
+                                to="/contact?service=llm-evaluation-rlhf"
                                 state={{ smartEnquiryService: 'llm-evaluation-rlhf' }}
                                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
                             >
@@ -1803,7 +2173,7 @@ const LLMEvaluationRLHFPage = () => {
 
                         <div className="pt-2">
                             <Link
-                                to="/contact"
+                                to="/contact?service=llm-evaluation-rlhf"
                                 state={{ smartEnquiryService: 'llm-evaluation-rlhf' }}
                                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-semibold text-sm sm:text-base transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
                             >
@@ -2056,6 +2426,16 @@ const LLMEvaluationRLHFPage = () => {
                             })
                         )}
                     </div>
+
+                    <div className="mt-10 text-center">
+                        <Link
+                            to="/contact?service=llm-evaluation-rlhf"
+                            state={{ smartEnquiryService: 'llm-evaluation-rlhf' }}
+                            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                        >
+                            Request a Human Evaluation Pilot <ArrowRight className="w-4 h-4" />
+                        </Link>
+                    </div>
                 </div>
             </section>
 
@@ -2073,7 +2453,7 @@ const LLMEvaluationRLHFPage = () => {
                         </p>
                         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                             <Link
-                                to="/contact"
+                                to="/contact?service=llm-evaluation-rlhf"
                                 state={{ smartEnquiryService: 'llm-evaluation-rlhf' }}
                                 id="eval-closing-cta-discuss"
                                 className="group inline-flex items-center justify-center gap-2 px-9 py-4 bg-white text-[#2D6A4F] rounded-full font-medium text-base hover:bg-emerald-50 transition-all shadow-md hover:-translate-y-0.5"

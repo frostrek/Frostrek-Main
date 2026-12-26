@@ -120,7 +120,7 @@ export class FrostrekEnquiry extends HTMLElement {
   }
   get brief(){
     const d=this.project,s=this.service,c=this.contact;
-    const fields=[['Service',s.name],['Enquiry',d.for==='A client'?'Partnership · Client project':'Project enquiry']];
+    const fields=[['Service',s.name],['Original page',this.originPage],['Original CTA',this.originButton],['Enquiry',d.for==='A client'?'Partnership · Client project':'Project enquiry']];
     if(s.id==='ai-visibility')fields.push(['Review',d.review],['Website',d.website]);
     fields.push(['Focus',d.focus],['For',d.for],[s.field,d.field],[s.select,d.choice],['Project details',d.details],['Name',c.name],['Work email',c.email],['Company',c.company]);
     return Object.fromEntries(fields.filter(([,v])=>v?.trim()));
@@ -159,7 +159,5 @@ export class FrostrekEnquiry extends HTMLElement {
     }
   }
 }
-if (typeof window !== 'undefined' && typeof customElements !== 'undefined' && !customElements.get('frostrek-enquiry')) {
-  customElements.define('frostrek-enquiry', FrostrekEnquiry);
-}
+customElements.define('frostrek-enquiry',FrostrekEnquiry);
 

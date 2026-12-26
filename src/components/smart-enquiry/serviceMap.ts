@@ -39,6 +39,16 @@ const ALIAS_MAP: Record<string, CanonicalSmartServiceId> = {
     'llm-evaluation-rlhf': 'llm-evaluation-rlhf',
 };
 
+export const servicesList: CanonicalSmartServiceId[] = [
+    'website-development',
+    'ai-visibility',
+    'custom-software-ai-integration',
+    'llm-model-training',
+    'ai-consulting',
+    'ai-agents',
+    'llm-evaluation-rlhf',
+];
+
 export function normalizeSmartServiceId(id?: string | null): CanonicalSmartServiceId | undefined {
     if (!id) return undefined;
     return ALIAS_MAP[id];

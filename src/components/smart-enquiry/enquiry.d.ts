@@ -4,6 +4,8 @@ export interface FrostrekEnquiryElement extends HTMLElement {
     service?: { id: string; name: string };
     project?: Record<string, string>;
     contact?: Record<string, string>;
+    originPage?: string;
+    originButton?: string;
     readonly brief?: Record<string, string>;
     switchTo: (id: string, focus?: boolean) => void;
     choose: (key: 'focus' | 'for' | 'review', value: string) => void;

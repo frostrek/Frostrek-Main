@@ -17,6 +17,8 @@ import {
 interface ContactLocationState {
     smartEnquiryService?: SmartServiceId;
     websiteBrief?: WebsiteBriefPrefill;
+    originPage?: string;
+    originButton?: string;
 }
 
 const CONSULTING_SERVICE_OPTIONS = [
@@ -234,7 +236,7 @@ const ContactPage = () => {
                                         {
                                             title: 'India (HQ)',
                                             address: '4th Floor, Unit No. 455, JMD Empire, Sector 62, Gurugram',
-                                            mapUrl: 'https://www.google.com/maps/search/?api=1&query=4th+Floor+Unit+No+455+JMD+Empire+Sector+62+Gurugram+India',
+                                            mapUrl: 'https://maps.app.goo.gl/y4zg2Bnaq7zqKnmh9',
                                             isHQ: true,
                                             bgClass: 'bg-white border-[#BBF7D0] hover:border-[#2D6A4F]/35 hover:shadow-[0_15px_30px_rgba(45,106,79,0.04)]',
                                             accentText: 'text-[#2D6A4F]',
@@ -320,6 +322,8 @@ const ContactPage = () => {
                             <SmartEnquiryForm
                                 initialService={resolvedSmartService}
                                 initialWebsiteBrief={brief}
+                                originPage={locationState?.originPage}
+                                originButton={locationState?.originButton}
                             />
                         ) : (
                             <ContactFormCard
@@ -789,6 +793,16 @@ const ContactFormCard = ({
     );
 };
 
+interface InputGroupProps {
+    label: string;
+    name: string;
+    type?: string;
+    value: string;
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    placeholder?: string;
+    required?: boolean;
+}
+
 const InputGroup = ({
     label,
     name,
@@ -797,7 +811,7 @@ const InputGroup = ({
     onChange,
     placeholder,
     required = true
-}: any) => (
+}: InputGroupProps) => (
     <div className="space-y-2">
         <label className="text-xs font-bold uppercase tracking-wider text-slate-500 font-body">
             {typeof label === 'string' && label.endsWith('*') ? (

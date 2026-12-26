@@ -906,6 +906,18 @@ const ManufacturingIntelligencePage = () => {
                             </div>
                         ))}
                     </div>
+
+                    {/* LINK-01 5A: Contextual AI Consulting link before Systems We Connect */}
+                    <p className="mt-10 text-base text-gray-600 leading-relaxed max-w-3xl mx-auto text-center">
+                        Which production line should you test first? Our{' '}
+                        <Link
+                            to="/solutions/ai-consulting"
+                            className="text-[#2D6A4F] font-semibold underline decoration-[#2D6A4F]/40 underline-offset-4 hover:text-[#1B4332] hover:decoration-[#1B4332] transition-colors"
+                        >
+                            AI consulting team
+                        </Link>{' '}
+                        can help your Manesar plant choose a pilot and measure changeover time before and after the trial.
+                    </p>
                 </div>
             </section>
 

@@ -22,6 +22,7 @@ import {
 import SpotlightCard from '../components/ui/SpotlightCard';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
+import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -485,6 +486,78 @@ const WebsiteDevelopmentPage = () => {
     ] as const;
     const [shopifySlowStepIdx, setShopifySlowStepIdx] = useState(0);
 
+    // SVC-01 NCR 3A — Do you need Shopify Plus for B2B?
+    const [b2bRuleCatalogues, setB2bRuleCatalogues] = useState(false);
+    const [b2bRuleInvoiceTerms, setB2bRuleInvoiceTerms] = useState(false);
+    const [b2bRuleLocations, setB2bRuleLocations] = useState(false);
+    const [b2bRuleErpCredit, setB2bRuleErpCredit] = useState(false);
+    const resetShopifyPlusB2b = () => {
+        setB2bRuleCatalogues(false);
+        setB2bRuleInvoiceTerms(false);
+        setB2bRuleLocations(false);
+        setB2bRuleErpCredit(false);
+    };
+    const b2bNextStepHeading = b2bRuleErpCredit
+        ? 'Compare a custom portal with Shopify integration'
+        : b2bRuleLocations || (b2bRuleCatalogues && b2bRuleInvoiceTerms)
+            ? 'Include Shopify Plus in your comparison'
+            : 'Start with a Shopify plan review';
+    const b2bNextStepDetail = b2bRuleErpCredit
+        ? 'Test how a credit hold reaches checkout and how an order returns to the ERP.'
+        : b2bRuleLocations || (b2bRuleCatalogues && b2bRuleInvoiceTerms)
+            ? 'Test a full buyer account with sample locations, price rules and approval permissions.'
+            : 'Walk through one trade order before committing to a larger implementation.';
+
+    // SVC-01 NCR evening buyer gap 1A — Export Enquiry Workflow
+    const [exportProduct, setExportProduct] = useState<'Steel fastener' | 'Valve'>('Steel fastener');
+    const [exportQtyInput, setExportQtyInput] = useState<string>('500');
+    const [exportDestination, setExportDestination] = useState<'India' | 'UAE' | 'UK'>('India');
+    const [exportSpecsInput, setExportSpecsInput] = useState<string>('Stainless steel, M8');
+    const [exportQuoteChecked, setExportQuoteChecked] = useState<boolean>(false);
+
+    const exportQtyNum = Number(exportQtyInput);
+    const isExportInputValid =
+        exportQtyInput.trim() !== '' &&
+        Number.isSafeInteger(exportQtyNum) &&
+        exportQtyNum >= 1 &&
+        exportSpecsInput.trim().length > 0;
+    const exportPreviewText = !isExportInputValid
+        ? 'Enter a whole quantity above zero and technical requirements.'
+        : `${exportProduct} × ${exportQtyNum} · ${exportDestination} · ${exportSpecsInput.trim()} — RFQ preview only. Nothing sent.`;
+    const resetExportWorkflow = () => {
+        setExportProduct('Steel fastener');
+        setExportQtyInput('500');
+        setExportDestination('India');
+        setExportSpecsInput('Stainless steel, M8');
+        setExportQuoteChecked(false);
+    };
+
+    // SVC-01 D19 GEO-02 — Search by reference (AX-17 vs AX-19)
+    const [oemCodeChoice, setOemCodeChoice] = useState<'AX-17' | 'AX-19' | null>(null);
+    const OEM_CODE_RESULTS = {
+        'AX-17': 'AX-17 is retired. AX-19 is a possible replacement. Request a drawing check before quoting.',
+        'AX-19': 'AX-19 is current. Ask the buyer for quantity and drawing revision.',
+    } as const;
+
+    // SVC-01 NCR 5 Demos #1 — Shopify B2B bulk pricing calculator
+    const [bulkUnitsInput, setBulkUnitsInput] = useState<string>('48');
+    const bulkUnitsNum = bulkUnitsInput.trim() === '' ? NaN : Number(bulkUnitsInput);
+    const bulkCalc = (() => {
+        if (!Number.isInteger(bulkUnitsNum) || bulkUnitsNum < 1 || bulkUnitsNum > 999999) {
+            return { headline: 'Check quantity', detail: 'Enter 1 to 999,999 whole units.', valid: false };
+        }
+        if (bulkUnitsNum < 12 || bulkUnitsNum % 6 !== 0) {
+            const nextValid = Math.max(12, Math.ceil(bulkUnitsNum / 6) * 6);
+            return { headline: 'Adjust quantity', detail: `Next valid order is ${nextValid} units.`, valid: false };
+        }
+        const rate = bulkUnitsNum >= 48 ? 90 : 100;
+        return {
+            headline: `₹${(bulkUnitsNum * rate).toLocaleString('en-IN')}`,
+            detail: `${bulkUnitsNum} units × ₹${rate.toLocaleString('en-IN')} · Before tax and delivery.`,
+            valid: true,
+        };
+    })();
+
     const isOrderBlocked =
         (orderScenario === 'failed_payment' && orderStageIdx >= 1) ||
         ((orderScenario === 'no_stock' || orderScenario === 'warehouse_mismatch') && orderStageIdx >= 2);
@@ -710,6 +783,7 @@ const WebsiteDevelopmentPage = () => {
                             'Frostrek AI designs and develops personal websites, business websites and online stores. Explore website redesign, Shopify development and ongoing support.',
                         provider: {
                             '@type': 'Organization',
+                            '@id': 'https://www.frostrek.com/#organization',
                             name: 'Frostrek AI',
                             url: 'https://www.frostrek.com',
                             logo: 'https://www.frostrek.com/logonew.png',
@@ -739,7 +813,16 @@ const WebsiteDevelopmentPage = () => {
                             'AI Product Website Design',
                             'Website Maintenance & Search Visibility',
                         ],
-                        areaServed: ['IN', 'US', 'GB', 'AE', 'SG'],
+                        areaServed: [
+                            'IN',
+                            'US',
+                            'GB',
+                            'AE',
+                            'SG',
+                            { '@type': 'City', name: 'Gurugram', alternateName: 'Gurgaon' },
+                            { '@type': 'Place', name: 'Delhi NCR' },
+                            { '@type': 'City', name: 'Noida' },
+                        ],
                         url: 'https://www.frostrek.com/solutions/website-development',
                     }),
                     JSON.stringify({
@@ -1011,7 +1094,7 @@ const WebsiteDevelopmentPage = () => {
                                                         Property information, pricing and availability should be published from authorised and regularly updated sources.
                                                     </p>
                                                     <Link
-                                                        to="/contact"
+                                                        to="/contact?service=website-development"
                                                         state={{ smartEnquiryService: 'website-development' }}
                                                         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2D6A4F] text-white text-xs font-semibold hover:bg-[#1B4332]"
                                                     >
@@ -1084,6 +1167,91 @@ const WebsiteDevelopmentPage = () => {
                                         <p className="text-sm text-gray-800 leading-relaxed">
                                             {SHOPIFY_SLOWDOWN_STEPS[shopifySlowStepIdx].detail}
                                         </p>
+                                    </div>
+
+                                    {/* SVC-01 NCR 5 Demos — How should a Gurugram wholesaler test bulk orders? */}
+                                    <div className="pt-5 border-t border-amber-200/80 space-y-4">
+                                        <div className="flex flex-wrap items-start justify-between gap-2">
+                                            <div className="space-y-1.5 max-w-3xl">
+                                                <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                                                    Illustrative example · Sample data
+                                                </span>
+                                                <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                                    How should a Gurugram wholesaler test bulk orders?
+                                                </h3>
+                                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                                    Set a minimum order, a pack size and a price break for each product. In this sample, buyers order at least 12 units in packs of six. At 48 units, the lower price applies to every unit. Check your Shopify plan and catalogue rules before quoting.
+                                                </p>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setBulkUnitsInput('48')}
+                                                className="px-3 py-1 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                            >
+                                                Reset
+                                            </button>
+                                        </div>
+
+                                        <div className="rounded-2xl border border-[#C8E6DA] bg-white p-4 sm:p-5 space-y-4">
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                                                <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                                    <span>Units per order</span>
+                                                    <input
+                                                        type="number"
+                                                        step={1}
+                                                        min={1}
+                                                        max={999999}
+                                                        value={bulkUnitsInput}
+                                                        onChange={(e) => setBulkUnitsInput(e.target.value)}
+                                                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-sm font-semibold text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                                    />
+                                                </label>
+                                                <div className="flex flex-wrap gap-2" role="group" aria-label="Sample bulk quantity presets">
+                                                    {[11, 12, 13, 48].map((preset) => (
+                                                        <button
+                                                            key={preset}
+                                                            type="button"
+                                                            onClick={() => setBulkUnitsInput(String(preset))}
+                                                            aria-pressed={bulkUnitsInput === String(preset)}
+                                                            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                                bulkUnitsInput === String(preset)
+                                                                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                                    : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                                            }`}
+                                                        >
+                                                            {preset}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                            <p className="text-xs text-gray-600">
+                                                ₹100 each below 48 units · ₹90 each from 48
+                                            </p>
+                                            <output
+                                                aria-live="polite"
+                                                className={`block rounded-2xl p-4 ${
+                                                    bulkCalc.valid
+                                                        ? 'bg-[#103F35] text-white'
+                                                        : 'bg-amber-50 border border-amber-200 text-amber-950'
+                                                }`}
+                                            >
+                                                <strong className={`block font-serif text-xl sm:text-2xl ${bulkCalc.valid ? 'text-[#D8FD87]' : 'text-amber-900'}`}>
+                                                    {bulkCalc.headline}
+                                                </strong>
+                                                <span className={`text-xs sm:text-sm ${bulkCalc.valid ? 'text-emerald-50/90' : 'text-amber-900'}`}>
+                                                    {bulkCalc.detail}
+                                                </span>
+                                            </output>
+                                            <div>
+                                                <Link
+                                                    to="/contact?service=website-development"
+                                                    state={{ smartEnquiryService: 'website-development' }}
+                                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                                >
+                                                    Review my Shopify order rules <ArrowRight className="w-3.5 h-3.5" />
+                                                </Link>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             )}
@@ -1711,13 +1879,343 @@ const WebsiteDevelopmentPage = () => {
                         <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
                             Before changing your storefront,{' '}
                             <a
-                                href="/blog/shopify-ai-search-visibility-india#audit-example"
+                                href="/resources/blog/shopify-ai-search-visibility-india#audit-example"
                                 className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
                             >
                                 audit one Shopify collection and three product pages
                             </a>{' '}
                             for size, stock and pricing mismatches.
                         </p>
+
+                        {/* SVC-01 NCR buyer demo 3A — Do you need Shopify Plus for B2B? */}
+                        <div className="mt-6 pt-6 border-t border-[#2D6A4F]/15 space-y-5">
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div className="space-y-2 max-w-3xl">
+                                    <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                        Discovery tool · Sample data
+                                    </span>
+                                    <h4 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                        Do you need Shopify Plus for B2B?
+                                    </h4>
+                                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                        A Gurgaon wholesaler may sell the same products at different prices to different buyers. Select your ordering rules to see what to check before choosing a Shopify plan or a custom portal.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={resetShopifyPlusB2b}
+                                    className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Reset
+                                </button>
+                            </div>
+
+                            <div className="rounded-2xl border border-[#C8E6DA] bg-white p-4 sm:p-6 space-y-5">
+                                <div className="text-sm font-serif font-bold text-gray-900">
+                                    Choose the rules your buyers need
+                                </div>
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+                                    <div className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-[#FAFCFB] px-4">
+                                        {[
+                                            {
+                                                id: 'b2b-catalogues',
+                                                label: 'Different catalogues for buyer groups',
+                                                checked: b2bRuleCatalogues,
+                                                onChange: setB2bRuleCatalogues,
+                                            },
+                                            {
+                                                id: 'b2b-terms',
+                                                label: 'Invoice terms vary by account',
+                                                checked: b2bRuleInvoiceTerms,
+                                                onChange: setB2bRuleInvoiceTerms,
+                                            },
+                                            {
+                                                id: 'b2b-locations',
+                                                label: 'Multiple locations with separate approvals',
+                                                checked: b2bRuleLocations,
+                                                onChange: setB2bRuleLocations,
+                                            },
+                                            {
+                                                id: 'b2b-erp',
+                                                label: 'Live ERP credit checks before checkout',
+                                                checked: b2bRuleErpCredit,
+                                                onChange: setB2bRuleErpCredit,
+                                            },
+                                        ].map((rule) => (
+                                            <label
+                                                key={rule.id}
+                                                htmlFor={rule.id}
+                                                className="flex items-center gap-3 py-3 text-xs sm:text-sm font-semibold text-gray-800 cursor-pointer select-none"
+                                            >
+                                                <input
+                                                    id={rule.id}
+                                                    type="checkbox"
+                                                    checked={rule.checked}
+                                                    onChange={(e) => rule.onChange(e.target.checked)}
+                                                    className="w-4 h-4 rounded border-gray-300 text-[#2D6A4F] focus:ring-[#2D6A4F]"
+                                                />
+                                                <span>{rule.label}</span>
+                                            </label>
+                                        ))}
+                                    </div>
+
+                                    <div
+                                        aria-live="polite"
+                                        className="rounded-2xl bg-[#103F35] text-white p-5 sm:p-6 space-y-2.5 shadow-sm"
+                                    >
+                                        <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-200/90">
+                                            Suggested next step
+                                        </div>
+                                        <div className="font-serif text-xl sm:text-2xl font-bold text-[#D8FD87] leading-snug">
+                                            {b2bNextStepHeading}
+                                        </div>
+                                        <p className="text-xs sm:text-sm text-emerald-50/90 leading-relaxed">
+                                            {b2bNextStepDetail}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div
+                                    aria-live="polite"
+                                    className="rounded-xl border-l-4 border-[#2D6A4F] bg-[#F4FAF7] px-4 py-3 text-xs sm:text-sm text-gray-800"
+                                >
+                                    <strong className="text-[#1B4332]">Sample checkout</strong> ·{' '}
+                                    {b2bRuleCatalogues ? 'Dealer catalogue · ₹450 per unit' : 'Standard catalogue · ₹500 per unit'} ·{' '}
+                                    {b2bRuleInvoiceTerms ? 'Payment due in 30 days' : 'Pay at checkout'} ·{' '}
+                                    {b2bRuleLocations ? 'Branch manager approval' : 'Single buyer'}
+                                    {b2bRuleErpCredit ? ' · Await ERP check' : ''}
+                                </div>
+
+                                <p className="text-xs text-gray-500">
+                                    Planning example only. Confirm current plan features, app requirements and costs before selecting a platform.
+                                </p>
+
+                                <div>
+                                    <Link
+                                        to="/contact?service=website-development"
+                                        state={{
+                                            smartEnquiryService: 'website-development',
+                                            smartEnquiryPrompt: 'Which buyer groups, payment terms and systems should we review?',
+                                        }}
+                                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        Review my wholesale requirements <ArrowRight className="w-3.5 h-3.5" />
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* SVC-01 NCR evening buyer gap 1A — B2B Website Development for Manufacturers and Exporters */}
+                    <div
+                        aria-label="B2B Website Development for Manufacturers and Exporters"
+                        className="mt-10 rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/65 p-6 sm:p-10 shadow-xs space-y-6"
+                    >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-2 max-w-3xl">
+                                <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                                    Synthetic example · Sample data
+                                </span>
+                                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
+                                    B2B Website Development for Manufacturers and Exporters
+                                </h2>
+                                <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Manufacturers and exporters in Noida and Delhi NCR can use their websites to attract direct enquiries from domestic and international buyers. Frostrek AI builds B2B websites with structured product catalogues, technical specifications and quotation request workflows tailored to how industrial buyers evaluate suppliers.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={resetExportWorkflow}
+                                className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Reset
+                            </button>
+                        </div>
+
+                        <div className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 space-y-5">
+                            {/* SVC-01 D19 GEO-02 — Can an overseas buyer search our catalogue by an old OEM part number */}
+                            <div className="rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/65 p-4 sm:p-5 space-y-3">
+                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                    <div className="space-y-1 max-w-3xl">
+                                        <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                                            Illustrative example · Search by reference
+                                        </span>
+                                        <h3 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                            Can an overseas buyer search our catalogue by an old OEM part number and request a quote for the replacement?
+                                        </h3>
+                                        <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                            A Manesar parts buyer has an old catalogue number. Keep the old code searchable and show the replacement before the buyer requests a quote. Confirm compatibility against the drawing.
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setOemCodeChoice(null)}
+                                        className="px-3 py-1 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        Reset
+                                    </button>
+                                </div>
+
+                                <div className="flex flex-wrap gap-2" role="group" aria-label="Search by reference OEM part number">
+                                    {([
+                                        { id: 'AX-17', label: 'Old code · AX-17' },
+                                        { id: 'AX-19', label: 'Current code · AX-19' },
+                                    ] as const).map((opt) => (
+                                        <button
+                                            key={opt.id}
+                                            type="button"
+                                            aria-pressed={oemCodeChoice === opt.id}
+                                            onClick={() => setOemCodeChoice(opt.id)}
+                                            className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                                oemCodeChoice === opt.id
+                                                    ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                                    : 'bg-white text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                            }`}
+                                        >
+                                            {opt.label}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                {oemCodeChoice && (
+                                    <div aria-live="polite" className="rounded-xl border-l-4 border-[#2D6A4F] bg-white px-4 py-3 text-xs sm:text-sm font-medium text-[#1B4332]">
+                                        {OEM_CODE_RESULTS[oemCodeChoice]}
+                                    </div>
+                                )}
+
+                                <div>
+                                    <Link
+                                        to="/contact?service=website-development"
+                                        state={{ smartEnquiryService: 'website-development' }}
+                                        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
+                                    >
+                                        Ask about a catalogue website <ArrowRight className="w-3.5 h-3.5" />
+                                    </Link>
+                                </div>
+                            </div>
+
+                            <h3 className="font-serif text-lg sm:text-xl font-bold text-gray-900">
+                                Export Enquiry Workflow
+                            </h3>
+                            <p className="text-xs sm:text-sm text-gray-600">
+                                Select a product, enter a positive whole quantity, choose a destination and add specifications. Request a quotation previews a summary without sending any live RFQ.
+                            </p>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                    <span>Product</span>
+                                    <select
+                                        value={exportProduct}
+                                        onChange={(e) => {
+                                            setExportProduct(e.target.value as 'Steel fastener' | 'Valve');
+                                            setExportQuoteChecked(false);
+                                        }}
+                                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        <option value="Steel fastener">Steel fastener</option>
+                                        <option value="Valve">Valve</option>
+                                    </select>
+                                </label>
+                                <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                    <span>Required quantity</span>
+                                    <input
+                                        type="number"
+                                        min={1}
+                                        step={1}
+                                        value={exportQtyInput}
+                                        onChange={(e) => {
+                                            setExportQtyInput(e.target.value);
+                                            setExportQuoteChecked(false);
+                                        }}
+                                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    />
+                                </label>
+                                <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                    <span>Destination country</span>
+                                    <select
+                                        value={exportDestination}
+                                        onChange={(e) => {
+                                            setExportDestination(e.target.value as 'India' | 'UAE' | 'UK');
+                                            setExportQuoteChecked(false);
+                                        }}
+                                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        <option value="India">India</option>
+                                        <option value="UAE">UAE</option>
+                                        <option value="UK">UK</option>
+                                    </select>
+                                </label>
+                                <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                    <span>Technical requirements</span>
+                                    <input
+                                        type="text"
+                                        maxLength={150}
+                                        value={exportSpecsInput}
+                                        onChange={(e) => {
+                                            setExportSpecsInput(e.target.value);
+                                            setExportQuoteChecked(false);
+                                        }}
+                                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    />
+                                </label>
+                            </div>
+
+                            {/* GEO-02 Buyer example 1A — Before Request a quotation */}
+                            <div className="rounded-xl border border-[#C8E6DA] bg-[#F4FAF7] p-4 space-y-1">
+                                <h4 className="font-serif text-sm sm:text-base font-bold text-[#2D6A4F]">
+                                    What should a procurement team verify before requesting a quote?
+                                </h4>
+                                <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                                    For a Manesar supplier, show the materials and tolerances you can handle. If you list a certification, include its scope and expiry date so a buyer can check whether it covers the part.
+                                </p>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => setExportQuoteChecked(true)}
+                                    className="px-4 py-2.5 rounded-xl bg-[#103F35] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Request a quotation
+                                </button>
+                            </div>
+
+                            <output
+                                aria-live="polite"
+                                className={`block rounded-xl border-l-4 px-4 py-3 text-xs sm:text-sm ${
+                                    !isExportInputValid
+                                        ? 'border-amber-500 bg-amber-50 text-amber-950 font-medium'
+                                        : 'border-[#2D6A4F] bg-[#F4FAF7] text-gray-800 font-medium'
+                                }`}
+                            >
+                                {exportQuoteChecked ? `Quotation check · ${exportPreviewText}` : exportPreviewText}
+                            </output>
+
+                            <p className="text-xs text-gray-500">
+                                Synthetic example. Sample data only. No live customer data or transactions.
+                            </p>
+
+                            {/* SVC-01 Staging Visual (Frostrek-SVC-01-07-Staging) */}
+                            <ServiceVisualCard
+                                src="/images/services/website-development-rfq.png"
+                                alt="A buyer selects a steel flange, requests 240 units and sends a quote request."
+                                caption="A B2B enquiry with a specification and quantity."
+                                exampleText="A Noida buyer needs 240 DN 80 steel flanges. The quote request sends the product code, quantity, delivery city and drawing to sales together."
+                            />
+
+                            <div>
+                                <Link
+                                    to="/contact?service=website-development"
+                                    state={{
+                                        smartEnquiryService: 'website-development',
+                                        smartEnquiryPrompt: 'Export Enquiry Workflow',
+                                    }}
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Discuss Your Export Website <ArrowRight className="w-3.5 h-3.5" />
+                                </Link>
+                            </div>
+                        </div>
                     </div>
 
                     {/* SVC-01 3A — Interactive B2B Dealer Ordering Workflow */}
@@ -1814,7 +2312,7 @@ const WebsiteDevelopmentPage = () => {
 
                         <div>
                             <Link
-                                to="/contact"
+                                to="/contact?service=website-development"
                                 state={{ smartEnquiryService: 'website-development' }}
                                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
                             >
@@ -2026,7 +2524,7 @@ const WebsiteDevelopmentPage = () => {
 
                         <div className="flex flex-wrap items-center gap-4">
                             <Link
-                                to="/contact"
+                                to="/contact?service=website-development"
                                 state={{ smartEnquiryService: 'website-development' }}
                                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2D6A4F] text-white text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-sm"
                             >
@@ -2184,7 +2682,7 @@ const WebsiteDevelopmentPage = () => {
 
                     <div className="text-center">
                         <Link
-                            to="/contact"
+                            to="/contact?service=website-development"
                             state={{ smartEnquiryService: 'website-development' }}
                             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#2D6A4F] hover:bg-[#1B4332] text-white font-semibold text-sm md:text-base transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
                         >
@@ -2530,7 +3028,7 @@ const WebsiteDevelopmentPage = () => {
                     {filteredFaqs.length === 0 ? (
                         <div className="text-center py-12 text-gray-500 text-sm">
                             No questions match &ldquo;{searchQuery}&rdquo;. Try another term or{' '}
-                        <Link to="/contact" state={{ smartEnquiryService: 'website-development' }} className="text-[#2D6A4F] font-semibold underline">
+                        <Link to="/contact?service=website-development" state={{ smartEnquiryService: 'website-development' }} className="text-[#2D6A4F] font-semibold underline">
                             contact our team directly
                         </Link>
                             .

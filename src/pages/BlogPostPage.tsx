@@ -296,14 +296,31 @@ const BlogPostPage = () => {
                     transition={{ duration: 0.5, delay: 0.5 }}
                     className="mt-16 p-8 rounded-3xl bg-gradient-to-br from-[#E8F5EE] to-[#F4FAF7] border border-[#2D6A4F]/10"
                 >
-                    <h3 className="font-serif text-2xl font-bold text-[#2D6A4F] mb-3">Ready to build production-ready AI?</h3>
-                    <p className="text-gray-600 mb-6">Talk to our team about how Frostrek AI can help you deploy enterprise-grade AI solutions.</p>
-                    <Link
-                        to="/schedule-demo"
-                        className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-[#2D6A4F] text-white font-medium hover:bg-[#1B4332] transition-colors shadow-lg shadow-[#2D6A4F]/10"
-                    >
-                        Book a Demo →
-                    </Link>
+                    {post.slug === 'scaling-annotation-teams-without-losing-quality' ? (
+                        <>
+                            <h3 className="font-serif text-2xl font-bold text-[#2D6A4F] mb-3">Planning an annotation pilot?</h3>
+                            <p className="text-gray-600 mb-6 leading-relaxed">
+                                Tell us the task, approximate volume, deadline and acceptance criteria. Start with a description rather than sharing private training data. We can use that brief to discuss a pilot and its review process.
+                            </p>
+                            <Link
+                                to="/contact"
+                                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-[#2D6A4F] text-white font-medium hover:bg-[#1B4332] transition-colors shadow-lg shadow-[#2D6A4F]/10"
+                            >
+                                Discuss an annotation pilot →
+                            </Link>
+                        </>
+                    ) : (
+                        <>
+                            <h3 className="font-serif text-2xl font-bold text-[#2D6A4F] mb-3">Ready to build production-ready AI?</h3>
+                            <p className="text-gray-600 mb-6">Talk to our team about how Frostrek AI can help you deploy enterprise-grade AI solutions.</p>
+                            <Link
+                                to="/schedule-demo"
+                                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-[#2D6A4F] text-white font-medium hover:bg-[#1B4332] transition-colors shadow-lg shadow-[#2D6A4F]/10"
+                            >
+                                Book a Demo →
+                            </Link>
+                        </>
+                    )}
                 </motion.div>
             </article>
         </div>

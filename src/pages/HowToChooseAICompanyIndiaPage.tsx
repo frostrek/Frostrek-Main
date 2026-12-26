@@ -96,7 +96,7 @@ const HowToChooseAICompanyIndiaPage = () => {
             <SEO
                 title="How to Choose an AI Development Company in India | Frostrek AI"
                 description="Compare AI development companies in India, understand project costs, evaluate AI solutions and choose the right development partner for your business."
-                path="/blog/how-to-choose-ai-development-company-india"
+                path="/resources/blog/how-to-choose-ai-development-company-india"
                 type="article"
                 noindex={true}
             />
@@ -522,7 +522,7 @@ const HowToChooseAICompanyIndiaPage = () => {
                     <p>The answer depends on the scope, complexity, integrations, usage levels, security requirements and ongoing support.</p>
                     <p>
                         Still planning your budget? Use the{' '}
-                        <a href="/blog/ai-development-cost-in-india#calculator">AI development cost calculator</a>{' '}
+                        <a href="/resources/blog/ai-development-cost-in-india#calculator">AI development cost calculator</a>{' '}
                         to estimate setup, rollout and monthly costs before you request quotes.
                     </p>
                     <p>Consider three illustrative proposals for a customer service business.</p>
@@ -711,7 +711,7 @@ const HowToChooseAICompanyIndiaPage = () => {
                     <p>Ask the company to share a sample quality report containing test cases, expected behaviour, actual results, outstanding issues and corrective actions.</p>
                     <p>A business should be able to understand what has been tested before approving a production launch.</p>
                     <p>
-                        For a closer look at how to test real business workflows, explore these <a href="/blog/why-ai-agents-fail-in-real-businesses#tests">practical AI agent failure scenarios and testing checklist</a>.
+                        For a closer look at how to test real business workflows, explore these <a href="/resources/blog/why-ai-agents-fail-in-real-businesses#tests">practical AI agent failure scenarios and testing checklist</a>.
                     </p>
 
                     <h2 id="proof">10. Review Previous Projects and Client Evidence</h2>
