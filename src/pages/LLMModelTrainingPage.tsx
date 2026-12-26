@@ -195,6 +195,15 @@ const LLMModelTrainingPage = () => {
         'Vendor Name': 'Unreadable. Flag for human review instead of guessing.',
     } as const;
 
+    // SVC-04 NCR 7 Demos #4 — Invoice Line-Item Row Alignment
+    const [ocrRowReading, setOcrRowReading] = useState<'A ₹500 / B ₹800' | 'A ₹800 / B ₹500' | 'A ₹800 / B unreadable'>('A ₹500 / B ₹800');
+    const resetOcrRowDemo = () => setOcrRowReading('A ₹500 / B ₹800');
+    const ocrRowOutcome = ocrRowReading.includes('unreadable')
+        ? { headline: 'Manual review', detail: 'Do not infer the missing value.' }
+        : ocrRowReading.startsWith('A ₹500')
+            ? { headline: 'Fail · Rows swapped', detail: 'Total ₹1,300. Compare each amount to its line ID.' }
+            : { headline: 'Pass · Both rows match', detail: 'Total ₹1,300. Compare each amount to its line ID.' };
+
     // SVC-04 NCR evening buyer gap 4A — What Happens When Neither AI Response Is Correct?
     const [prefReturnDecision, setPrefReturnDecision] = useState<string>('A — Yes, returns are accepted within 60 days.');
     const PREF_RETURN_RATIONALES: Record<string, string> = {
@@ -1070,6 +1079,72 @@ const LLMModelTrainingPage = () => {
                                     <p className="text-sm font-medium text-gray-900">
                                         {OCR_ANNOTATION_FIELDS[selectedOcrField]}
                                     </p>
+                                </div>
+
+                                {/* SVC-04 NCR 7 Demos #4 — Can OCR read the correct amount but attach it to the wrong item? */}
+                                <div
+                                    id="svc04-ocr-rows-demo"
+                                    className="pt-5 border-t border-gray-200 space-y-4"
+                                >
+                                    <div className="flex flex-wrap items-start justify-between gap-2">
+                                        <div className="space-y-1 max-w-2xl">
+                                            <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                                                Illustrative example · Sample data only
+                                            </span>
+                                            <h4 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                                Can OCR read the correct amount but attach it to the wrong item?
+                                            </h4>
+                                            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                                If line A shows ₹800 and line B shows ₹500, check both row assignments. A total of ₹1,300 still passes when the amounts are swapped.
+                                            </p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={resetOcrRowDemo}
+                                            className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                        >
+                                            Reset
+                                        </button>
+                                    </div>
+
+                                    <div className="rounded-xl border border-gray-200 bg-[#FAFCFB] px-4 py-2.5 text-xs sm:text-sm font-semibold text-gray-800">
+                                        Invoice • A ₹800 · B ₹500
+                                    </div>
+
+                                    <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                        <span>OCR reading</span>
+                                        <select
+                                            value={ocrRowReading}
+                                            onChange={(e) => setOcrRowReading(e.target.value as 'A ₹500 / B ₹800' | 'A ₹800 / B ₹500' | 'A ₹800 / B unreadable')}
+                                            className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                        >
+                                            <option value="A ₹500 / B ₹800">A ₹500 / B ₹800</option>
+                                            <option value="A ₹800 / B ₹500">A ₹800 / B ₹500</option>
+                                            <option value="A ₹800 / B unreadable">A ₹800 / B unreadable</option>
+                                        </select>
+                                    </label>
+
+                                    <output aria-live="polite" className="block rounded-xl bg-[#103F35] text-white p-4 space-y-0.5">
+                                        <strong className="block font-serif text-base sm:text-lg text-[#D8FD87]">
+                                            {ocrRowOutcome.headline}
+                                        </strong>
+                                        <span className="text-xs sm:text-sm text-emerald-50/90">
+                                            {ocrRowOutcome.detail}
+                                        </span>
+                                    </output>
+
+                                    <div>
+                                        <Link
+                                            to="/contact?service=llm-model-training"
+                                            state={{
+                                                smartEnquiryService: 'llm-training',
+                                                smartEnquiryPrompt: 'Can OCR read the correct amount but attach it to the wrong item?',
+                                            }}
+                                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                        >
+                                            Discuss an OCR annotation pilot <ArrowRight className="w-3.5 h-3.5" />
+                                        </Link>
+                                    </div>
                                 </div>
                             </div>
                         </div>

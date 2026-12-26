@@ -49,7 +49,14 @@ const HeroSection = () => {
               >
                 build AI agents
               </Link>
-              , automate workflows and develop custom software. We also provide AI consulting, website and ecommerce development, LLM training, human evaluation and RLHF, and SEO, GEO &amp; AEO services for businesses in India and worldwide.
+              , automate workflows and{' '}
+              <Link
+                to="/solutions/custom-software-ai-integration"
+                className="text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] rounded"
+              >
+                develop custom software
+              </Link>
+              . We also provide AI consulting, website and ecommerce development, LLM training, human evaluation and RLHF, and SEO, GEO &amp; AEO services for businesses in India and worldwide.
             </p>
           </div>
 

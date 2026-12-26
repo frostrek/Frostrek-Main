@@ -539,6 +539,42 @@ const WebsiteDevelopmentPage = () => {
         'AX-19': 'AX-19 is current. Ask the buyer for quantity and drawing revision.',
     } as const;
 
+    // SVC-01 NCR 7 Demos #1 — Keyboard Accessibility Form
+    const kbPartRef = useRef<HTMLInputElement>(null);
+    const kbUnitsRef = useRef<HTMLInputElement>(null);
+    const [kbPartInput, setKbPartInput] = useState('');
+    const [kbUnitsInput, setKbUnitsInput] = useState('');
+    const [kbStatus, setKbStatus] = useState<{ headline: string; detail: string }>({
+        headline: 'Keyboard test',
+        detail: 'Start at the part field. Try an empty submission, then correct the highlighted field.',
+    });
+
+    const handleKbFormSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        const part = kbPartInput.trim();
+        const qty = Number(kbUnitsInput.trim());
+        if (!part) {
+            setKbStatus({ headline: 'Check the form', detail: 'Enter a sample part reference.' });
+            kbPartRef.current?.focus();
+            return;
+        }
+        if (!Number.isSafeInteger(qty) || qty < 1) {
+            setKbStatus({ headline: 'Check the form', detail: 'Enter a positive whole quantity.' });
+            kbUnitsRef.current?.focus();
+            return;
+        }
+        setKbStatus({ headline: 'Ready for review', detail: `${part} × ${qty} units. No quote request sent.` });
+    };
+
+    const handleKbReset = () => {
+        setKbPartInput('');
+        setKbUnitsInput('');
+        setKbStatus({
+            headline: 'Keyboard test',
+            detail: 'Start at the part field. Try an empty submission, then correct the highlighted field.',
+        });
+    };
+
     // SVC-01 NCR 5 Demos #1 — Shopify B2B bulk pricing calculator
     const [bulkUnitsInput, setBulkUnitsInput] = useState<string>('48');
     const bulkUnitsNum = bulkUnitsInput.trim() === '' ? NaN : Number(bulkUnitsInput);
@@ -2202,6 +2238,92 @@ const WebsiteDevelopmentPage = () => {
                                 caption="A B2B enquiry with a specification and quantity."
                                 exampleText="A Noida buyer needs 240 DN 80 steel flanges. The quote request sends the product code, quantity, delivery city and drawing to sales together."
                             />
+
+                            {/* SVC-01 NCR 7 Demos #1 — Can a buyer request a quote without a mouse? */}
+                            <div
+                                id="svc01-keyboard-form-demo"
+                                className="rounded-2xl border border-[#C8E6DA] bg-white p-5 sm:p-6 space-y-4"
+                            >
+                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                    <div className="space-y-1 max-w-2xl">
+                                        <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                                            Illustrative example · Sample data only
+                                        </span>
+                                        <h4 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                                            Can a buyer request a quote without a mouse?
+                                        </h4>
+                                        <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                            Test the form using Tab, Shift+Tab and Enter. Check that focus stays visible and that buyers can find and correct errors without losing their answers.
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={handleKbReset}
+                                        className="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        Reset
+                                    </button>
+                                </div>
+
+                                <form onSubmit={handleKbFormSubmit} noValidate className="space-y-3">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                            <span>Sample part reference</span>
+                                            <input
+                                                ref={kbPartRef}
+                                                type="text"
+                                                value={kbPartInput}
+                                                onChange={(e) => setKbPartInput(e.target.value)}
+                                                placeholder="e.g. AX"
+                                                className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                            />
+                                        </label>
+                                        <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                            <span>Units</span>
+                                            <input
+                                                ref={kbUnitsRef}
+                                                type="number"
+                                                min={1}
+                                                value={kbUnitsInput}
+                                                onChange={(e) => setKbUnitsInput(e.target.value)}
+                                                placeholder="e.g. 12"
+                                                className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                            />
+                                        </label>
+                                    </div>
+                                    <button
+                                        type="submit"
+                                        className="px-4 py-2 rounded-xl bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        Check sample request
+                                    </button>
+                                </form>
+
+                                <output
+                                    aria-live="polite"
+                                    className="block rounded-xl bg-[#103F35] text-white p-4 space-y-0.5"
+                                >
+                                    <strong className="block font-serif text-base text-[#D8FD87]">
+                                        {kbStatus.headline}
+                                    </strong>
+                                    <span className="text-xs sm:text-sm text-emerald-50/90">
+                                        {kbStatus.detail}
+                                    </span>
+                                </output>
+
+                                <div>
+                                    <Link
+                                        to="/contact?service=website-development"
+                                        state={{
+                                            smartEnquiryService: 'website-development',
+                                            smartEnquiryPrompt: 'Can a buyer request a quote without a mouse?',
+                                        }}
+                                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        Review my enquiry form <ArrowRight className="w-3.5 h-3.5" />
+                                    </Link>
+                                </div>
+                            </div>
 
                             <div>
                                 <Link

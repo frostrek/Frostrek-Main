@@ -479,6 +479,34 @@ export default function CustomSoftwarePage() {
         setJobRework(8);
     };
 
+    // SVC-03 NCR 7 Demos #3 — Serial Number & Warranty Return Tracker
+    const [returnedSerial, setReturnedSerial] = useState<'FR-201' | 'FR-202'>('FR-201');
+    const [serialInspection, setSerialInspection] = useState<'Pending' | 'Cleared' | 'Failed'>('Pending');
+    const resetSerialDemo = () => {
+        setReturnedSerial('FR-201');
+        setSerialInspection('Pending');
+    };
+    const serialResult =
+        returnedSerial !== 'FR-201'
+            ? {
+                  headline: 'Hold for serial mismatch',
+                  detail: 'Dispatch and warranty unconfirmed. No stock change.',
+              }
+            : serialInspection === 'Cleared'
+                ? {
+                      headline: 'Release one unit',
+                      detail: 'Dispatch matched. Warranty active. Inspection controls stock release.',
+                  }
+                : serialInspection === 'Failed'
+                    ? {
+                          headline: 'Send to rework',
+                          detail: 'Dispatch matched. Warranty active. Inspection controls stock release.',
+                      }
+                    : {
+                          headline: 'Hold for inspection',
+                          detail: 'Dispatch matched. Warranty active. Inspection controls stock release.',
+                      };
+
     const toggleAndScroll = (
         currentOpen: boolean,
         setOpen: React.Dispatch<React.SetStateAction<boolean>>,
@@ -1761,6 +1789,85 @@ export default function CustomSoftwarePage() {
                                         className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
                                     >
                                         Plan my job card workflow <ArrowRight className="w-3.5 h-3.5" />
+                                    </Link>
+                                </div>
+                            </div>
+
+                            {/* SVC-03 NCR 7 Demos #3 — Can a Faridabad factory trace one returned unit? */}
+                            <div
+                                id="svc03-serial-returns-demo"
+                                className="pt-6 border-t border-gray-200 space-y-4"
+                            >
+                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                    <div className="space-y-1 max-w-3xl">
+                                        <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                                            Illustrative example · Sample data only
+                                        </span>
+                                        <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                            Can a Faridabad factory trace one returned unit?
+                                        </h3>
+                                        <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                            Match its serial number to the dispatch record, warranty status and inspection result. Keep the unit out of available stock until inspection clears it.
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={resetSerialDemo}
+                                        className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        Reset
+                                    </button>
+                                </div>
+
+                                <div className="rounded-xl border border-gray-200 bg-[#FAFCFB] px-4 py-2.5 text-xs sm:text-sm font-semibold text-gray-800">
+                                    Dispatched unit FR-201 · Warranty active
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                        <span>Returned serial</span>
+                                        <select
+                                            value={returnedSerial}
+                                            onChange={(e) => setReturnedSerial(e.target.value as 'FR-201' | 'FR-202')}
+                                            className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                        >
+                                            <option value="FR-201">FR-201</option>
+                                            <option value="FR-202">FR-202</option>
+                                        </select>
+                                    </label>
+                                    <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                        <span>Inspection</span>
+                                        <select
+                                            value={serialInspection}
+                                            onChange={(e) => setSerialInspection(e.target.value as 'Pending' | 'Cleared' | 'Failed')}
+                                            className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                        >
+                                            <option value="Pending">Pending</option>
+                                            <option value="Cleared">Cleared</option>
+                                            <option value="Failed">Failed</option>
+                                        </select>
+                                    </label>
+                                </div>
+
+                                <output aria-live="polite" className="block rounded-xl bg-[#103F35] text-white p-4 space-y-0.5">
+                                    <strong className="block font-serif text-base sm:text-lg text-[#D8FD87]">
+                                        {serialResult.headline}
+                                    </strong>
+                                    <span className="text-xs sm:text-sm text-emerald-50/90">
+                                        {serialResult.detail}
+                                    </span>
+                                </output>
+
+                                <div>
+                                    <Link
+                                        to="/contact?service=custom-software-ai-integration"
+                                        state={{
+                                            smartEnquiryService: 'custom-software',
+                                            smartEnquiryPrompt: 'Can a Faridabad factory trace one returned unit?',
+                                        }}
+                                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        Discuss serial number tracking <ArrowRight className="w-3.5 h-3.5" />
                                     </Link>
                                 </div>
                             </div>

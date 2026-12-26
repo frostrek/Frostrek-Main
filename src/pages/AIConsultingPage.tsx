@@ -570,6 +570,34 @@ export default function AIConsultingPage() {
         licensed: 'Check licence and transfer rights first. Arrange an alternative test set if export is restricted.',
     } as const;
 
+    // SVC-05 NCR 7 Demos #5 — AI Readiness Workshop Planner
+    const [workshopWorkflow, setWorkshopWorkflow] = useState<'Quote review' | 'Invoice review'>('Quote review');
+    const [workshopOwner, setWorkshopOwner] = useState<'Sales lead' | 'Operations lead'>('Sales lead');
+    const [workshopCost, setWorkshopCost] = useState('30000');
+    const [workshopDate, setWorkshopDate] = useState('2027-01-15');
+    const [workshopPermission, setWorkshopPermission] = useState<'Pending' | 'Approved'>('Pending');
+    const resetWorkshopDemo = () => {
+        setWorkshopWorkflow('Quote review');
+        setWorkshopOwner('Sales lead');
+        setWorkshopCost('30000');
+        setWorkshopDate('2027-01-15');
+        setWorkshopPermission('Pending');
+    };
+    const workshopOutcome = (() => {
+        const costNum = workshopCost.trim() === '' ? NaN : Number(workshopCost);
+        if (!Number.isSafeInteger(costNum) || costNum < 0 || !workshopDate.trim()) {
+            return {
+                headline: 'Incomplete brief',
+                detail: 'Enter a non-negative whole cost and decision date.',
+            };
+        }
+        const unitLabel = workshopWorkflow.startsWith('Quote') ? 'quote' : 'invoice';
+        return {
+            headline: workshopPermission === 'Approved' ? 'Ready for a pilot decision' : 'Hold for permission',
+            detail: `${workshopWorkflow} · ${workshopOwner} · ₹${costNum.toLocaleString('en-IN')}/month baseline. Track minutes per ${unitLabel}. Review on ${workshopDate}.`,
+        };
+    })();
+
     // SVC-05 NCR 5 Demo #4 — Should a Gurgaon team build or buy an AI tool?
     const DEFAULT_BUILD_BUY = {
         buySetup: 20000,
@@ -1061,6 +1089,111 @@ export default function AIConsultingPage() {
                                 </SpotlightCard>
                             );
                         })}
+                    </div>
+
+                    {/* SVC-05 NCR 7 Demos #5 — What should an AI readiness workshop produce? */}
+                    <div
+                        id="svc05-workshop-planner-demo"
+                        className="mt-10 rounded-3xl border border-[#C8E6DA] bg-white p-6 sm:p-8 shadow-xs space-y-5"
+                    >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-1.5 max-w-2xl">
+                                <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                                    Illustrative example · Sample data only
+                                </span>
+                                <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                    What should an AI readiness workshop produce?
+                                </h3>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    Bring one workflow, a baseline cost and a sample of permitted data. Leave with a pilot owner, a success measure and a date to decide whether to continue.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={resetWorkshopDemo}
+                                className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Reset
+                            </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                <span>Workflow</span>
+                                <select
+                                    value={workshopWorkflow}
+                                    onChange={(e) => setWorkshopWorkflow(e.target.value as 'Quote review' | 'Invoice review')}
+                                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    <option value="Quote review">Quote review</option>
+                                    <option value="Invoice review">Invoice review</option>
+                                </select>
+                            </label>
+                            <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                <span>Pilot owner</span>
+                                <select
+                                    value={workshopOwner}
+                                    onChange={(e) => setWorkshopOwner(e.target.value as 'Sales lead' | 'Operations lead')}
+                                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    <option value="Sales lead">Sales lead</option>
+                                    <option value="Operations lead">Operations lead</option>
+                                </select>
+                            </label>
+                            <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                <span>Current monthly cost (INR)</span>
+                                <input
+                                    type="number"
+                                    min={0}
+                                    step={1}
+                                    value={workshopCost}
+                                    onChange={(e) => setWorkshopCost(e.target.value)}
+                                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                />
+                            </label>
+                            <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                <span>Decision date</span>
+                                <input
+                                    type="date"
+                                    value={workshopDate}
+                                    onChange={(e) => setWorkshopDate(e.target.value)}
+                                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                />
+                            </label>
+                            <label className="block space-y-1 text-xs font-semibold text-gray-700 sm:col-span-2 lg:col-span-2">
+                                <span>Sample data permission</span>
+                                <select
+                                    value={workshopPermission}
+                                    onChange={(e) => setWorkshopPermission(e.target.value as 'Pending' | 'Approved')}
+                                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    <option value="Pending">Pending</option>
+                                    <option value="Approved">Approved</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <output aria-live="polite" className="block rounded-xl bg-[#103F35] text-white p-4 space-y-1">
+                            <strong className="block font-serif text-base sm:text-lg text-[#D8FD87]">
+                                {workshopOutcome.headline}
+                            </strong>
+                            <span className="text-xs sm:text-sm text-emerald-50/90">
+                                {workshopOutcome.detail}
+                            </span>
+                        </output>
+
+                        <div>
+                            <Link
+                                to="/contact?service=ai-consulting"
+                                state={{
+                                    smartEnquiryService: 'ai-consulting',
+                                    smartEnquiryPrompt: 'What should an AI readiness workshop produce?',
+                                }}
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Plan my AI readiness review <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </section>

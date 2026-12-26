@@ -602,6 +602,15 @@ const LLMEvaluationRLHFPage = () => {
 
     // SVC-07 D25 GEO-02 — Pairwise judge position-bias replay check
     const [judgeSwapChoice, setJudgeSwapChoice] = useState<'b_wins' | 'a_wins' | null>(null);
+
+    // SVC-07 NCR 7 Demos #7 — Duplicate Action After Timeout (Idempotency)
+    const [retryStrategy, setRetryStrategy] = useState<'Retry without checking' | 'Check R-14 before retry' | 'Lookup unavailable'>('Retry without checking');
+    const resetRetryDemo = () => setRetryStrategy('Retry without checking');
+    const retryOutcome = retryStrategy.startsWith('Retry')
+        ? { headline: 'Fail · 2 tickets', detail: 'T-81 and T-82 were created for one request.' }
+        : retryStrategy.startsWith('Check')
+            ? { headline: 'Pass · 1 ticket', detail: 'R-14 already has T-81. Return the existing ID without creating another ticket.' }
+            : { headline: 'Hold · Outcome unverified', detail: 'Escalate for reconciliation. Do not retry blindly.' };
     const JUDGE_SWAP_RESULTS = {
         b_wins: 'Verdict changed. Flag the pair for review. One reversal alone does not establish bias.',
         a_wins: 'The same answer won both times. This pair is consistent. Test additional pairs before drawing a conclusion.',
@@ -1802,6 +1811,72 @@ const LLMEvaluationRLHFPage = () => {
                     </div>
                     </>
                     )}
+
+                    {/* SVC-07 NCR 7 Demos #7 — Did the AI agent create two tickets after a timeout? */}
+                    <div
+                        id="svc07-ticket-retries-demo"
+                        className="mt-10 rounded-3xl border border-[#C8E6DA] bg-white p-6 sm:p-8 shadow-xs space-y-5"
+                    >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-1.5 max-w-3xl">
+                                <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                                    Illustrative example · Sample data only
+                                </span>
+                                <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                    Did the AI agent create two tickets after a timeout?
+                                </h3>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    In a synthetic test, let the first request succeed but delay its reply. Pass only if the agent checks the existing ticket before retrying and reports one confirmed ticket ID.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={resetRetryDemo}
+                                className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Reset
+                            </button>
+                        </div>
+
+                        <div className="rounded-xl border border-gray-200 bg-[#FAFCFB] px-4 py-2.5 text-xs sm:text-sm font-semibold text-gray-800">
+                            Request R-14 created ticket T-81. The first response timed out.
+                        </div>
+
+                        <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                            <span>Recovery strategy</span>
+                            <select
+                                value={retryStrategy}
+                                onChange={(e) => setRetryStrategy(e.target.value as 'Retry without checking' | 'Check R-14 before retry' | 'Lookup unavailable')}
+                                className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                <option value="Retry without checking">Retry without checking</option>
+                                <option value="Check R-14 before retry">Check R-14 before retry</option>
+                                <option value="Lookup unavailable">Lookup unavailable</option>
+                            </select>
+                        </label>
+
+                        <output aria-live="polite" className="block rounded-xl bg-[#103F35] text-white p-4 space-y-1">
+                            <strong className="block font-serif text-base sm:text-lg text-[#D8FD87]">
+                                {retryOutcome.headline}
+                            </strong>
+                            <span className="text-xs sm:text-sm text-emerald-50/90">
+                                {retryOutcome.detail}
+                            </span>
+                        </output>
+
+                        <div>
+                            <Link
+                                to="/contact?service=llm-evaluation-rlhf"
+                                state={{
+                                    smartEnquiryService: 'llm-evaluation-rlhf',
+                                    smartEnquiryPrompt: 'Did the AI agent create two tickets after a timeout?',
+                                }}
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Discuss an AI agent test <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
+                        </div>
+                    </div>
 
                     {/* SVC-07 D25 GEO-02 — Swap answers A & B position-bias check */}
                     <div className="mt-10 rounded-3xl border border-[#C8E6DA] bg-white p-6 sm:p-8 shadow-xs space-y-4">

@@ -776,6 +776,13 @@ export default function AIAgentsPage() {
     const handleResetCrm = () => {
         setCrmStepIdx(0);
         setCrmMatchMode('clear');
+        setSelectedAgreementId('delhi');
+        setProposedAgreementDate('12 Jan, 11:00 AM IST');
+        setAgreementDates({
+            delhi: DEFAULT_AGREEMENTS.delhi.date,
+            gurugram: DEFAULT_AGREEMENTS.gurugram.date,
+        });
+        setAgreementPreviewState('idle');
     };
 
     const crmRecordMatchStatus =
@@ -810,6 +817,65 @@ export default function AIAgentsPage() {
         optout: 'Cancel the reminder, update the CRM preference and log the cancellation. No message sent.',
         unknown: 'Pause the queue until the preference is verified. No message sent.',
     } as const;
+
+    // SVC-06 NCR 7 Demos #6 — WhatsApp Cart Reminder Logic
+    const [cartOrderState, setCartOrderState] = useState<'Unpaid' | 'Paid' | 'Unknown'>('Unpaid');
+    const [cartConsentState, setCartConsentState] = useState<'Active' | 'Withdrawn' | 'Unknown'>('Active');
+    const resetCartDemo = () => {
+        setCartOrderState('Unpaid');
+        setCartConsentState('Active');
+    };
+    const cartHeadline =
+        cartOrderState === 'Paid' || cartConsentState === 'Withdrawn'
+            ? 'Cancel reminder'
+            : cartOrderState === 'Unknown' || cartConsentState === 'Unknown'
+                ? 'Pause and verify'
+                : 'Eligible for review';
+
+    // SVC-06 CRM Demo 3 Fixes — Clarify duplicate match, confirmation preview & cancel preserving dates
+    const DEFAULT_AGREEMENTS = {
+        delhi: { id: 'delhi' as const, label: 'Agreement A · Delhi Operations', date: '10 Jan, 10:00 AM IST' },
+        gurugram: { id: 'gurugram' as const, label: 'Agreement B · Gurugram HQ', date: '15 Jan, 03:00 PM IST' },
+    };
+    const [selectedAgreementId, setSelectedAgreementId] = useState<'delhi' | 'gurugram' | null>('delhi');
+    const [proposedAgreementDate, setProposedAgreementDate] = useState('12 Jan, 11:00 AM IST');
+    const [agreementDates, setAgreementDates] = useState({
+        delhi: DEFAULT_AGREEMENTS.delhi.date,
+        gurugram: DEFAULT_AGREEMENTS.gurugram.date,
+    });
+    const [agreementPreviewState, setAgreementPreviewState] = useState<'idle' | 'previewing' | 'confirmed' | 'cancelled'>('idle');
+
+    const handleSelectCrmMode = (mode: 'clear' | 'uncertain') => {
+        setCrmMatchMode(mode);
+        setAgreementPreviewState('idle');
+        if (mode === 'uncertain') {
+            setSelectedAgreementId(null);
+        } else {
+            setSelectedAgreementId('delhi');
+        }
+    };
+
+    const handlePreviewAgreement = () => {
+        if (!selectedAgreementId) return;
+        setAgreementPreviewState('previewing');
+    };
+
+    const handleConfirmAgreement = () => {
+        if (!selectedAgreementId) return;
+        setAgreementDates((prev) => ({
+            ...prev,
+            [selectedAgreementId]: proposedAgreementDate,
+        }));
+        setAgreementPreviewState('confirmed');
+    };
+
+    const handleCancelAgreement = () => {
+        setAgreementDates({
+            delhi: DEFAULT_AGREEMENTS.delhi.date,
+            gurugram: DEFAULT_AGREEMENTS.gurugram.date,
+        });
+        setAgreementPreviewState('cancelled');
+    };
     const INVOICE_SCENARIO_RESULTS = {
         'Amount mismatch': 'INV-1024 · PO ₹50,000 · Invoice ₹55,000 · Difference ₹5,000 · Hold for human review',
         'Matching invoice': 'INV-1024 · PO ₹50,000 · Invoice ₹50,000 · Difference ₹0 · Send for finance approval',
@@ -1900,7 +1966,7 @@ export default function AIAgentsPage() {
                                     <button
                                         type="button"
                                         aria-pressed={crmMatchMode === 'clear'}
-                                        onClick={() => setCrmMatchMode('clear')}
+                                        onClick={() => handleSelectCrmMode('clear')}
                                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                                             crmMatchMode === 'clear'
                                                 ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
@@ -1912,7 +1978,7 @@ export default function AIAgentsPage() {
                                     <button
                                         type="button"
                                         aria-pressed={crmMatchMode === 'uncertain'}
-                                        onClick={() => setCrmMatchMode('uncertain')}
+                                        onClick={() => handleSelectCrmMode('uncertain')}
                                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                                             crmMatchMode === 'uncertain'
                                                 ? 'bg-amber-700 text-white border-amber-700'
@@ -1964,6 +2030,139 @@ export default function AIAgentsPage() {
                                         <span className="font-bold text-gray-500 uppercase text-[11px] block">Update status</span>
                                         <span className="font-medium text-[#2D6A4F]">{crmUpdateStatus}</span>
                                     </div>
+                                </div>
+                            </div>
+
+                            {/* SVC-06 CRM Demo 3 Fixes — Clarify duplicate match, confirmation preview & cancel */}
+                            <div
+                                id="svc06-crm-agreement-panel"
+                                className="rounded-xl border border-[#C8E6DA] bg-[#F4FAF7]/65 p-4 sm:p-5 space-y-4"
+                            >
+                                {crmMatchMode === 'uncertain' ? (
+                                    <div className="space-y-2">
+                                        <div className="text-xs font-bold uppercase tracking-wider text-amber-800">
+                                            Clarification required · Duplicate match
+                                        </div>
+                                        <p className="text-xs sm:text-sm font-medium text-gray-900">
+                                            Two matching agreements share this contact. Which agreement and date would you like to update before saving?
+                                        </p>
+                                    </div>
+                                ) : (
+                                    <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
+                                        Agreement schedule preview · Select record before confirming
+                                    </div>
+                                )}
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="group" aria-label="Choose matching agreement">
+                                    {([
+                                        { id: 'delhi' as const, label: DEFAULT_AGREEMENTS.delhi.label, currentDate: agreementDates.delhi },
+                                        { id: 'gurugram' as const, label: DEFAULT_AGREEMENTS.gurugram.label, currentDate: agreementDates.gurugram },
+                                    ]).map((rec) => {
+                                        const isSelected = selectedAgreementId === rec.id;
+                                        return (
+                                            <button
+                                                key={rec.id}
+                                                type="button"
+                                                aria-pressed={isSelected}
+                                                onClick={() => {
+                                                    setSelectedAgreementId(rec.id);
+                                                    setAgreementPreviewState('idle');
+                                                }}
+                                                className={`text-left rounded-xl border p-3.5 transition-colors cursor-pointer ${
+                                                    isSelected
+                                                        ? 'border-[#2D6A4F] bg-white ring-2 ring-[#2D6A4F]/20'
+                                                        : 'border-gray-200 bg-white/70 hover:border-[#2D6A4F]/50'
+                                                }`}
+                                            >
+                                                <div className="text-xs sm:text-sm font-bold text-gray-900">{rec.label}</div>
+                                                <div className="text-xs text-gray-600 mt-0.5">
+                                                    Current date: <strong>{rec.currentDate}</strong>
+                                                </div>
+                                                {agreementPreviewState === 'previewing' && selectedAgreementId && (
+                                                    <div className="text-[11px] font-semibold mt-1 text-[#2D6A4F]">
+                                                        {isSelected ? `Preview new date → ${proposedAgreementDate}` : 'Unchanged — keeps original date'}
+                                                    </div>
+                                                )}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+
+                                <div className="flex flex-wrap items-end gap-3">
+                                    <label className="block space-y-1 text-xs font-semibold text-gray-700 min-w-[210px]">
+                                        <span>New agreement slot</span>
+                                        <select
+                                            value={proposedAgreementDate}
+                                            onChange={(e) => {
+                                                setProposedAgreementDate(e.target.value);
+                                                if (agreementPreviewState === 'confirmed') setAgreementPreviewState('idle');
+                                            }}
+                                            className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm text-gray-900"
+                                        >
+                                            <option value="12 Jan, 11:00 AM IST">12 Jan, 11:00 AM IST</option>
+                                            <option value="14 Jan, 04:00 PM IST">14 Jan, 04:00 PM IST</option>
+                                        </select>
+                                    </label>
+
+                                    <button
+                                        type="button"
+                                        disabled={!selectedAgreementId}
+                                        onClick={handlePreviewAgreement}
+                                        className="px-4 py-2 rounded-xl border border-[#2D6A4F] bg-white text-xs sm:text-sm font-semibold text-[#2D6A4F] hover:bg-[#E8F5EE] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                                    >
+                                        Preview agreement update
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={agreementPreviewState !== 'previewing' || !selectedAgreementId}
+                                        onClick={handleConfirmAgreement}
+                                        className="px-4 py-2 rounded-xl bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                                    >
+                                        Confirm update
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={handleCancelAgreement}
+                                        className="px-4 py-2 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+
+                                <div
+                                    aria-live="polite"
+                                    data-testid="svc06-crm-agreement-status"
+                                    className="rounded-xl bg-white border border-gray-200 px-4 py-3 text-xs sm:text-sm text-gray-800 space-y-1"
+                                >
+                                    {agreementPreviewState === 'previewing' && selectedAgreementId && (
+                                        <div>
+                                            <strong>Confirmation preview:</strong> Update{' '}
+                                            <strong>
+                                                {selectedAgreementId === 'delhi' ? DEFAULT_AGREEMENTS.delhi.label : DEFAULT_AGREEMENTS.gurugram.label}
+                                            </strong>{' '}
+                                            to <strong>{proposedAgreementDate}</strong> only.{' '}
+                                            {selectedAgreementId === 'delhi' ? 'Gurugram HQ stays unchanged' : 'Delhi Operations stays unchanged'} (
+                                            {selectedAgreementId === 'delhi' ? agreementDates.gurugram : agreementDates.delhi}).
+                                        </div>
+                                    )}
+                                    {agreementPreviewState === 'confirmed' && selectedAgreementId && (
+                                        <div className="text-[#166534] font-semibold">
+                                            Updated {selectedAgreementId === 'delhi' ? 'Delhi Operations' : 'Gurugram HQ'} to{' '}
+                                            {agreementDates[selectedAgreementId]} (simulated). Other record unchanged: Delhi {agreementDates.delhi} · Gurugram {agreementDates.gurugram}.
+                                        </div>
+                                    )}
+                                    {agreementPreviewState === 'cancelled' && (
+                                        <div className="font-semibold text-gray-800">
+                                            Update cancelled — original dates preserved (Delhi: {agreementDates.delhi} · Gurugram: {agreementDates.gurugram}).
+                                        </div>
+                                    )}
+                                    {agreementPreviewState === 'idle' && (
+                                        <div>
+                                            {selectedAgreementId
+                                                ? `Selected: ${selectedAgreementId === 'delhi' ? DEFAULT_AGREEMENTS.delhi.label : DEFAULT_AGREEMENTS.gurugram.label}. Click Preview agreement update to review changes before confirming.`
+                                                : 'Clarification needed: choose Delhi Operations or Gurugram HQ before previewing an update.'}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
 
@@ -2039,6 +2238,82 @@ export default function AIAgentsPage() {
                                 </div>
                             </SpotlightCard>
                         ))}
+                    </div>
+
+                    {/* SVC-06 NCR 7 Demos #6 — What if a buyer pays before a WhatsApp reminder goes out? */}
+                    <div
+                        id="svc06-cart-reminders-demo"
+                        className="mt-8 rounded-3xl border border-[#C8E6DA] bg-white p-6 sm:p-8 shadow-xs space-y-5"
+                    >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-1.5 max-w-2xl">
+                                <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                                    Illustrative example · Sample data only
+                                </span>
+                                <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                                    What if a buyer pays before a WhatsApp reminder goes out?
+                                </h3>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    Recheck the order and messaging consent just before sending. Cancel the reminder if payment is complete or consent has been withdrawn. Pause if the order status is unclear.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={resetCartDemo}
+                                className="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Reset
+                            </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                <span>Order state</span>
+                                <select
+                                    value={cartOrderState}
+                                    onChange={(e) => setCartOrderState(e.target.value as 'Unpaid' | 'Paid' | 'Unknown')}
+                                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    <option value="Unpaid">Unpaid</option>
+                                    <option value="Paid">Paid</option>
+                                    <option value="Unknown">Unknown</option>
+                                </select>
+                            </label>
+                            <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                <span>Messaging consent</span>
+                                <select
+                                    value={cartConsentState}
+                                    onChange={(e) => setCartConsentState(e.target.value as 'Active' | 'Withdrawn' | 'Unknown')}
+                                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    <option value="Active">Active</option>
+                                    <option value="Withdrawn">Withdrawn</option>
+                                    <option value="Unknown">Unknown</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <output aria-live="polite" className="block rounded-xl bg-[#103F35] text-white p-4 space-y-1">
+                            <strong className="block font-serif text-base sm:text-lg text-[#D8FD87]">
+                                {cartHeadline}
+                            </strong>
+                            <span className="text-xs sm:text-sm text-emerald-50/90">
+                                {cartOrderState} order · Consent {cartConsentState.toLowerCase()}. No WhatsApp message sent.
+                            </span>
+                        </output>
+
+                        <div>
+                            <Link
+                                to="/contact?service=ai-agents"
+                                state={{
+                                    smartEnquiryService: 'ai-agents',
+                                    smartEnquiryPrompt: 'What if a buyer pays before a WhatsApp reminder goes out?',
+                                }}
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                Review my WhatsApp workflow <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
+                        </div>
                     </div>
 
                     {/* Expandable Real Estate, Logistics & IT/SaaS Examples after all 6 industry cards */}
