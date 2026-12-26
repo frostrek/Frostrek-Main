@@ -27,6 +27,8 @@ RewriteRule ^ %1 [L,R=301]
 RewriteRule ^products/voice-ai/?$ https://www.frostrek.com/solutions/voice-ai [L,R=301]
 RewriteRule ^products/frostrek-manufacturing-os/?$ https://www.frostrek.com/solutions/manufacturing-intelligence [L,R=301]
 RewriteRule ^products/linkedin-automation/?$ https://www.frostrek.com/schedule-demo [L,R=301]
+RewriteRule ^blog/?$ https://www.frostrek.com/resources/blog [L,R=301]
+RewriteRule ^blog/(.+?)/?$ https://www.frostrek.com/resources/blog/$1 [L,R=301]
 
 # ── 3. SPA Routing & Prerender serving ────────────────────────────
 # Prevent Apache from automatically appending a trailing slash to directories

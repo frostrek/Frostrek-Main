@@ -21,10 +21,17 @@ export default function ServiceVisualCard({
     badgeLabel = 'Illustrative example · Sample data',
 }: ServiceVisualCardProps) {
     const [lightboxOpen, setLightboxOpen] = useState(false);
-    const openBtnRef = useRef<HTMLButtonElement>(null);
+    const [zoomFull, setZoomFull] = useState(false);
+    const triggerBtnRef = useRef<HTMLButtonElement | null>(null);
     const closeBtnRef = useRef<HTMLButtonElement>(null);
     const wasOpenRef = useRef(false);
     const headingId = useId();
+
+    const openLightboxFrom = (btn: HTMLButtonElement) => {
+        triggerBtnRef.current = btn;
+        setZoomFull(false);
+        setLightboxOpen(true);
+    };
 
     useEffect(() => {
         if (lightboxOpen) {
@@ -40,7 +47,8 @@ export default function ServiceVisualCard({
         }
         if (wasOpenRef.current) {
             wasOpenRef.current = false;
-            openBtnRef.current?.focus();
+            const target = triggerBtnRef.current;
+            window.requestAnimationFrame(() => target?.focus());
         }
         return undefined;
     }, [lightboxOpen]);
@@ -55,9 +63,8 @@ export default function ServiceVisualCard({
 
             <figure className="space-y-2.5">
                 <button
-                    ref={openBtnRef}
                     type="button"
-                    onClick={() => setLightboxOpen(true)}
+                    onClick={(e) => openLightboxFrom(e.currentTarget)}
                     aria-label={`Open full-size image: ${alt}`}
                     className="group relative block w-full overflow-hidden rounded-xl border border-gray-200 bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2 cursor-zoom-in"
                 >
@@ -77,7 +84,7 @@ export default function ServiceVisualCard({
                     <span>{caption}</span>
                     <button
                         type="button"
-                        onClick={() => setLightboxOpen(true)}
+                        onClick={(e) => openLightboxFrom(e.currentTarget)}
                         className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] rounded"
                     >
                         <Maximize2 className="w-3.5 h-3.5" />
@@ -110,12 +117,20 @@ export default function ServiceVisualCard({
                             <div id={headingId} className="text-sm sm:text-base font-bold text-[#1B4332]">
                                 {caption}
                             </div>
-                            <div className="flex items-center gap-2 shrink-0">
+                            <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                <button
+                                    type="button"
+                                    aria-pressed={zoomFull}
+                                    onClick={() => setZoomFull((z) => !z)}
+                                    className="px-3 py-1.5 rounded-lg border border-gray-300 bg-[#FAFCFB] text-xs font-semibold text-[#2D6A4F] hover:bg-[#E8F5EE] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    {zoomFull ? 'Fit to screen' : 'Zoom 100%'}
+                                </button>
                                 <a
                                     href={src}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="px-3 py-1.5 rounded-lg border border-gray-300 bg-[#FAFCFB] text-xs font-semibold text-[#2D6A4F] hover:bg-[#E8F5EE]"
+                                    className="px-3 py-1.5 rounded-lg border border-gray-300 bg-[#FAFCFB] text-xs font-semibold text-[#2D6A4F] hover:bg-[#E8F5EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
                                 >
                                     Open raw PNG ↗
                                 </a>
@@ -131,11 +146,15 @@ export default function ServiceVisualCard({
                                 </button>
                             </div>
                         </div>
-                        <div className="rounded-xl border border-gray-200 bg-[#FAFCFB] p-2 overflow-auto">
+                        <div className="rounded-xl border border-gray-200 bg-[#FAFCFB] p-2 overflow-auto touch-pinch-zoom">
                             <img
                                 src={src}
                                 alt={alt}
-                                className="w-full h-auto max-w-none sm:max-w-full object-contain mx-auto"
+                                className={
+                                    zoomFull
+                                        ? 'w-[960px] sm:w-[1400px] max-w-none h-auto block'
+                                        : 'w-full h-auto max-w-full object-contain mx-auto block'
+                                }
                             />
                         </div>
                     </div>

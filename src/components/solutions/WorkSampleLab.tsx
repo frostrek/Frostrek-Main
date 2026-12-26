@@ -37,8 +37,10 @@ export default function WorkSampleLab({ heading, intro, samples }: WorkSampleLab
     const [revealedSamples, setRevealedSamples] = useState<Record<string, boolean>>({});
     const [pythonRowsInput, setPythonRowsInput] = useState<string>('5000');
     const [lightboxSample, setLightboxSample] = useState<WorkSampleItem | null>(null);
+    const [zoomFull, setZoomFull] = useState(false);
     const closeBtnRef = useRef<HTMLButtonElement>(null);
     const openerBtnRef = useRef<HTMLButtonElement | null>(null);
+    const wasLightboxOpenRef = useRef(false);
 
     // Sync active sample with URL hash (#sample-1 .. #sample-6) without exposing answers
     useEffect(() => {
@@ -54,16 +56,23 @@ export default function WorkSampleLab({ heading, intro, samples }: WorkSampleLab
     }, [hash, samples]);
 
     useEffect(() => {
-        if (!lightboxSample) return;
-        closeBtnRef.current?.focus();
-        const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') {
-                setLightboxSample(null);
-                openerBtnRef.current?.focus();
-            }
-        };
-        window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
+        if (lightboxSample) {
+            wasLightboxOpenRef.current = true;
+            closeBtnRef.current?.focus();
+            const onKeyDown = (e: KeyboardEvent) => {
+                if (e.key === 'Escape') {
+                    setLightboxSample(null);
+                }
+            };
+            window.addEventListener('keydown', onKeyDown);
+            return () => window.removeEventListener('keydown', onKeyDown);
+        }
+        if (wasLightboxOpenRef.current) {
+            wasLightboxOpenRef.current = false;
+            const opener = openerBtnRef.current;
+            window.requestAnimationFrame(() => opener?.focus());
+        }
+        return undefined;
     }, [lightboxSample]);
 
     const handleSelectSample = (id: string) => {
@@ -321,6 +330,7 @@ export default function WorkSampleLab({ heading, intro, samples }: WorkSampleLab
                                             type="button"
                                             onClick={(e) => {
                                                 openerBtnRef.current = e.currentTarget;
+                                                setZoomFull(false);
                                                 setLightboxSample(sample);
                                             }}
                                             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#2D6A4F]/30 bg-[#F4FAF7] text-xs font-semibold text-[#2D6A4F] hover:bg-[#E8F5EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
@@ -342,39 +352,49 @@ export default function WorkSampleLab({ heading, intro, samples }: WorkSampleLab
                     role="dialog"
                     aria-modal="true"
                     aria-label={`${lightboxSample.title} full-size graphic`}
-                    className="fixed inset-0 z-[100] bg-black/75 p-4 flex items-center justify-center"
-                    onClick={() => {
-                        setLightboxSample(null);
-                        openerBtnRef.current?.focus();
-                    }}
+                    className="fixed inset-0 z-[100] bg-black/75 p-3 sm:p-4 flex items-center justify-center"
+                    onClick={() => setLightboxSample(null)}
                 >
                     <div
-                        className="relative max-w-4xl w-full bg-white rounded-2xl p-4 sm:p-6 space-y-3"
+                        className="relative max-w-4xl w-full max-h-[92vh] overflow-auto bg-white rounded-2xl p-4 sm:p-6 space-y-3"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="flex items-center justify-between gap-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="text-xs font-bold uppercase tracking-wider text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded">
                                 Synthetic example
                             </span>
-                            <button
-                                ref={closeBtnRef}
-                                type="button"
-                                onClick={() => {
-                                    setLightboxSample(null);
-                                    openerBtnRef.current?.focus();
-                                }}
-                                aria-label="Close full-size image"
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-gray-800 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
-                            >
-                                <X className="w-4 h-4" />
-                                Close
-                            </button>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                    type="button"
+                                    aria-pressed={zoomFull}
+                                    onClick={() => setZoomFull((z) => !z)}
+                                    className="px-3 py-1.5 rounded-lg border border-gray-300 bg-[#FAFCFB] text-xs font-semibold text-[#2D6A4F] hover:bg-[#E8F5EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    {zoomFull ? 'Fit to screen' : 'Zoom 100%'}
+                                </button>
+                                <button
+                                    ref={closeBtnRef}
+                                    type="button"
+                                    onClick={() => setLightboxSample(null)}
+                                    aria-label="Close full-size image"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-gray-800 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    <X className="w-4 h-4" />
+                                    Close
+                                </button>
+                            </div>
                         </div>
-                        <img
-                            src={`/${lightboxSample.imageBase}-1500.png`}
-                            alt={lightboxSample.imageAlt}
-                            className="w-full h-auto max-h-[75vh] object-contain rounded-xl border border-gray-200"
-                        />
+                        <div className="rounded-xl border border-gray-200 overflow-auto touch-pinch-zoom">
+                            <img
+                                src={`/${lightboxSample.imageBase}-1500.png`}
+                                alt={lightboxSample.imageAlt}
+                                className={
+                                    zoomFull
+                                        ? 'w-[960px] sm:w-[1400px] max-w-none h-auto block'
+                                        : 'w-full h-auto max-h-[75vh] object-contain block'
+                                }
+                            />
+                        </div>
                         <p className="text-xs sm:text-sm text-gray-600">{lightboxSample.imageAlt}</p>
                     </div>
                 </div>
