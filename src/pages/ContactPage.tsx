@@ -1,9 +1,17 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Send, Check, Loader2, ArrowRight, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import SEO from '../components/seo/SEO';
 import { trackEvent } from '../utils/analytics';
+import { getSessionAttribution } from '../utils/attribution';
+import { getStoredConsent } from '../utils/consent';
+import {
+    createClientRequestId,
+    hasLeadEventFired,
+    markLeadEventFired,
+    postJsonWithTimeout,
+} from '../utils/idempotentLead';
 import FlipText from '../components/ui/FlipText';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SmartEnquiryForm from '../components/common/SmartEnquiryForm';
@@ -16,6 +24,7 @@ import {
 
 interface ContactLocationState {
     smartEnquiryService?: SmartServiceId;
+    smartEnquiryPrompt?: string;
     websiteBrief?: WebsiteBriefPrefill;
     originPage?: string;
     originButton?: string;
@@ -321,6 +330,7 @@ const ContactPage = () => {
                         {resolvedSmartService ? (
                             <SmartEnquiryForm
                                 initialService={resolvedSmartService}
+                                initialPrompt={locationState?.smartEnquiryPrompt}
                                 initialWebsiteBrief={brief}
                                 originPage={locationState?.originPage}
                                 originButton={locationState?.originButton}
@@ -380,6 +390,7 @@ const ContactFormCard = ({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
     const [error, setError] = useState('');
+    const activeRequestIdRef = useRef<string>('');
 
     const validateForm = () => {
         if (!formData.firstName.trim()) {
@@ -428,9 +439,15 @@ const ContactFormCard = ({
 
         setIsSubmitting(true);
 
+        if (!activeRequestIdRef.current) {
+            activeRequestIdRef.current = createClientRequestId();
+        }
+        const requestId = activeRequestIdRef.current;
+
         try {
             const payload = {
                 ...formData,
+                requestId,
                 ...(isWebsiteDev
                     ? {
                         serviceContext: serviceParam,
@@ -449,26 +466,33 @@ const ContactFormCard = ({
                     : {}),
             };
 
-            const response = await fetch('/api/contact.php', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload),
-            });
+            const { ok, data } = await postJsonWithTimeout<{
+                success?: boolean;
+                error?: string;
+                requestId?: string;
+                deduplicated?: boolean;
+            }>('/api/contact.php', payload, 15000);
 
-            const data = await response.json();
-            if (!response.ok || !data.success) {
+            if (!ok || !data.success) {
                 throw new Error(data.error || 'Failed to send message.');
             }
 
             setIsSuccess(true);
 
-            // Push accurate generate_lead event to GTM
-            trackEvent('generate_lead', {
-                source: 'contact_page',
-                reach_type: formData.reachType
-            });
+            // Push at most one generate_lead event per requestId (including after timeout retries; PII excluded)
+            if (!hasLeadEventFired(requestId)) {
+                markLeadEventFired(requestId);
+                trackEvent('generate_lead', {
+                    source: 'contact_page',
+                    reach_type: formData.reachType,
+                    request_id: requestId,
+                    consent_state: getStoredConsent(),
+                    ...getSessionAttribution(),
+                });
+            }
+
+            // Reset requestId only after an accepted response so retries share the same ID
+            activeRequestIdRef.current = '';
             setFormData({
                 firstName: '',
                 lastName: '',
@@ -486,8 +510,12 @@ const ContactFormCard = ({
             setConsultingOption('');
             setTimeout(() => setIsSuccess(false), 5000);
         } catch (err) {
-            console.error('EmailJS Error:', err);
-            setError('Failed to send message. Please try again later.');
+            console.error('Contact submission error:', err);
+            if (err instanceof DOMException && err.name === 'AbortError') {
+                setError('The request timed out. You can safely click Send Message again to retry without duplicating your enquiry.');
+            } else {
+                setError('Failed to send message. Please try again.');
+            }
         } finally {
             setIsSubmitting(false);
         }

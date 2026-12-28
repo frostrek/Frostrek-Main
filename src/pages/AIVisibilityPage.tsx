@@ -32,6 +32,8 @@ import SpotlightCard from '../components/ui/SpotlightCard';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
 import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
+import { MigrationAuditDemo } from '../components/solutions/Stage3BatchOneDemos';
+import { CitationReviewDemo } from '../components/solutions/Stage4InternationalDemos';
 import { 
     PILLARS_OVERVIEW, 
     ALL_36_SERVICES, 
@@ -496,7 +498,7 @@ export default function AIVisibilityPage() {
                                 From site audit to implementation and monthly improvement
                             </h2>
                             <p className="text-xs sm:text-sm md:text-base text-gray-600 leading-relaxed font-normal">
-                                Based in Gurugram (Gurgaon), Frostrek AI helps businesses understand how customers discover them through Google Search, Google Maps and AI platforms such as ChatGPT, Gemini and Perplexity. We combine technical SEO, local search optimisation, AI visibility research and content improvements for Indian and international businesses.
+                                See which buyer questions bring up your business in Google and AI answers. Compare the pages being cited and decide where stronger evidence would help. Choose one buyer question. Record the answer, the sources it cites and the date. Check which claims your page can support, then decide what to clarify before the next review.
                             </p>
                         </div>
 
@@ -510,10 +512,10 @@ export default function AIVisibilityPage() {
                             {/* Order 4: Exact Approved Primary CTA */}
                             <a
                                 href="/audit"
-                                aria-label="Request a Free SEO & AI Visibility Audit"
+                                aria-label="Request an AI visibility audit"
                                 className="group relative w-full sm:w-auto flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[#2D6A4F] text-white rounded-full font-medium text-sm sm:text-base transition-all hover:bg-[#1B4332] shadow-[0_8px_25px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_35px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
                             >
-                                Request a Free SEO & AI Visibility Audit
+                                Request an AI visibility audit
                                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                             </a>
 
@@ -531,6 +533,9 @@ export default function AIVisibilityPage() {
                         <p className="hero-el text-[11px] sm:text-xs text-gray-500 mt-4 max-w-xl">
                             Preliminary review of discoverability and sampled AI prompts • Custom scope • Engagement terms agreed upfront
                         </p>
+
+                        {/* SVC-02 — Stage 4 Manual AI Citation Review Demo */}
+                        <CitationReviewDemo />
                     </div>
                 </div>
 
@@ -1653,6 +1658,9 @@ export default function AIVisibilityPage() {
                                 </div>
                             </div>
                         </div>
+
+                        {/* SVC-02 — Stage 3 Migration Audit Demo (end of Stage 2, before Stage 3) */}
+                        <MigrationAuditDemo />
 
                         {PROCESS_STAGES.slice(2).map((stg) => (
                             <div

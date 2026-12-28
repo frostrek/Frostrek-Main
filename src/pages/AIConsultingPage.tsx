@@ -29,6 +29,7 @@ import SpotlightCard from '../components/ui/SpotlightCard';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
 import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
+import { PilotReviewDemo } from '../components/solutions/Stage3BatchOneDemos';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -739,8 +740,8 @@ export default function AIConsultingPage() {
             itemType="https://schema.org/Service"
         >
             <SEO
-                title="AI Consulting Company in Gurgaon | AI Strategy & Implementation | Frostrek AI"
-                description="Looking for AI consultants in Gurgaon? Frostrek AI helps businesses assess AI opportunities, plan pilot projects and build an AI implementation roadmap."
+                title="AI Readiness Assessment & Consulting | Frostrek AI"
+                description="Decide which AI project to pilot first. Review data access, integration risks, human oversight and success criteria with Frostrek’s AI consultants."
                 path="/solutions/ai-consulting"
                 keywords="AI consulting, AI implementation roadmap, AI strategy for business, AI opportunity assessment, CRM ERP AI integration, Frostrek AI"
                 schema={[graphSchema, faqSchema]}
@@ -789,13 +790,7 @@ export default function AIConsultingPage() {
                         {/* Approved Public Intro Copy */}
                         <div className="text-sm sm:text-base md:text-lg text-gray-600 leading-relaxed mb-8 max-w-3xl space-y-4">
                             <p>
-                                Frostrek AI is an AI consulting company based in Gurugram (Gurgaon), India. We help businesses identify practical AI opportunities, assess data readiness, prioritise automation use cases and develop an implementation roadmap aligned with their existing systems and business goals.
-                            </p>
-                            <p className="text-xs sm:text-sm md:text-base text-gray-500">
-                                For international SMEs and mid-sized businesses, we offer a practical path from opportunity assessment and AI strategy to custom development, CRM or ERP integration, deployment and support. Enterprise teams can engage Frostrek for scoped AI programs and specialist engineering delivery.
-                            </p>
-                            <p className="text-xs sm:text-sm text-gray-500 italic">
-                                Whether you are exploring your first AI project or trying to connect an existing prototype with day-to-day operations, our consulting approach starts with the business problem—not a predetermined model or software platform.
+                                Which workflow should you test first? Frostrek AI helps your team compare potential use cases, check whether the right data is available and decide what a pilot needs to prove.
                             </p>
                         </div>
 
@@ -824,10 +819,10 @@ export default function AIConsultingPage() {
                         <div className="consulting-hero-el flex flex-col sm:flex-row gap-3.5 w-full sm:w-auto items-center justify-center">
                             <Link
                                 to="/contact?service=ai-consulting"
-                                aria-label="Discuss Your AI Project"
+                                aria-label="Discuss an AI readiness assessment"
                                 className="group relative w-full sm:w-auto flex items-center justify-center gap-2.5 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-base transition-all hover:bg-[#1B4332] shadow-[0_8px_25px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_35px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
                             >
-                                Discuss Your AI Project
+                                Discuss an AI readiness assessment
                                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                             </Link>
 
@@ -1019,7 +1014,7 @@ export default function AIConsultingPage() {
                             From AI Readiness to a Pilot Decision
                         </h2>
                         <p className="text-sm sm:text-base text-gray-600 leading-relaxed mb-6 max-w-3xl">
-                            We identify a business process to improve, review its data and systems, and agree what a useful result would look like. The roadmap records the proposed pilot, the access and people it needs, and how to assess the outcome before deciding whether to scale.
+                            What will you take away from an AI readiness assessment? A proposed pilot, the data and approvals it needs, and a clear test for whether to scale, revise or stop. For example, a support team could compare resolution time and escalation accuracy before and during a trial.
                         </p>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             {READINESS_TO_PILOT_STEPS.map((item, idx) => (
@@ -1181,6 +1176,17 @@ export default function AIConsultingPage() {
                                 {workshopOutcome.detail}
                             </span>
                         </output>
+
+                        <p className="text-xs sm:text-sm text-gray-700">
+                            See how an interactive self-assessment guides business teams through problem framing:{' '}
+                            <Link
+                                to="/solutions/website-development#ai-shield"
+                                className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] rounded"
+                            >
+                                Explore an interactive AI readiness assessment
+                            </Link>
+                            .
+                        </p>
 
                         <div>
                             <Link
@@ -2357,6 +2363,9 @@ export default function AIConsultingPage() {
                                     For an invoice pilot, compare staff minutes per approved invoice before and after the trial. Include time spent correcting mistakes. Ask the finance lead to check error rates before expanding the pilot.
                                 </p>
                             </div>
+
+                            {/* SVC-05 — Stage 3 AI Pilot Review Demo (below pilot measurement example, before next CTA) */}
+                            <PilotReviewDemo />
                         </div>
 
                         <div>

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Sparkles, MapPin, ExternalLink, Phone, Mail, ShieldCheck } from 'lucide-react';
 import { COMPANY_INFO } from '../../utils/constants';
+import { openConsentPreferences } from '../../utils/consent';
 import FlipText from '../ui/FlipText';
 
 const PRODUCTS_LINKS = [
@@ -394,7 +395,7 @@ const Footer = () => {
             </div>
 
             {/* Right: Legal Links */}
-            <div className="flex items-center justify-center md:justify-end gap-3 text-white md:w-1/3 font-medium">
+            <div className="flex flex-wrap items-center justify-center md:justify-end gap-3 text-white md:w-1/3 font-medium">
               <Link to="/privacy-policy" className="text-white hover:underline transition-all">
                 Privacy Policy
               </Link>
@@ -402,6 +403,14 @@ const Footer = () => {
               <Link to="/terms-and-conditions" className="text-white hover:underline transition-all">
                 Terms &amp; Conditions
               </Link>
+              <span className="text-white/40">|</span>
+              <button
+                type="button"
+                onClick={openConsentPreferences}
+                className="text-white hover:underline transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded"
+              >
+                Cookie Preferences
+              </button>
             </div>
 
           </div>

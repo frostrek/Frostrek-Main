@@ -11,6 +11,8 @@ import SpotlightCard from '../components/ui/SpotlightCard';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
 import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
+import { DeliveryDisputeDemo } from '../components/solutions/Stage3BatchOneDemos';
+import { ResolveCrmMatchDemo } from '../components/solutions/Stage4InternationalDemos';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -656,7 +658,7 @@ export default function AIAgentsPage() {
 
     // SVC-06 NCR 6A — How Should AI Work With Your Existing Helpdesk?
     const [helpdeskMatchMode, setHelpdeskMatchMode] = useState<'match' | 'unverified'>('match');
-    const [helpdeskStep, setHelpdeskStep] = useState<'message' | 'check' | 'update' | 'handoff'>('message');
+    const [helpdeskStep, setHelpdeskStep] = useState<'message' | 'check' | 'dispute' | 'update' | 'handoff'>('message');
 
     // SVC-06 NCR 5 Demo #5 — Who gets the next WhatsApp enquiry in Gurugram?
     const ROUTING_REPS = ['Asha', 'Dev', 'Ira'] as const;
@@ -1055,7 +1057,7 @@ export default function AIAgentsPage() {
                                 state={{ smartEnquiryService: 'ai-agents' }}
                                 className="group relative w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-lg transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] focus-visible:ring-offset-2"
                             >
-                                Build Your Agent
+                                Review my CRM workflow
                                 <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                             </Link>
                         </motion.div>
@@ -1194,6 +1196,18 @@ export default function AIAgentsPage() {
                             We agree what requests the agent can handle, which information it can use and when it should hand a request to a person. Before launch, we test representative requests, handoffs and integration failures against the agreed rules.
                         </p>
                     </div>
+
+                    <div className="max-w-3xl mx-auto mb-10 rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/75 p-5 sm:p-6 shadow-xs text-left space-y-2">
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-[#2D6A4F]">
+                            CRM Workflow Example
+                        </div>
+                        <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                            An AI agent can help qualify enquiries while leaving uncertain record changes to your account team. What happens if an incoming enquiry matches an existing customer but the company name differs? Show the possible match, hold the update and ask the account owner to confirm the right record.
+                        </p>
+                    </div>
+
+                    {/* SVC-06 — Stage 4 Interactive CRM Match Demo (before step 01) */}
+                    <ResolveCrmMatchDemo />
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
                         {WORKFLOW_FIT_STEPS.map((step, idx) => (
@@ -1373,8 +1387,18 @@ export default function AIAgentsPage() {
                             <li>Address change held for approval.</li>
                             <li>Support request recorded.</li>
                         </ul>
-                        <p className="text-xs text-gray-500 leading-relaxed">
+                        <p className="text-xs text-gray-500 leading-relaxed mb-3">
                             This example illustrates a possible implementation. Actual integrations, permissions and escalation rules depend on the agreed business requirements.
+                        </p>
+                        <p className="text-xs sm:text-sm text-gray-700">
+                            Follow a multi-channel support enquiry from greeting to booking:{' '}
+                            <Link
+                                to="/solutions/website-development#tosmi-ai"
+                                className="font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] rounded"
+                            >
+                                See conversational AI in action
+                            </Link>
+                            .
                         </p>
                     </div>
 
@@ -1890,6 +1914,7 @@ export default function AIAgentsPage() {
                                 [
                                     { id: 'message', label: 'Customer Message' },
                                     { id: 'check', label: 'Existing Ticket Check' },
+                                    { id: 'dispute', label: 'Delivery Dispute' },
                                     { id: 'update', label: 'Update' },
                                     { id: 'handoff', label: 'Human Handoff' },
                                 ] as const
@@ -1917,25 +1942,29 @@ export default function AIAgentsPage() {
                             })}
                         </div>
 
-                        <div aria-live="polite" className="rounded-2xl bg-white border border-gray-200 p-4 sm:p-5 space-y-1.5">
-                            <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
-                                {helpdeskStep === 'message' && 'Customer Message'}
-                                {helpdeskStep === 'check' &&
-                                    (helpdeskMatchMode === 'match' ? 'Existing Ticket Check' : 'No confirmed match')}
-                                {helpdeskStep === 'update' && 'Update'}
-                                {helpdeskStep === 'handoff' && 'Human Handoff'}
+                        {helpdeskStep === 'dispute' ? (
+                            <DeliveryDisputeDemo />
+                        ) : (
+                            <div aria-live="polite" className="rounded-2xl bg-white border border-gray-200 p-4 sm:p-5 space-y-1.5">
+                                <div className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
+                                    {helpdeskStep === 'message' && 'Customer Message'}
+                                    {helpdeskStep === 'check' &&
+                                        (helpdeskMatchMode === 'match' ? 'Existing Ticket Check' : 'No confirmed match')}
+                                    {helpdeskStep === 'update' && 'Update'}
+                                    {helpdeskStep === 'handoff' && 'Human Handoff'}
+                                </div>
+                                <p className="text-sm text-gray-800 leading-relaxed">
+                                    {helpdeskStep === 'message' && 'Any update on my replacement?'}
+                                    {helpdeskStep === 'check' &&
+                                        (helpdeskMatchMode === 'match'
+                                            ? 'After identity verification, one open ticket matches order DEMO-17.'
+                                            : 'Ask for verification before linking or updating a record.')}
+                                    {helpdeskStep === 'update' && 'Append the request to ticket T-042. No new ticket needed.'}
+                                    {helpdeskStep === 'handoff' &&
+                                        'Delivery date unavailable. Send the ticket history to a support specialist.'}
+                                </p>
                             </div>
-                            <p className="text-sm text-gray-800 leading-relaxed">
-                                {helpdeskStep === 'message' && 'Any update on my replacement?'}
-                                {helpdeskStep === 'check' &&
-                                    (helpdeskMatchMode === 'match'
-                                        ? 'After identity verification, one open ticket matches order DEMO-17.'
-                                        : 'Ask for verification before linking or updating a record.')}
-                                {helpdeskStep === 'update' && 'Append the request to ticket T-042. No new ticket needed.'}
-                                {helpdeskStep === 'handoff' &&
-                                    'Delivery date unavailable. Send the ticket history to a support specialist.'}
-                            </p>
-                        </div>
+                        )}
                     </div>
 
                     {/* SVC-06 22 Dec 2A — How Can AI Agents Qualify Leads and Update Your CRM? */}

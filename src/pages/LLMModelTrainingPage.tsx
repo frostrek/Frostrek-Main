@@ -10,6 +10,7 @@ import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
 import WorkSampleLab, { type WorkSampleItem } from '../components/solutions/WorkSampleLab';
 import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
+import { ProcurementAnnotationDemo } from '../components/solutions/Stage3BatchTwoDemos';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -296,8 +297,8 @@ const LLMModelTrainingPage = () => {
     return (
         <div className="relative min-h-screen bg-white text-[#2D6A4F] font-body">
             <SEO
-                title="LLM Training Data & RLHF Services in India | Frostrek AI"
-                description="Explore LLM training and post-training services in India, including supervised fine-tuning data, RLHF, human feedback and domain-specific annotation."
+                title="LLM Training Data & Annotation Services | Frostrek AI"
+                description="Plan a labelled training dataset with clear examples, reviewer guidance and quality checks. Scope a pilot batch before increasing annotation volume."
                 keywords="custom LLM fine-tuning, enterprise RLHF alignment, supervised fine-tuning data, RAG implementation, model red-teaming, LoRA QLoRA training, open-source LLM deployment, domain-specific AI"
                 path="/solutions/llm-model-training"
                 schema={[
@@ -398,7 +399,7 @@ const LLMModelTrainingPage = () => {
                             className="text-base md:text-lg mb-5 max-w-3xl mx-auto leading-relaxed text-gray-600 font-medium"
                             itemProp="description"
                         >
-                            Frostrek AI prepares supervised fine-tuning data and human preference comparisons for domain-specific AI tasks. We agree the task examples, expected responses and review criteria with your team. Where model fine-tuning is included, we scope the model, access requirements, evaluation and handover before the training run.
+                            Frostrek AI prepares labelled examples and preference data for teams training or fine-tuning language models. Start with a small batch to check how consistently reviewers apply your instructions.
                         </p>
                         <p className="text-sm md:text-base mb-10 max-w-3xl mx-auto leading-relaxed text-gray-600">
                             Based in Gurugram (Gurgaon), India, Frostrek AI provides managed training data and human feedback services for AI companies, research teams and enterprise technology providers. Our teams support English and Hindi projects across data annotation, response comparison and domain-specific evaluation.
@@ -417,7 +418,7 @@ const LLMModelTrainingPage = () => {
                                 id="llm-hero-cta-primary"
                                 className="group relative w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-lg transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
                             >
-                                Discuss Your LLM Training Project
+                                Discuss an annotation pilot
                                 <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                             </Link>
                         </motion.div>
@@ -527,7 +528,7 @@ const LLMModelTrainingPage = () => {
                         </SplitTextReveal>
                         <div className="mt-4">
                             <p className="max-w-3xl mx-auto text-base sm:text-lg text-gray-600 leading-relaxed">
-                                Frostrek prepares training data for supervised fine-tuning and human preference evaluation. For supervised fine-tuning, we create task examples and expected responses using agreed instructions and quality criteria. For preference data, reviewers compare two responses against an agreed rubric and record which response better meets the criteria and why. If your project includes model fine-tuning, we agree on the model, access requirements, evaluation criteria, and handover deliverables before scoping the training run.
+                                For supervised fine-tuning, we pair each task with an expected response. For preference data, reviewers compare two answers and explain their choice. We resolve unclear labels against a reference batch and update the guidelines before scaling. If you also need model fine-tuning, we agree on model access, evaluation criteria and handover requirements before the run.
                             </p>
                         </div>
                     </div>
@@ -1153,6 +1154,9 @@ const LLMModelTrainingPage = () => {
                             Our Gurugram operation includes 200 full-time AI trainers and workspace capacity for 200 people. Project allocation depends on reviewer qualifications and availability.
                         </p>
                     </div>
+
+                    {/* SVC-04 — Stage 3 Procurement Email Annotation Demo (immediately after Document Annotation for OCR, audio stays on hold) */}
+                    <ProcurementAnnotationDemo />
 
                     {/* SVC-04 21 Dec 2A — Reviewer Calibration Before Scaling */}
                     <div className="border-t border-gray-200 pt-12 max-w-4xl mx-auto">

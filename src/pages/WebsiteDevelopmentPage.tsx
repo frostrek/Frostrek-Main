@@ -15,14 +15,15 @@ import {
     Sliders,
     ShoppingBag,
     Compass,
-    Globe,
-    ShieldCheck,
     Layers,
 } from 'lucide-react';
 import SpotlightCard from '../components/ui/SpotlightCard';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
 import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
+import ProjectExamplesShowcase from '../components/solutions/ProjectExamplesShowcase';
+import { CmsApprovalDemo } from '../components/solutions/Stage3BatchTwoDemos';
+import { B2BJourneyDemo } from '../components/solutions/Stage4InternationalDemos';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -964,7 +965,7 @@ const WebsiteDevelopmentPage = () => {
                                 id="webdev-hero-cta-primary"
                                 className="group relative w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-base sm:text-lg transition-all hover:bg-[#1B4332] shadow-[0_10px_30px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_40px_rgba(45,106,79,0.3)] hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
                             >
-                                Discuss Your Website Project
+                                Discuss a B2B redesign
                                 <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                             </Link>
                         </motion.div>
@@ -1103,6 +1104,17 @@ const WebsiteDevelopmentPage = () => {
                                     </p>
                                     {item.title === 'Business and Corporate Websites' && (
                                         <div className="mt-4 pt-4 border-t border-[#BBF7D0]/80 space-y-3">
+                                            <p className="text-xs text-gray-700 leading-relaxed">
+                                                Planning a B2B website redesign? Help buyers move from a service page to a relevant project example and a clear request for a proposal. For example, a distributor comparing suppliers may need to see the products you support, a relevant implementation and the information required for a quote. Put those details together before asking for an enquiry.
+                                            </p>
+                                            <div>
+                                                <Link
+                                                    to="/solutions/website-development#synnect"
+                                                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] rounded"
+                                                >
+                                                    Explore our financial services website project <ArrowRight className="w-3.5 h-3.5" />
+                                                </Link>
+                                            </div>
                                             <button
                                                 type="button"
                                                 aria-expanded={realEstateOpen}
@@ -1142,6 +1154,11 @@ const WebsiteDevelopmentPage = () => {
                                     )}
                                 </div>
                             </SpotlightCard>
+                            {item.title === 'Business and Corporate Websites' && (
+                                <div className="md:col-span-2">
+                                    <B2BJourneyDemo />
+                                </div>
+                            )}
                             {item.title === 'Shopify Store Design & Customization' && (
                                 <div
                                     aria-label="What could be slowing down your Shopify store?"
@@ -1628,6 +1645,9 @@ const WebsiteDevelopmentPage = () => {
                             </p>
                         </div>
 
+                        {/* SVC-01 — Stage 3 CMS Approval Demo (after opening paragraph, before existing examples) */}
+                        <CmsApprovalDemo />
+
                         {/* SVC-01 1A — How Much Does Website Development Cost in Gurgaon? */}
                         <div className="rounded-2xl bg-white border border-[#C8E6DA] p-6 sm:p-8 mb-8 space-y-4">
                             <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
@@ -1653,6 +1673,12 @@ const WebsiteDevelopmentPage = () => {
 
                         <Link
                             to="/contact?service=website-development"
+                            state={{
+                                smartEnquiryService: 'website-development',
+                                smartEnquiryPrompt: 'Who can edit, approve and publish your content?',
+                                originPage: '/solutions/website-development',
+                                originButton: 'Discuss Your Website Project',
+                            }}
                             className="group inline-flex items-center gap-2.5 px-7 py-3.5 bg-[#2D6A4F] text-white rounded-full font-medium text-sm sm:text-base transition-all hover:bg-[#1B4332] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
                         >
                             Discuss Your Website Project
@@ -2901,130 +2927,8 @@ const WebsiteDevelopmentPage = () => {
                             </div>
                         </div>
 
-                        {/* ─── 2. Tosmi Project Reference ─── */}
-                        <div className="project-card grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                            {/* Left Side: Text Content */}
-                            <div className="lg:col-span-5 flex flex-col justify-center text-left">
-                                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#E8F5EE] border border-[#2D6A4F]/10 text-[#2D6A4F] text-xs font-bold uppercase tracking-widest w-fit mb-4">
-                                    <Sparkles className="w-3.5 h-3.5" />
-                                    AI Product Website Design
-                                </div>
-                                <h3 className="font-serif text-2xl sm:text-3xl text-[#2D6A4F] font-semibold leading-snug tracking-tight mb-4">
-                                    Tosmi — AI Product Website with 3D-Inspired Design
-                                </h3>
-                                <p className="text-sm sm:text-base text-gray-500 leading-relaxed mb-6">
-                                    A website for Tosmi's ecommerce AI agent, using layered visuals and motion to create a sense of depth and explain how the product works.
-                                </p>
-                                <div className="flex flex-wrap items-center gap-3">
-                                    <a
-                                        href="https://tosmi.ai/"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        id="project-tosmi-external-site"
-                                        className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-medium whitespace-nowrap hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
-                                    >
-                                        Visit the Tosmi website
-                                        <ExternalLink className="w-4 h-4" />
-                                    </a>
-                                </div>
-                            </div>
-
-                            {/* Right Side: Image Showcase */}
-                            <div className="lg:col-span-7 relative w-full mt-6 lg:mt-0">
-                                <div className="relative overflow-hidden group rounded-2xl lg:rounded-[2rem]">
-                                    <img
-                                        src="/tosmi-screenshot.jpg"
-                                        alt="Tosmi — AI product website with 3D-inspired design and layered visuals."
-                                        className="w-full h-auto rounded-2xl lg:rounded-[2rem] transition-transform duration-700 ease-out group-hover:scale-[1.02] shadow-[0_20px_50px_rgba(45,106,79,0.06)]"
-                                        loading="lazy"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* ─── 2. AI Shield Website Sample ─── */}
-                        <div className="project-card grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                            {/* Left Side: Text Content */}
-                            <div className="lg:col-span-5 flex flex-col justify-center text-left">
-                                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#E8F5EE] border border-[#2D6A4F]/10 text-[#2D6A4F] text-xs font-bold uppercase tracking-widest w-fit mb-4">
-                                    <ShieldCheck className="w-3.5 h-3.5" />
-                                    AI Security & Platform Showcase
-                                </div>
-                                <h3 className="font-serif text-2xl sm:text-3xl text-[#2D6A4F] font-semibold leading-snug tracking-tight mb-4">
-                                    AI Shield
-                                </h3>
-                                <p className="text-sm sm:text-base text-gray-500 leading-relaxed mb-6">
-                                    A clean, high-performance product portal communicating AI governance, runtime security, and platform primitives directly to enterprise buyers.
-                                </p>
-
-                                <div className="flex flex-wrap items-center gap-3">
-                                    <a
-                                        href="https://www.aishieldos.com/"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        id="project-aishield-external-site"
-                                        className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-medium whitespace-nowrap hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
-                                    >
-                                        Visit the AI Shield website
-                                        <ExternalLink className="w-4 h-4" />
-                                    </a>
-                                </div>
-                            </div>
-
-                            {/* Right Side: Image Showcase */}
-                            <div className="lg:col-span-7 relative w-full mt-6 lg:mt-0">
-                                <div className="relative overflow-hidden group rounded-2xl lg:rounded-[2rem]">
-                                    <img
-                                        src="/ai-shield-screenshot.jpg"
-                                        alt="AI Shield platform website homepage and operational transformation interface."
-                                        className="w-full h-auto rounded-2xl lg:rounded-[2rem] transition-transform duration-700 ease-out group-hover:scale-[1.02] shadow-[0_20px_50px_rgba(45,106,79,0.06)]"
-                                        loading="lazy"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* ─── 3. Synnect Global Website Sample ─── */}
-                        <div className="project-card grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                            {/* Left Side: Text Content */}
-                            <div className="lg:col-span-5 flex flex-col justify-center text-left">
-                                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#E8F5EE] border border-[#2D6A4F]/10 text-[#2D6A4F] text-xs font-bold uppercase tracking-widest w-fit mb-4">
-                                    <Globe className="w-3.5 h-3.5" />
-                                    Global Corporate Presence
-                                </div>
-                                <h3 className="font-serif text-2xl sm:text-3xl text-[#2D6A4F] font-semibold leading-snug tracking-tight mb-4">
-                                    Synnect
-                                </h3>
-                                <p className="text-sm sm:text-base text-gray-500 leading-relaxed mb-6">
-                                    A multi-regional corporate web presence engineered for global trade partners, cross-border corporate services, and direct client inquiries. The site features a playful and minimal theme with custom hand-drawn visuals, built with React and Tailwind CSS for an approachable, high-performance experience.
-                                </p>
-
-                                <div className="flex flex-wrap items-center gap-3">
-                                    <a
-                                        href="https://synnectglobal.com/"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        id="project-synnect-external-site"
-                                        className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-medium whitespace-nowrap hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus:ring-2 focus:ring-[#2D6A4F] focus:ring-offset-2"
-                                    >
-                                        Visit the Synnect website
-                                        <ExternalLink className="w-4 h-4" />
-                                    </a>
-                                </div>
-                            </div>
-
-                            {/* Right Side: Image Showcase */}
-                            <div className="lg:col-span-7 relative w-full mt-6 lg:mt-0">
-                                <div className="relative overflow-hidden group rounded-2xl lg:rounded-[2rem]">
-                                    <img
-                                        src="/synnect-global-screenshot.jpg"
-                                        alt="Synnect Global Partners website homepage and cross-border services interface."
-                                        className="w-full h-auto rounded-2xl lg:rounded-[2rem] transition-transform duration-700 ease-out group-hover:scale-[1.02] shadow-[0_20px_50px_rgba(45,106,79,0.06)]"
-                                        loading="lazy"
-                                    />
-                                </div>
-                            </div>
-                        </div>
+                        {/* ─── 2. Upgraded Project Examples (TOSMI AI, AI Shield, Synnect) ─── */}
+                        <ProjectExamplesShowcase />
                     </div>
                 </div>
             </section>

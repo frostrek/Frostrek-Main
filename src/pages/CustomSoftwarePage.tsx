@@ -28,6 +28,8 @@ import SpotlightCard from '../components/ui/SpotlightCard';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
 import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
+import { BatchExpiryDemo } from '../components/solutions/Stage3BatchTwoDemos';
+import { InventoryReconciliationDemo } from '../components/solutions/Stage4InternationalDemos';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -677,10 +679,10 @@ export default function CustomSoftwarePage() {
                             <Link
                                 to="/contact?service=custom-software-ai-integration"
                                 state={{ smartEnquiryService: 'custom-software' }}
-                                aria-label="Discuss Your Project"
+                                aria-label="Map my inventory workflow"
                                 className="group relative w-full sm:w-auto flex items-center justify-center gap-2.5 px-8 py-4 bg-[#2D6A4F] text-white rounded-full font-medium text-base transition-all hover:bg-[#1B4332] shadow-[0_8px_25px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_35px_rgba(45,106,79,0.3)] hover:-translate-y-0.5"
                             >
-                                Discuss Your Project
+                                Map my inventory workflow
                                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                             </Link>
 
@@ -742,6 +744,16 @@ export default function CustomSoftwarePage() {
                                         <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
                                             {item.desc}
                                         </p>
+                                        {item.title === 'CRM and ERP integration and workflow automation' && (
+                                            <div className="mt-4 pt-3 border-t border-black/10 space-y-1.5">
+                                                <div className="text-[11px] font-bold uppercase tracking-wider text-[#2D6A4F]">
+                                                    Inventory Reconciliation Example
+                                                </div>
+                                                <p className="text-xs text-gray-700 leading-relaxed">
+                                                    When warehouse and ERP records disagree, your team needs a way to investigate the difference before changing stock levels. For example, if the warehouse counts 48 units and the ERP shows 52, flag the four-unit difference. Check pending transfers, assign a reviewer and record the decision before updating stock.
+                                                </p>
+                                            </div>
+                                        )}
                                         {item.title === 'Custom web applications and business portals' && (
                                             <div className="mt-4 pt-3 border-t border-black/10 space-y-3">
                                                 <button
@@ -761,6 +773,8 @@ export default function CustomSoftwarePage() {
                                 </SpotlightCard>
 
                                 {item.title === 'CRM and ERP integration and workflow automation' && (
+                                    <>
+                                    <InventoryReconciliationDemo />
                                     <div
                                         aria-label="Modernise Your Existing Business Software"
                                         className="md:col-span-2 lg:col-span-3 rounded-3xl border border-[#FFEDD5] bg-[#FFF7ED]/55 p-6 sm:p-8 shadow-xs space-y-5"
@@ -850,6 +864,7 @@ export default function CustomSoftwarePage() {
                                             </div>
                                         </div>
                                     </div>
+                                    </>
                                 )}
                                 </Fragment>
                             );
@@ -2035,12 +2050,17 @@ export default function CustomSoftwarePage() {
                                     </div>
                                 </div>
 
+                                {/* SVC-03 — Stage 3 Batch Expiry Demo (after stock reconciliation, before CTA) */}
+                                <BatchExpiryDemo />
+
                                 <div>
                                     <Link
                                         to="/contact?service=custom-software-ai-integration"
                                         state={{
                                             smartEnquiryService: 'custom-software',
-                                            smartEnquiryPrompt: 'Inventory Reconciliation',
+                                            smartEnquiryPrompt: 'What makes a batch eligible for dispatch at your warehouse?',
+                                            originPage: '/solutions/custom-software-ai-integration',
+                                            originButton: 'Discuss Your Inventory Software',
                                         }}
                                         className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
                                     >

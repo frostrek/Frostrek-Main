@@ -571,6 +571,8 @@ Our rapid onboarding protocol includes:
 - Calibration exercises where new annotators must match expert labels within 5% accuracy
 - Graduated complexity - new annotators start with simple tasks and progress to edge cases
 
+Explore our [LLM training data and annotation services](/solutions/llm-model-training) to see how a reference batch can help reviewers apply the same rules as the team grows.
+
 **3. Continuous Performance Monitoring**
 We track individual annotator accuracy daily, not weekly. Any annotator dropping below threshold gets immediate coaching, not a quarterly review.
 

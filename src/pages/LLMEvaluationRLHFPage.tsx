@@ -25,6 +25,7 @@ import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
 import WorkSampleLab, { type WorkSampleItem } from '../components/solutions/WorkSampleLab';
 import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
+import { SessionResetCheckDemo } from '../components/solutions/Stage3BatchTwoDemos';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -228,7 +229,7 @@ const QA_PIPELINE = [
 const RUBRIC_DIMENSIONS = [
     {
         dimension: 'Source Truth Grounding',
-        focus: 'Validating assertions in isolation against enterprise documents to eliminate ungrounded hallucinations.',
+        focus: 'Validating assertions in isolation against enterprise documents to identify and reduce ungrounded hallucinations.',
         target: 'Claim Isolation & Truth',
         icon: Shield,
         iconBg: 'bg-[#F0F9FF]',
@@ -552,8 +553,8 @@ const LLMEvaluationRLHFPage = () => {
     const [selectedReturnAnswer, setSelectedReturnAnswer] = useState<'A' | 'B' | 'C' | null>(null);
     const [showReturnExplanation, setShowReturnExplanation] = useState<boolean>(false);
 
-    // SVC-07 NCR buyer demo 5A — Would you release the revised answer?
-    const [evalReviewTab, setEvalReviewTab] = useState<'syn001' | 'release'>('syn001');
+    // SVC-07 NCR buyer demo 5A — Would you release the revised answer? + Stage 3 Session reset tab
+    const [evalReviewTab, setEvalReviewTab] = useState<'syn001' | 'release' | 'reset'>('syn001');
     const [releaseReplyChoice, setReleaseReplyChoice] = useState<'A' | 'B'>('A');
     const [releaseDecision, setReleaseDecision] = useState<'' | 'accept' | 'hold'>('');
     const handleReleaseReplySwitch = (nextReply: 'A' | 'B') => {
@@ -809,8 +810,8 @@ const LLMEvaluationRLHFPage = () => {
     return (
         <div className="relative min-h-screen bg-[#ffffff] text-[#2D6A4F] font-body selection:bg-[#E8F5EE]">
             <SEO
-                title="Enterprise LLM Evaluation & AI Data QA | Frostrek AI"
-                description="Human LLM evaluation and RLHF services in India. Review AI responses, compare answers and identify errors before preparing training datasets with Frostrek AI."
+                title="Human LLM Evaluation & RLHF Services | Frostrek AI"
+                description="Compare model responses against a support policy. See how human reviewers score accuracy, explain preferences and flag answers for correction."
                 keywords="LLM evaluation services, RLHF preference data, SFT data curation, Golden Response, Source Truth verification, AI data QA, model rubrics"
                 path="/solutions/llm-evaluation-rlhf"
                 schema={[serviceSchema, breadcrumbSchema, faqSchema]}
@@ -848,7 +849,7 @@ const LLMEvaluationRLHFPage = () => {
 
                             {/* Rich, authoritative answer-first explanation */}
                             <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl mb-4 font-medium">
-                                Frostrek AI provides human-led LLM evaluation, RLHF preference ranking and supervised fine-tuning data support. Our reviewers assess model responses against agreed source material and evaluation criteria to identify factual errors, unsupported claims and instruction-following failures before deployment.
+                                Frostrek AI helps teams evaluate model responses against their policies and reference material. Human reviewers score each answer, explain their preference and flag unsupported claims for correction.
                             </p>
                             <p className="text-sm sm:text-base text-gray-600 leading-relaxed max-w-2xl mb-8">
                                 Based in Gurugram (Gurgaon), India, Frostrek AI provides human-led LLM evaluation and preference data services for AI companies and enterprise teams. We support English and Hindi evaluation projects, including response comparison, factual accuracy checks and instruction-following assessment.
@@ -862,7 +863,7 @@ const LLMEvaluationRLHFPage = () => {
                                     id="eval-hero-cta-primary"
                                     className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[#2D6A4F] text-white rounded-full font-medium text-base transition-all hover:bg-[#1B4332] shadow-[0_8px_25px_rgba(45,106,79,0.2)] hover:shadow-[0_10px_35px_rgba(45,106,79,0.3)] hover:-translate-y-0.5"
                                 >
-                                    Discuss Your Evaluation Project
+                                    Scope a human evaluation pilot
                                     <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                                 </Link>
 
@@ -1547,7 +1548,7 @@ const LLMEvaluationRLHFPage = () => {
                             See how an evaluation review can work
                         </SplitTextReveal>
                         <p className="max-w-2xl mx-auto text-base sm:text-lg text-gray-500 mt-4 leading-relaxed">
-                            A clear look at how annotators score pairwise completions against negative constraints, followed by the exact QA record fields retained for traceability.
+                            Which reply follows the returns policy? Compare both answers with the same rule. Check whether the item was opened, whether it was defective and when the customer requested a return. Then review the score and the reason one answer was preferred.
                         </p>
 
                         <div className="mt-6 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Evaluation review examples">
@@ -1577,10 +1578,26 @@ const LLMEvaluationRLHFPage = () => {
                             >
                                 Release Check · Would you release the revised answer?
                             </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                id="tab-svc07-session-reset"
+                                aria-selected={evalReviewTab === 'reset'}
+                                onClick={() => setEvalReviewTab('reset')}
+                                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                    evalReviewTab === 'reset'
+                                        ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                        : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                                }`}
+                            >
+                                Session reset · Does your chatbot remember on reset?
+                            </button>
                         </div>
                     </div>
 
-                    {evalReviewTab === 'release' ? (
+                    {evalReviewTab === 'reset' ? (
+                        <SessionResetCheckDemo />
+                    ) : evalReviewTab === 'release' ? (
                         <div className="rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/65 p-6 sm:p-10 shadow-xs space-y-6">
                             <div className="flex flex-wrap items-start justify-between gap-3">
                                 <div className="space-y-2 max-w-3xl">

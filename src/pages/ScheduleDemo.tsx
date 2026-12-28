@@ -2,6 +2,8 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarIcon, Clock, MapPin, ArrowRight, Sparkles, RefreshCw, type LucideIcon } from 'lucide-react';
 import { trackEvent } from '../utils/analytics';
+import { getSessionAttribution } from '../utils/attribution';
+import { getStoredConsent } from '../utils/consent';
 import SEO from '../components/seo/SEO';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
 import { EXTERNAL_LINKS } from '../utils/constants';
@@ -169,9 +171,14 @@ const ScheduleDemo = () => {
                 markReady();
             }
 
-            // Track successful demo scheduled conversion
+            // Track successful demo scheduled conversion (preserve session attribution & consent state, no PII)
             if (eventName === 'calendly.event_scheduled') {
-                trackEvent('demo_booking_confirmed', { source: 'calendly_inline', event_type: 'demo_call' });
+                trackEvent('demo_booking_confirmed', {
+                    source: 'calendly_inline',
+                    event_type: 'demo_call',
+                    consent_state: getStoredConsent(),
+                    ...getSessionAttribution(),
+                });
             }
         };
         messageListenerRef.current = onMessage;

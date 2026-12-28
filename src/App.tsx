@@ -1,6 +1,8 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
+import { captureSessionAttribution } from './utils/attribution';
+const ConsentBanner = lazy(() => import('./components/common/ConsentBanner'));
 const Header = lazy(() => import('./components/layout/Header'));
 const Footer = lazy(() => import('./components/layout/Footer'));
 const SmoothScrollProvider = lazy(() => import('./components/providers/SmoothScrollProvider'));
@@ -59,6 +61,14 @@ const LegacyBlogRedirect = () => {
   return <Navigate to={`/resources/blog/${slug}${search}${hash}`} replace />;
 };
 
+const AttributionTracker = () => {
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    captureSessionAttribution(search, pathname);
+  }, [pathname, search]);
+  return null;
+};
+
 function App() {
   return (
     <Router>
@@ -73,6 +83,7 @@ function App() {
           <main className="flex-grow">
             <ErrorBoundary>
               <Suspense fallback={<PageLoader />}>
+                <AttributionTracker />
                 <ScrollToTop />
                 <Routes>
                   <Route path="/" element={<Home />} />
@@ -119,6 +130,7 @@ function App() {
           </main>
           <Suspense fallback={null}>
             <Footer />
+            <ConsentBanner />
             <FrostyWidget />
           </Suspense>
         </div>

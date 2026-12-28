@@ -10,6 +10,7 @@ import {
 
 export interface SmartEnquiryFormProps {
     initialService?: SmartServiceId;
+    initialPrompt?: string;
     initialAuditReviewType?: 'Shopify store' | 'General website';
     initialWebsiteBrief?: WebsiteBriefPrefill;
     originPage?: string;
@@ -27,6 +28,7 @@ const BRIEF_WEBSITE_TYPE_MAP: Record<string, string> = {
 
 export default function SmartEnquiryForm({
     initialService = 'website-development',
+    initialPrompt,
     initialAuditReviewType,
     initialWebsiteBrief,
     originPage,
@@ -137,9 +139,23 @@ export default function SmartEnquiryForm({
 
     const showHostBriefFields =
         activeServiceId === 'website-development' && Boolean(initialWebsiteBrief);
+    const showHostPromptField =
+        Boolean(initialPrompt?.trim()) && activeServiceId === canonicalService;
 
     return (
         <div className="space-y-4">
+            {showHostPromptField && initialPrompt && (
+                <div
+                    aria-label="Selected topic prompt"
+                    className="rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/80 p-4 sm:p-5 text-xs sm:text-sm space-y-1"
+                >
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#2D6A4F]">
+                        Enquiry Focus (Optional Question)
+                    </div>
+                    <div className="font-medium text-gray-800">{initialPrompt}</div>
+                </div>
+            )}
+
             {showHostBriefFields && initialWebsiteBrief && (
                 <div
                     aria-label="Website project brief details"

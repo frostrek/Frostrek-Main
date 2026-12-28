@@ -7,6 +7,7 @@ import SpotlightCard from '../components/ui/SpotlightCard';
 const OurProductsSection = lazy(() => import('../components/home/OurProductsSection'));
 const AISolutionsShowcase = lazy(() => import('../components/home/AISolutionsShowcase'));
 const WhatWeDoSection = lazy(() => import('../components/home/WhatWeDoSection'));
+const FeaturedCaseStudiesSection = lazy(() => import('../components/home/FeaturedCaseStudiesSection'));
 const ImpactComparison = lazy(() => import('../components/home/ImpactComparison'));
 const TestimonialsSection = lazy(() => import('../components/home/TestimonialsSection'));
 const FeaturesSection = lazy(() => import('../components/home/FeaturesSection'));
@@ -327,6 +328,9 @@ const Home = () => {
 
         {/* 3. What We Do */}
         <WhatWeDoSection />
+
+        {/* 3.5. Real Projects. Real Business Challenges. (WEB-03) */}
+        <FeaturedCaseStudiesSection />
 
         {/* 4. What our customers says (Testimonials) */}
         <TestimonialsSection />

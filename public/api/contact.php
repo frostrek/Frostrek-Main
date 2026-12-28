@@ -13,7 +13,7 @@
 // Handle CORS for local testing & development if needed
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type");
+header("Access-Control-Allow-Headers: Content-Type, X-Idempotency-Key");
 header("Content-Type: application/json; charset=UTF-8");
 
 // Handle preflight OPTIONS request
@@ -314,6 +314,41 @@ HTML;
 HTML;
 }
 
+// Optional idempotency key (supports GA4-02 safe retries after client timeouts)
+$rawRequestId = trim((string)($data['requestId'] ?? $_SERVER['HTTP_X_IDEMPOTENCY_KEY'] ?? ''));
+$requestId = preg_match('/^[a-zA-Z0-9_-]{8,128}$/', $rawRequestId) ? $rawRequestId : '';
+
+$idemFp = null;
+if ($requestId !== '') {
+    $idemDir = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'frostrek_contact_idem';
+    if (!is_dir($idemDir)) {
+        @mkdir($idemDir, 0700, true);
+    }
+    $idemFile = $idemDir . DIRECTORY_SEPARATOR . hash('sha256', $requestId) . '.json';
+    $idemFp = @fopen($idemFile, 'c+');
+    if ($idemFp && @flock($idemFp, LOCK_EX)) {
+        rewind($idemFp);
+        $cachedRaw = stream_get_contents($idemFp);
+        if ($cachedRaw) {
+            $cached = json_decode($cachedRaw, true);
+            $isFresh = is_array($cached) && isset($cached['createdAt']) && (time() - (int)$cached['createdAt']) < 86400;
+            if ($isFresh && !empty($cached['success'])) {
+                @flock($idemFp, LOCK_UN);
+                @fclose($idemFp);
+                http_response_code(200);
+                echo json_encode([
+                    "success" => true,
+                    "message" => $cached['message'] ?? "Message sent successfully.",
+                    "id" => $cached['id'] ?? null,
+                    "requestId" => $requestId,
+                    "deduplicated" => true
+                ]);
+                exit();
+            }
+        }
+    }
+}
+
 // Prepare payload for Resend REST API
 $postData = [
     "from" => $senderEmail,
@@ -323,15 +358,20 @@ $postData = [
     "html" => $htmlTemplate
 ];
 
+$curlHeaders = [
+    'Authorization: Bearer ' . $resendApiKey,
+    'Content-Type: application/json'
+];
+if ($requestId !== '') {
+    $curlHeaders[] = 'Idempotency-Key: ' . $requestId;
+}
+
 // Execute cURL request to Resend
 $ch = curl_init('https://api.resend.com/emails');
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_POST, true);
 curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($postData));
-curl_setopt($ch, CURLOPT_HTTPHEADER, [
-    'Authorization: Bearer ' . $resendApiKey,
-    'Content-Type: application/json'
-]);
+curl_setopt($ch, CURLOPT_HTTPHEADER, $curlHeaders);
 
 $response = curl_exec($ch);
 $httpStatus = curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -340,6 +380,10 @@ curl_close($ch);
 
 // Check Resend response
 if ($curlError) {
+    if ($idemFp) {
+        @flock($idemFp, LOCK_UN);
+        @fclose($idemFp);
+    }
     http_response_code(500);
     echo json_encode(["success" => false, "error" => "cURL error while calling Resend: " . $curlError]);
     exit();
@@ -348,13 +392,34 @@ if ($curlError) {
 $responseData = json_decode($response, true);
 
 if ($httpStatus >= 200 && $httpStatus < 300) {
+    $acceptedId = $responseData['id'] ?? null;
+    if ($idemFp) {
+        ftruncate($idemFp, 0);
+        rewind($idemFp);
+        fwrite($idemFp, json_encode([
+            "success" => true,
+            "id" => $acceptedId,
+            "requestId" => $requestId,
+            "message" => "Message sent successfully.",
+            "createdAt" => time()
+        ]));
+        fflush($idemFp);
+        @flock($idemFp, LOCK_UN);
+        @fclose($idemFp);
+    }
     http_response_code(200);
     echo json_encode([
         "success" => true,
         "message" => "Message sent successfully.",
-        "id" => $responseData['id'] ?? null
+        "id" => $acceptedId,
+        "requestId" => $requestId ?: null,
+        "deduplicated" => false
     ]);
 } else {
+    if ($idemFp) {
+        @flock($idemFp, LOCK_UN);
+        @fclose($idemFp);
+    }
     http_response_code($httpStatus);
     $errorMsg = $responseData['message'] ?? 'Failed to send email via Resend API.';
     echo json_encode([
