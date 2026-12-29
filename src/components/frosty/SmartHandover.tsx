@@ -100,7 +100,7 @@ const SmartHandover = () => {
     }, { scope: sectionRef });
 
     return (
-        <section ref={sectionRef} className="py-24 relative overflow-hidden bg-[#F9FBFA]/80 border-t border-[#2D6A4F]/10 font-body">
+        <section ref={sectionRef} className="py-24 relative overflow-hidden bg-white border-t border-[#2D6A4F]/10 font-body">
             <div className="container mx-auto px-4 md:px-6 max-w-6xl">
 
                 <div className="flex flex-col items-center text-center mb-16">

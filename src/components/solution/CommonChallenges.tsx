@@ -282,7 +282,7 @@ export const CommonChallenges = ({ challenges }: CommonChallengesProps) => {
     }, { scope: container, dependencies: [challenges, isMobile, location.pathname] });
 
     return (
-        <section ref={container} className="relative bg-gradient-to-b from-white to-gray-50/50 font-body py-16">
+        <section ref={container} className="relative bg-white font-body py-16">
             {/* Intro Header */}
             <div className="container mx-auto px-4 py-8 text-center space-y-4">
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#2D6A4F]/20 bg-[#E8F5EE] text-[#2D6A4F] font-bold text-[10px] uppercase tracking-wider">
@@ -310,7 +310,7 @@ export const CommonChallenges = ({ challenges }: CommonChallengesProps) => {
             </div>
 
             {/* Desktop: GSAP Stack */}
-            <div ref={triggerRef} className={`relative h-screen w-full ${isMobile ? 'hidden' : ''} bg-[#FAFCFB]`}>
+            <div ref={triggerRef} className={`relative h-screen w-full ${isMobile ? 'hidden' : ''} bg-white`}>
                 <div className="absolute inset-0 pointer-events-none">
                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full blur-[100px] bg-[#2D6A4F]/5" />
                 </div>

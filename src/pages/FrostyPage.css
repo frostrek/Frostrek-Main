@@ -2,7 +2,7 @@
 
 .fx-root{
   --green:#2D6A4F; --green-2:#256045; --dark:#1B4332; --deep:#2D6A4F;
-  --tint:#F5F5F5; --tint-2:#FCFCFC; --line:#E6EFE6; --line-2:#D6E4D6;
+  --tint:#F5F5F5; --tint-2:#FFFFFF; --line:#E6EFE6; --line-2:#D6E4D6;
   --ink:#0F1D16; --muted:#54685C; --white:#fff;
   --coral:#C0432B; --amber:#B7791F;
   --ease:cubic-bezier(.23,1,.32,1);

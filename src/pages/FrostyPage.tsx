@@ -811,7 +811,7 @@ export default function FrostyPage() {
             
             {/* HERO */}
             {/* ═══════ SECTION 1 — HERO ═══════ */}
-            <section className="relative min-h-screen flex items-center pt-24 md:pt-32 pb-16 md:pb-20 overflow-hidden bg-[#F9FBFA]/50 font-body z-10">
+            <section className="relative min-h-screen flex items-center pt-24 md:pt-32 pb-16 md:pb-20 overflow-hidden bg-white font-body z-10">
                 <div className="container mx-auto px-4 md:px-6 relative z-10 flex flex-col items-center text-center">
                     {/* Tag */}
                     <motion.div

@@ -123,7 +123,7 @@ export const FrostrekAdvantage = ({ features: _features }: FrostrekAdvantageProp
     const isActive = processedIds.length > 0 || processingId;
 
     return (
-        <section className="py-20 overflow-hidden bg-gradient-to-b from-white via-gray-50/30 to-white font-body">
+        <section className="py-20 overflow-hidden bg-white font-body">
             <div className="container mx-auto px-4 md:px-6">
 
                 {/* Header with Animated Badge */}

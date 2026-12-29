@@ -67,7 +67,7 @@ export default {
 
                 // Light theme specific
                 'brand-deep-green': '#1E3B32',
-                'brand-light-bg': '#Fcfcfc',
+                'brand-light-bg': '#FFFFFF',
                 'brand-badge-bg': '#E6EFE6',
                 'brand-badge-text': '#2E5A4D',
                 'brand-light-green': '#EBF2F0',

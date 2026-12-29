@@ -10,7 +10,7 @@ import SplitTextReveal from '../components/ui/SplitTextReveal';
 
 const ResourcesHero = () => {
     return (
-        <section className="relative min-h-[55vh] flex items-center pt-32 pb-16 overflow-hidden bg-gradient-to-b from-white via-[#FAFCFB] to-white font-body">
+        <section className="relative min-h-[55vh] flex items-center pt-32 pb-16 overflow-hidden bg-white font-body">
             <div className="container mx-auto px-4 md:px-6 relative z-10 text-center">
                 {/* Badge */}
                 <motion.div
@@ -165,7 +165,7 @@ export const ResourcesPage = () => {
     const navigate = useNavigate();
 
     return (
-        <div className="relative min-h-screen pb-24 bg-gradient-to-b from-white via-white to-[#FAFCFB] font-body">
+        <div className="relative min-h-screen pb-24 bg-white font-body">
             <SEO
                 title="Resources | Frostrek AI - Insights & Success Stories"
                 description="Deep dives into how Frostrek AI helps enterprises build production-ready AI systems through high-quality data operations and citable case studies."
@@ -204,7 +204,7 @@ export const ResourcesPage = () => {
             </div>
 
             {/* ─── PDF Casebooks Section ─── */}
-            <section className="pt-10 pb-4 bg-gradient-to-b from-white to-[#FAF9F6] relative z-10">
+            <section className="pt-10 pb-4 bg-white relative z-10">
                 <div className="container mx-auto px-4 md:px-6">
                     <div className="text-center mb-14">
                         <motion.div

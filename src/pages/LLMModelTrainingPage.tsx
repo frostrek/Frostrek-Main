@@ -495,7 +495,7 @@ const LLMModelTrainingPage = () => {
             {/* ═══════ SECTION 2.25 — LLM POST-TRAINING SERVICES FOR EXISTING AI MODELS (SVC-04 K22 1A) ═══════ */}
             <section
                 aria-label="LLM Post-Training Services for Existing AI Models"
-                className="py-12 md:py-16 bg-[#FAFCFB] relative z-10 border-t border-gray-100"
+                className="py-12 md:py-16 bg-white relative z-10 border-t border-gray-100"
             >
                 <div className="container mx-auto px-4 md:px-6 max-w-4xl">
                     <div className="rounded-3xl border border-[#C8E6DA] bg-white p-7 sm:p-10 shadow-xs space-y-4">
@@ -556,7 +556,7 @@ const LLMModelTrainingPage = () => {
             </section>
 
             {/* ═══════ SECTION 2.6 — EXISTING BUSINESS DATA FOR LLM FINE-TUNING (SVC-04 Enterprise training data 1A) ═══════ */}
-            <section aria-label="Can Your Existing Business Data Be Used for LLM Fine-Tuning?" className="py-16 lg:py-20 bg-[#FAFCFB] relative z-10 border-t border-gray-100">
+            <section aria-label="Can Your Existing Business Data Be Used for LLM Fine-Tuning?" className="py-16 lg:py-20 bg-white relative z-10 border-t border-gray-100">
                 <div className="container mx-auto px-4 md:px-6 max-w-5xl space-y-8">
                     <div className="max-w-3xl space-y-3">
                         <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-[#2D6A4F] font-bold">
@@ -713,7 +713,7 @@ const LLMModelTrainingPage = () => {
             {/* ═══════ SECTION 2.6 — SYNTHETIC PREFERENCE-DATA EXAMPLE ═══════ */}
             <section
                 aria-label="How a Preference-Data Record Works"
-                className="py-16 lg:py-20 bg-[#FAFCFB] relative z-10 border-t border-b border-gray-100"
+                className="py-16 lg:py-20 bg-white relative z-10 border-t border-b border-gray-100"
             >
                 <div className="container mx-auto px-4 md:px-6 max-w-5xl">
                     <div className="rounded-3xl bg-white border border-[#2D6A4F]/15 shadow-sm p-7 sm:p-10">
@@ -1518,7 +1518,7 @@ const LLMModelTrainingPage = () => {
             {/* ═══════ SECTION 7.5 — INTERACTIVE TRAINING SAMPLES & PILOT CTA (SVC-04) ═══════ */}
             <section
                 aria-label="Interactive Synthetic AI Training Samples and Pilot"
-                className="py-16 lg:py-24 bg-[#FAFCFB] relative z-10 border-t border-gray-100"
+                className="py-16 lg:py-24 bg-white relative z-10 border-t border-gray-100"
             >
                 <div className="container mx-auto px-4 md:px-6 max-w-5xl space-y-12">
                     <WorkSampleLab
@@ -1652,7 +1652,7 @@ const LLMModelTrainingPage = () => {
             </section>
 
             {/* ═══════ SECTION 8 — FREQUENTLY ASKED QUESTIONS ═══════ */}
-            <section aria-label="Frequently Asked Questions" className="py-16 lg:py-24 bg-[#FAFCFB] relative z-10 overflow-hidden border-t border-gray-100">
+            <section aria-label="Frequently Asked Questions" className="py-16 lg:py-24 bg-white relative z-10 overflow-hidden border-t border-gray-100">
                 <div className="container mx-auto px-4 md:px-6 max-w-4xl">
                     <div className="text-center mb-12">
                         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#E8F5EE] text-[#2D6A4F] text-xs font-bold uppercase tracking-wider mb-3">

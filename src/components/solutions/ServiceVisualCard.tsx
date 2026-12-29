@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Maximize2, X } from 'lucide-react';
 
 export interface ServiceVisualCardProps {
@@ -36,6 +37,8 @@ export default function ServiceVisualCard({
     useEffect(() => {
         if (lightboxOpen) {
             wasOpenRef.current = true;
+            const prevOverflow = document.body.style.overflow;
+            document.body.style.overflow = 'hidden';
             closeBtnRef.current?.focus();
             const handleKeyDown = (e: KeyboardEvent) => {
                 if (e.key === 'Escape') {
@@ -43,7 +46,10 @@ export default function ServiceVisualCard({
                 }
             };
             window.addEventListener('keydown', handleKeyDown);
-            return () => window.removeEventListener('keydown', handleKeyDown);
+            return () => {
+                document.body.style.overflow = prevOverflow;
+                window.removeEventListener('keydown', handleKeyDown);
+            };
         }
         if (wasOpenRef.current) {
             wasOpenRef.current = false;
@@ -102,22 +108,22 @@ export default function ServiceVisualCard({
                 </p>
             </details>
 
-            {lightboxOpen && (
+            {lightboxOpen && typeof document !== 'undefined' && createPortal(
                 <div
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby={headingId}
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-6"
+                    className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 p-3 sm:p-6"
                     onClick={(e) => {
                         if (e.target === e.currentTarget) setLightboxOpen(false);
                     }}
                 >
-                    <div className="relative w-full max-w-5xl max-h-[92vh] overflow-auto rounded-2xl bg-white p-4 sm:p-6 shadow-2xl space-y-3">
-                        <div className="flex items-start justify-between gap-3">
-                            <div id={headingId} className="text-sm sm:text-base font-bold text-[#1B4332]">
+                    <div className="relative w-full max-w-5xl max-h-[92vh] overflow-y-auto overflow-x-hidden rounded-2xl bg-white p-4 sm:p-6 shadow-2xl space-y-3">
+                        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                            <div id={headingId} className="min-w-0 flex-1 text-sm sm:text-base font-bold text-[#1B4332] break-words">
                                 {caption}
                             </div>
-                            <div className="flex flex-wrap items-center gap-2 shrink-0">
+                            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:shrink-0">
                                 <button
                                     type="button"
                                     aria-pressed={zoomFull}
@@ -153,12 +159,13 @@ export default function ServiceVisualCard({
                                 className={
                                     zoomFull
                                         ? 'w-[960px] sm:w-[1400px] max-w-none h-auto block'
-                                        : 'w-full h-auto max-w-full object-contain mx-auto block'
+                                        : 'w-auto max-w-full max-h-[72vh] object-contain mx-auto block'
                                 }
                             />
                         </div>
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
         </div>
     );

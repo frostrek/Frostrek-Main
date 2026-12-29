@@ -1126,7 +1126,7 @@ export default function AIAgentsPage() {
             </section>
 
             {/* ═══════ SECTION 3.25 — AUTOMATION VS AI AGENT (SVC-06 Zero-click review 2A) ═══════ */}
-            <section aria-label="Does Your Business Need Automation or an AI Agent?" className="py-16 lg:py-20 bg-[#FAFCFB] relative z-10 border-t border-gray-100">
+            <section aria-label="Does Your Business Need Automation or an AI Agent?" className="py-16 lg:py-20 bg-white relative z-10 border-t border-gray-100">
                 <div className="container mx-auto px-4 md:px-6 max-w-5xl space-y-6">
                     <div className="max-w-3xl space-y-3">
                         <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-[#2D6A4F] font-bold">
@@ -2816,7 +2816,7 @@ export default function AIAgentsPage() {
             {/* ═══════ SECTION 8.5 — WHAT HAPPENS AFTER YOUR AI AGENT GOES LIVE? (SVC-06 1A) ═══════ */}
             <section
                 aria-label="What Happens After Your AI Agent Goes Live?"
-                className="py-16 lg:py-20 bg-[#FAFCFB] relative z-10 border-t border-gray-100"
+                className="py-16 lg:py-20 bg-white relative z-10 border-t border-gray-100"
             >
                 <div className="container mx-auto px-4 md:px-6 max-w-5xl">
                     <div className="rounded-3xl border border-[#C8E6DA] bg-white p-7 sm:p-10 shadow-xs space-y-6">

@@ -582,7 +582,7 @@ const AISolutionsShowcase = () => {
                                     onMouseEnter={() => setHoveredIndex(-2)}
                                     onMouseLeave={() => setHoveredIndex(null)}
                                     style={{ borderColor: hoveredIndex === -2 ? activeSolution.tabColorHover : '#E5E7EB' }}
-                                    className="inline-flex items-center justify-center gap-2 px-6 py-3 border rounded-xl font-bold text-sm text-gray-600 hover:bg-[#Fcfcfc] transition-all"
+                                    className="inline-flex items-center justify-center gap-2 px-6 py-3 border rounded-xl font-bold text-sm text-gray-600 hover:bg-white transition-all"
                                 >
                                     <MessageCircle className="w-4 h-4" /> Book Demo
                                 </Link>

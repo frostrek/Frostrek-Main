@@ -1268,7 +1268,7 @@ const LLMEvaluationRLHFPage = () => {
             ══════════════════════════════════════════════════════════════════ */}
             <section
                 aria-label="How Are AI Responses Reviewed Before They Enter a Training Dataset?"
-                className="py-16 md:py-20 bg-[#FAFCFB] relative z-10 border-t border-gray-100"
+                className="py-16 md:py-20 bg-white relative z-10 border-t border-gray-100"
             >
                 <div className="container mx-auto px-4 md:px-6 max-w-5xl space-y-10">
                     {/* 1A Interactive Workflow */}
@@ -2224,7 +2224,7 @@ const LLMEvaluationRLHFPage = () => {
             {/* ══════════════════════════════════════════════════════════════════
                 05 · INTERACTIVE SYNTHETIC EVALUATION SAMPLES & PILOT CTA (SVC-07)
             ══════════════════════════════════════════════════════════════════ */}
-            <section aria-label="Interactive Synthetic Evaluation Samples and Pilot" className="py-16 md:py-24 bg-[#FAFCFB] relative z-10 border-b border-gray-100">
+            <section aria-label="Interactive Synthetic Evaluation Samples and Pilot" className="py-16 md:py-24 bg-white relative z-10 border-b border-gray-100">
                 <div className="container mx-auto px-4 md:px-6 max-w-5xl space-y-12">
                     <WorkSampleLab
                         heading="Interactive Synthetic Evaluation Examples"

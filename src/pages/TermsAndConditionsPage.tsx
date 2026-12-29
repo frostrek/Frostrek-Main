@@ -82,7 +82,7 @@ const TermsAndConditionsPage = () => {
     });
 
     return (
-        <main id="main-content" className="min-h-screen pt-32 pb-20 bg-gradient-to-b from-white via-[#FAFCFB] to-white relative font-body text-gray-800">
+        <main id="main-content" className="min-h-screen pt-32 pb-20 bg-white relative font-body text-gray-800">
             <SEO
                 title="Terms & Conditions | Website Terms of Use | Frostrek AI"
                 description="Official Terms and Conditions for frostrek.com, operated by Frostrek LLP (Frostrek AI). Learn about acceptable use, intellectual property, and service enquiries."

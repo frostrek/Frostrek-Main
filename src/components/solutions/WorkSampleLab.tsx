@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import { Expand, RotateCcw, X } from 'lucide-react';
 import { scrollToFragment } from '../../utils/scrollToFragment';
@@ -58,6 +59,8 @@ export default function WorkSampleLab({ heading, intro, samples }: WorkSampleLab
     useEffect(() => {
         if (lightboxSample) {
             wasLightboxOpenRef.current = true;
+            const prevOverflow = document.body.style.overflow;
+            document.body.style.overflow = 'hidden';
             closeBtnRef.current?.focus();
             const onKeyDown = (e: KeyboardEvent) => {
                 if (e.key === 'Escape') {
@@ -65,7 +68,10 @@ export default function WorkSampleLab({ heading, intro, samples }: WorkSampleLab
                 }
             };
             window.addEventListener('keydown', onKeyDown);
-            return () => window.removeEventListener('keydown', onKeyDown);
+            return () => {
+                document.body.style.overflow = prevOverflow;
+                window.removeEventListener('keydown', onKeyDown);
+            };
         }
         if (wasLightboxOpenRef.current) {
             wasLightboxOpenRef.current = false;
@@ -347,12 +353,12 @@ export default function WorkSampleLab({ heading, intro, samples }: WorkSampleLab
             </div>
 
             {/* Full-size keyboard-accessible image viewer */}
-            {lightboxSample && (
+            {lightboxSample && typeof document !== 'undefined' && createPortal(
                 <div
                     role="dialog"
                     aria-modal="true"
                     aria-label={`${lightboxSample.title} full-size graphic`}
-                    className="fixed inset-0 z-[100] bg-black/75 p-3 sm:p-4 flex items-center justify-center"
+                    className="fixed inset-0 z-[9999] bg-black/75 p-3 sm:p-4 flex items-center justify-center"
                     onClick={() => setLightboxSample(null)}
                 >
                     <div
@@ -397,7 +403,8 @@ export default function WorkSampleLab({ heading, intro, samples }: WorkSampleLab
                         </div>
                         <p className="text-xs sm:text-sm text-gray-600">{lightboxSample.imageAlt}</p>
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
         </div>
     );

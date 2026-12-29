@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform, useMotionValue, AnimatePresence } from 'framer-motion';
+import { motion, useMotionValue, AnimatePresence } from 'framer-motion';
 import { Award, Shield, Globe, ArrowRight, Code, Brain, Sparkles, CheckCircle2, Trophy, Star, BadgeCheck, Lock, ShieldCheck, Linkedin, Twitter, Cloud, ChevronDown, Bot, PhoneCall, type LucideIcon } from 'lucide-react';
 import CuteBackground from '../components/ui/CuteBackground';
 import { useRef, useState, useEffect, useMemo, memo } from 'react';
@@ -768,26 +768,56 @@ const TechEcosystemDiagram = memo(() => {
 const stagger = { visible: { transition: { staggerChildren: 0.08 } } };
 const fadeUp = { hidden: { opacity: 0, y: 15 }, visible: { opacity: 1, y: 0, transition: { duration: 0.4 } } };
 
-// ============ MAIN COMPONENT ============
-const About = () => {
-    const navigate = useNavigate();
-    const ref = useRef<HTMLDivElement>(null);
-    const { scrollYProgress } = useScroll({ target: ref });
-    const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '10%']);
-    const opacity = useTransform(scrollYProgress, [0, 0.15], [1, 0.95]);
+interface TechItem {
+    icon: string;
+    label: string;
+    hoverBg: string;
+    hoverBorder: string;
+    hoverText: string;
+}
 
-    const [flippedCard, setFlippedCard] = useState<number | null>(null);
-    const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
-    const [activeTechIndex, setActiveTechIndex] = useState<number>(0);
-    const [isHoveringTech, setIsHoveringTech] = useState<boolean>(false);
+const TechStackRow = memo(({ items }: { items: TechItem[] }) => {
+    const [activeTechIndex, setActiveTechIndex] = useState(0);
+    const [isHoveringTech, setIsHoveringTech] = useState(false);
 
     useEffect(() => {
         if (isHoveringTech) return;
         const interval = setInterval(() => {
-            setActiveTechIndex((prev) => (prev + 1) % 6);
+            setActiveTechIndex((prev) => (prev + 1) % items.length);
         }, 2500);
         return () => clearInterval(interval);
-    }, [isHoveringTech]);
+    }, [isHoveringTech, items.length]);
+
+    return (
+        <div className="flex flex-wrap justify-center gap-6 sm:gap-10">
+            {items.map((t, i) => (
+                <div
+                    key={t.label}
+                    onMouseEnter={() => {
+                        setIsHoveringTech(true);
+                        setActiveTechIndex(i);
+                    }}
+                    onMouseLeave={() => setIsHoveringTech(false)}
+                >
+                    <TechIcon
+                        icon={t.icon}
+                        label={t.label}
+                        hoverBg={t.hoverBg}
+                        hoverBorder={t.hoverBorder}
+                        hoverText={t.hoverText}
+                        delay={i * 0.08}
+                        isGlow={activeTechIndex === i}
+                    />
+                </div>
+            ))}
+        </div>
+    );
+});
+
+// ============ MAIN COMPONENT ============
+const About = () => {
+    const navigate = useNavigate();
+    const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
 
     const dotsRef = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -874,8 +904,6 @@ const About = () => {
             title: 'Trusted Expertise',
             desc: 'World-class AI research team with proven track record in enterprise AI deployments. Our experts bring decades of experience ensuring robust solutions.',
             stat: '5000+ Sessions',
-            details: 'Former researchers from Google, Meta, and DeepMind with 15+ years in AI/ML. Successfully deployed solutions serving millions worldwide.',
-            highlights: ['PhD-level researchers', '200+ published papers', 'Enterprise solutions'],
             normalBorder: 'border-[#0284C7]/15',
             hoverBorder: 'hover:border-[#0284C7]/40',
             hoverBg: 'hover:bg-[#F0F9FF]',
@@ -883,7 +911,6 @@ const About = () => {
             iconBorder: 'border-[#BAE6FD]',
             textColor: 'text-[#0284C7]',
             bulletBg: 'bg-[#0284C7]',
-            hoverText: 'hover:text-[#0284C7]',
             hoverShadow: 'hover:shadow-[0_20px_40px_-15px_rgba(2,132,199,0.08)]'
         },
         {
@@ -891,8 +918,6 @@ const About = () => {
             title: 'Innovation-Driven',
             desc: 'Pushing technology boundaries with cutting-edge research in LLMs and autonomous agents. We invest heavily in R&D to deliver next-gen AI capabilities.',
             stat: 'Cutting-Edge',
-            details: 'We invest 30% of resources in R&D, staying ahead with latest advancements in LLMs, autonomous agents, and neural networks.',
-            highlights: ['Latest LLM technology', 'Real-time processing', 'Custom model training'],
             normalBorder: 'border-[#2D6A4F]/15',
             hoverBorder: 'hover:border-[#2D6A4F]/40',
             hoverBg: 'hover:bg-[#F0FDF4]',
@@ -900,7 +925,6 @@ const About = () => {
             iconBorder: 'border-[#C8E6DA]',
             textColor: 'text-[#2D6A4F]',
             bulletBg: 'bg-[#2D6A4F]',
-            hoverText: 'hover:text-[#2D6A4F]',
             hoverShadow: 'hover:shadow-[0_20px_40px_-15px_rgba(45,106,79,0.08)]'
         },
         {
@@ -908,8 +932,6 @@ const About = () => {
             title: 'Client-Centered',
             desc: 'Your success is our priority with dedicated support and customized solutions. We deliver tailored AI systems that integrate seamlessly with workflows.',
             stat: 'Tailored',
-            details: 'Every solution customized to your unique needs. Dedicated support ensures 99.9% uptime with 24/7 monitoring and assistance.',
-            highlights: ['24/7 dedicated support', '99.9% uptime SLA', 'Custom integrations'],
             normalBorder: 'border-[#E11D48]/15',
             hoverBorder: 'hover:border-[#E11D48]/40',
             hoverBg: 'hover:bg-[#FFF1F2]',
@@ -917,7 +939,6 @@ const About = () => {
             iconBorder: 'border-[#FFE4E6]',
             textColor: 'text-[#E11D48]',
             bulletBg: 'bg-[#E11D48]',
-            hoverText: 'hover:text-[#E11D48]',
             hoverShadow: 'hover:shadow-[0_20px_40px_-15px_rgba(225,29,72,0.08)]'
         },
         {
@@ -925,8 +946,6 @@ const About = () => {
             title: 'Production-Ready',
             desc: 'Scale without limits on cloud-native infrastructure handling billions of requests. Battle-tested architecture ensures zero downtime and automatic scaling.',
             stat: 'Enterprise',
-            details: 'Cloud-native architecture handling billions of requests. Infrastructure scales automatically to meet growing demands with zero downtime.',
-            highlights: ['Auto-scaling infrastructure', 'Billions of requests', 'Zero-downtime deploys'],
             normalBorder: 'border-[#EA580C]/15',
             hoverBorder: 'hover:border-[#EA580C]/40',
             hoverBg: 'hover:bg-[#FFF7ED]',
@@ -934,7 +953,6 @@ const About = () => {
             iconBorder: 'border-[#FFEDD5]',
             textColor: 'text-[#EA580C]',
             bulletBg: 'bg-[#EA580C]',
-            hoverText: 'hover:text-[#EA580C]',
             hoverShadow: 'hover:shadow-[0_20px_40px_-15px_rgba(234,88,12,0.08)]'
         },
     ], []);
@@ -1018,7 +1036,7 @@ const About = () => {
     ], []);
 
     return (
-        <div ref={ref} className="min-h-screen relative overflow-hidden bg-white text-gray-900">
+        <div className="min-h-screen relative overflow-x-clip bg-white text-gray-900">
             <SEO
                 title="About Us | Frostrek AI - Pioneering Enterprise AI"
                 description="Learn about Frostrek AI's mission to make enterprise-grade AI accessible, our team of experts in India, USA, and UK, and our commitment to security and innovation."
@@ -1027,12 +1045,12 @@ const About = () => {
             <CuteBackground />
 
             {/* ===== HERO ===== */}
-            <motion.section style={{ y: bgY, opacity }} className="relative min-h-[50vh] md:min-h-[85vh] flex items-center py-10 md:py-20 pt-24 md:pt-36">
+            <section className="relative min-h-[50vh] md:min-h-[85vh] flex items-center py-10 md:py-20 pt-24 md:pt-36">
                 <div className="container mx-auto px-4 relative z-10">
                     <motion.div
-                        initial={{ opacity: 0, y: 30 }}
+                        initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.7 }}
+                        transition={{ duration: 0.55 }}
                         className="max-w-4xl mx-auto text-center space-y-6"
                     >
                         {/* Live Calling Agent Decorative Badge */}
@@ -1043,7 +1061,7 @@ const About = () => {
 
                         <div className="flex flex-col items-center">
                             <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif text-[#2D6A4F] leading-[1.05] tracking-tight flex flex-col items-center">
-                                <SplitTextReveal as="span" type="chars" stagger={0.03} once={false} trigger="load">
+                                <SplitTextReveal as="span" type="chars" stagger={0.03} once={true} blur={false} trigger="load">
                                     Revolutionizing AI with
                                 </SplitTextReveal>
                                 <span className="relative inline-block text-[#2D6A4F] mt-1">
@@ -1078,33 +1096,12 @@ const About = () => {
                         </div>
                     </motion.div>
                 </div>
-            </motion.section>
+            </section>
 
             {/* ===== TECH STACK ===== */}
             <section className="relative py-6 z-10">
                 <div className="container mx-auto px-4">
-                    <div className="flex flex-wrap justify-center gap-6 sm:gap-10">
-                        {tech.map((t, i) => (
-                            <div
-                                key={i}
-                                onMouseEnter={() => {
-                                    setIsHoveringTech(true);
-                                    setActiveTechIndex(i);
-                                }}
-                                onMouseLeave={() => setIsHoveringTech(false)}
-                            >
-                                <TechIcon
-                                    icon={t.icon}
-                                    label={t.label}
-                                    hoverBg={t.hoverBg}
-                                    hoverBorder={t.hoverBorder}
-                                    hoverText={t.hoverText}
-                                    delay={i * 0.08}
-                                    isGlow={activeTechIndex === i}
-                                />
-                            </div>
-                        ))}
-                    </div>
+                    <TechStackRow items={tech} />
                 </div>
             </section>
 
@@ -1236,7 +1233,7 @@ const About = () => {
                                         viewport={{ once: true }}
                                         transition={{ delay: 0.55 }}
                                     >
-                                        <div className="bg-white/90 backdrop-blur-md px-3.5 py-1.5 rounded-xl shadow-lg border border-white/50">
+                                        <div className="bg-white/95 px-3.5 py-1.5 rounded-xl shadow-lg border border-white/60">
                                             <span className="text-sm font-serif font-bold text-gray-900">
                                                 Team <span className="text-[#2D6A4F]">Frostrek</span>
                                             </span>
@@ -1318,7 +1315,8 @@ const About = () => {
                             className="text-3xl sm:text-4xl md:text-5xl font-serif text-[#2D6A4F]"
                             type="chars"
                             stagger={0.03}
-                            once={false}
+                            once={true}
+                            blur={false}
                         >
                             Our Journey
                         </SplitTextReveal>
@@ -1417,7 +1415,7 @@ const About = () => {
             </section>
 
             {/* ===== INNOVATION ENGINE ===== */}
-            <section className="py-16 md:py-24 bg-gradient-to-b from-gray-50/50 via-white to-white border-y border-gray-100 relative z-10">
+            <section className="py-16 md:py-24 bg-white border-y border-gray-100 relative z-10">
                 <div className="container mx-auto px-4">
                     <div className="text-center mb-16 space-y-3">
                         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#E8F5EE] text-[#2D6A4F] border border-[#2D6A4F]/15 font-body uppercase tracking-wider">
@@ -1469,103 +1467,45 @@ const About = () => {
             </section>
 
             {/* ===== WHY CHOOSE ===== */}
-            <section className="py-16 md:py-24 relative z-10 bg-gray-50/40 border-t border-gray-100">
+            <section className="py-12 sm:py-16 md:py-24 relative z-10 bg-white border-t border-gray-100">
                 <div className="container mx-auto px-4">
-                    <div className="text-center mb-16 space-y-2">
-                        <h2 className="text-3xl sm:text-4xl font-serif text-[#2D6A4F]">Why Frostrek?</h2>
-                        <p className="text-slate-600 font-body">Our unique platform advantages</p>
+                    <div className="text-center mb-8 sm:mb-12 md:mb-16 space-y-2">
+                        <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif text-[#2D6A4F]">Why Frostrek?</h2>
+                        <p className="text-sm sm:text-base text-slate-600 font-body">Our unique platform advantages</p>
                     </div>
 
-                    <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger} className="grid grid-cols-2 gap-4 sm:gap-6 max-w-4xl mx-auto">
+                    <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger} className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 max-w-4xl mx-auto">
                         {features.map((f, i) => (
-                            <motion.div key={i} variants={fadeUp} className="perspective-1000 h-[300px] sm:h-[280px]">
-                                <div
-                                    className="relative w-full h-full cursor-pointer"
-                                    style={{ transformStyle: 'preserve-3d' }}
-                                    onClick={() => setFlippedCard(flippedCard === i ? null : i)}
-                                >
-                                    <motion.div
-                                        className="w-full h-full"
-                                        animate={{ rotateY: flippedCard === i ? 180 : 0 }}
-                                        transition={{ duration: 0.6, type: 'spring', stiffness: 100 }}
-                                        style={{ transformStyle: 'preserve-3d' }}
-                                    >
-                                        {/* Front Side */}
-                                        <div
-                                            className={cn(
-                                                "absolute inset-0 w-full h-full rounded-2xl shadow-md border bg-white p-6 pb-8 flex flex-col justify-between overflow-hidden transition-all duration-300",
-                                                f.normalBorder,
-                                                f.hoverBg,
-                                                f.hoverBorder,
-                                                f.hoverShadow
-                                            )}
-                                            style={{
-                                                backfaceVisibility: 'hidden',
-                                                WebkitBackfaceVisibility: 'hidden'
-                                            }}
-                                        >
-                                            <div className="space-y-4">
-                                                <div className="flex items-start gap-4">
-                                                    <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center font-serif font-bold text-lg shrink-0 border transition-all duration-300", f.iconBg, f.iconBorder, f.textColor)}>
-                                                        {f.num}
-                                                    </div>
-                                                    <div className="space-y-1">
-                                                        <h3 className="font-serif font-bold text-base text-gray-900 leading-tight">{f.title}</h3>
-                                                        <div className={cn("h-1 w-10 rounded-full transition-colors duration-300", f.bulletBg)} />
-                                                    </div>
-                                                </div>
-                                                <p className="text-slate-600 text-xs sm:text-sm leading-relaxed font-body">
-                                                    {f.desc}
-                                                </p>
-                                            </div>
-
-                                            <div className="flex items-center justify-between border-t border-gray-50 pt-4 font-body">
-                                                <span className={cn("text-xs font-bold transition-colors duration-300", f.textColor)}>
-                                                    {f.stat}
-                                                </span>
-                                                <span className={cn("text-xs font-bold text-gray-400 flex items-center gap-1 transition-all duration-300", f.hoverText)}>
-                                                    Flip for details ↻
-                                                </span>
-                                            </div>
+                            <motion.div
+                                key={i}
+                                variants={fadeUp}
+                                className={cn(
+                                    "h-full rounded-2xl shadow-md border bg-white p-5 sm:p-6 flex flex-col justify-between transition-all duration-300 min-w-0",
+                                    f.normalBorder,
+                                    f.hoverBg,
+                                    f.hoverBorder,
+                                    f.hoverShadow
+                                )}
+                            >
+                                <div className="space-y-3.5 sm:space-y-4">
+                                    <div className="flex items-start gap-3.5 sm:gap-4">
+                                        <div className={cn("w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center font-serif font-bold text-base sm:text-lg shrink-0 border transition-all duration-300", f.iconBg, f.iconBorder, f.textColor)}>
+                                            {f.num}
                                         </div>
-
-                                        {/* Back Side - Fixed Text Contrast (Light bg, dark text) */}
-                                        <div
-                                            className={cn(
-                                                "absolute inset-0 w-full h-full rounded-2xl shadow-md border p-6 flex flex-col justify-between overflow-hidden bg-white transition-all duration-300",
-                                                f.normalBorder,
-                                                f.hoverBg,
-                                                f.hoverBorder,
-                                                f.hoverShadow
-                                            )}
-                                            style={{
-                                                backfaceVisibility: 'hidden',
-                                                WebkitBackfaceVisibility: 'hidden',
-                                                transform: 'rotateY(180deg)'
-                                            }}
-                                        >
-                                            <div className="space-y-3">
-                                                <div className="flex items-center justify-between border-b border-gray-100 pb-2">
-                                                    <h3 className="font-serif font-bold text-sm sm:text-base text-gray-900">{f.title}</h3>
-                                                    <span className={cn("text-sm font-bold transition-colors duration-300", f.textColor)}>{f.num}</span>
-                                                </div>
-                                                <p className="text-slate-600 text-xs sm:text-sm leading-relaxed font-body">
-                                                    {f.details}
-                                                </p>
-                                                <div className="space-y-1.5 pt-1">
-                                                    {f.highlights.map((highlight, idx) => (
-                                                        <div key={idx} className="flex items-center gap-2">
-                                                            <CheckCircle2 size={13} className={cn("shrink-0 transition-colors duration-300", f.textColor)} />
-                                                            <span className="text-xs text-gray-700 font-body font-semibold">{highlight}</span>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                            <div className={cn("text-center text-[11px] font-bold pt-2 border-t border-gray-100 font-body transition-colors duration-300", f.textColor)}>
-                                                Click to flip back ↻
-                                            </div>
+                                        <div className="min-w-0 space-y-1">
+                                            <h3 className="font-serif font-bold text-base text-gray-900 leading-tight">{f.title}</h3>
+                                            <div className={cn("h-1 w-10 rounded-full transition-colors duration-300", f.bulletBg)} />
                                         </div>
-                                    </motion.div>
+                                    </div>
+                                    <p className="text-slate-600 text-xs sm:text-sm leading-relaxed font-body">
+                                        {f.desc}
+                                    </p>
+                                </div>
+
+                                <div className="flex items-center justify-between border-t border-gray-50 pt-3.5 sm:pt-4 mt-4 sm:mt-6 font-body">
+                                    <span className={cn("text-xs font-bold transition-colors duration-300", f.textColor)}>
+                                        {f.stat}
+                                    </span>
                                 </div>
                             </motion.div>
                         ))}

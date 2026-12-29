@@ -81,7 +81,7 @@ const PrivacyPolicyPage = () => {
     });
 
     return (
-        <main id="main-content" className="min-h-screen pt-32 pb-20 bg-gradient-to-b from-white via-[#FAFCFB] to-white relative font-body text-gray-800">
+        <main id="main-content" className="min-h-screen pt-32 pb-20 bg-white relative font-body text-gray-800">
             <SEO
                 title="Privacy Policy | Data Protection & Compliance | Frostrek AI"
                 description="Official Privacy Policy of Frostrek AI (Frostrek LLP). Understand how we collect, store, and protect personal data across website inquiries, audits, and demos."

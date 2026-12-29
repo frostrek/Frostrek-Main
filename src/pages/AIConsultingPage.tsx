@@ -1003,7 +1003,7 @@ export default function AIConsultingPage() {
             </section>
 
             {/* ══════════════ SECTION 2.5: FROM AI READINESS TO A PILOT DECISION ══════════════ */}
-            <section aria-label="From AI Readiness to a Pilot Decision" className="py-16 md:py-20 bg-[#FAFCFB] relative z-10 border-b border-gray-100">
+            <section aria-label="From AI Readiness to a Pilot Decision" className="py-16 md:py-20 bg-white relative z-10 border-b border-gray-100">
                 <div className="container mx-auto px-4 md:px-6 max-w-5xl">
                     <div className="p-8 sm:p-10 rounded-3xl bg-white border border-[#2D6A4F]/15 shadow-sm">
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F5EE] text-[#2D6A4F] text-xs font-bold uppercase tracking-wider mb-3">
@@ -1571,7 +1571,7 @@ export default function AIConsultingPage() {
             {/* ══════════════ SECTION 4.5: ILLUSTRATIVE B2B ENQUIRY PILOT ══════════════ */}
             <section
                 aria-label="Illustrative Pilot: Routing B2B Enquiries for Human Review"
-                className="py-16 md:py-20 bg-[#FAFCFB] relative z-10 border-t border-b border-gray-100"
+                className="py-16 md:py-20 bg-white relative z-10 border-t border-b border-gray-100"
             >
                 <div className="container mx-auto px-4 md:px-6 max-w-5xl">
                     <div className="rounded-3xl bg-white border border-[#2D6A4F]/15 shadow-sm p-7 sm:p-10">
@@ -2562,7 +2562,7 @@ export default function AIConsultingPage() {
             <section
                 id="ai-consulting-faq"
                 aria-label="Frequently asked questions about AI consulting"
-                className="py-20 bg-[#FAFCFB] relative z-10 border-y border-gray-100"
+                className="py-20 bg-white relative z-10 border-y border-gray-100"
             >
                 <div className="container mx-auto px-4 md:px-6 max-w-4xl">
                     <div className="text-center max-w-2xl mx-auto mb-12">

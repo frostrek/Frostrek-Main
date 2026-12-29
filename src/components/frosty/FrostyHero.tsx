@@ -33,7 +33,7 @@ const FrostyHero = () => {
     }, { scope: sectionRef });
 
     return (
-        <section ref={sectionRef} className="relative min-h-[80vh] flex items-center pt-32 pb-20 overflow-hidden bg-[#F9FBFA]/50 font-body z-10">
+        <section ref={sectionRef} className="relative min-h-[80vh] flex items-center pt-32 pb-20 overflow-hidden bg-white font-body z-10">
 
             {/* Content Container */}
             <div className="container mx-auto px-4 md:px-6 relative z-10 flex flex-col items-center text-center">

@@ -247,7 +247,7 @@ const AllProductsSection = () => {
     return (
         <section
             ref={sectionRef}
-            className="py-24 relative overflow-hidden bg-gradient-to-b from-white to-[#F9FBFA] font-body"
+            className="py-24 relative overflow-hidden bg-white font-body"
         >
             {/* Decorative Background */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden">

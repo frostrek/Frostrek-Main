@@ -226,7 +226,7 @@ const BlogPostPage = () => {
             />
 
             {/* Hero */}
-            <section className="relative pt-32 pb-12 bg-gradient-to-b from-white via-[#FAFCFB] to-brand-light-bg">
+            <section className="relative pt-32 pb-12 bg-white">
                 <div className="container mx-auto px-4 md:px-6 max-w-4xl">
                     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
                         <Link to="/resources/blog" className="inline-flex items-center gap-2 text-sm font-bold text-[#2D6A4F] hover:text-[#1B4332] mb-8 transition-colors group">

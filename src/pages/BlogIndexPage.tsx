@@ -70,7 +70,7 @@ const BlogIndexPage = () => {
     }, []);
 
     return (
-        <div className="relative min-h-screen pb-24 bg-gradient-to-b from-white via-white to-[#FAFCFB] font-body">
+        <div className="relative min-h-screen pb-24 bg-white font-body">
             <SEO 
                 title="Blog | Frostrek AI Insights"
                 description="Explore the latest insights, tutorials, and news about enterprise AI, autonomous agents, and digital transformation."
@@ -78,7 +78,7 @@ const BlogIndexPage = () => {
                 type="website"
             />
 
-            <section className="relative min-h-[45vh] flex items-center pt-32 pb-16 overflow-hidden bg-gradient-to-b from-white via-[#FAFCFB] to-white">
+            <section className="relative min-h-[45vh] flex items-center pt-32 pb-16 overflow-hidden bg-white">
                 <div className="container mx-auto px-4 md:px-6 relative z-10 text-center">
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}

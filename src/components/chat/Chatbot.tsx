@@ -31,7 +31,7 @@ const DARK = {
 
 const LIGHT = {
   void: "#FFFFFF",
-  pane: "#FCFCFC",
+  pane: "#FFFFFF",
   card: "#FFFFFF",
   surface: "#E8F5EE",
   input: "#F4FAF7",

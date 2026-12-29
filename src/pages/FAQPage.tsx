@@ -246,7 +246,7 @@ const FAQPage = () => {
             />
 
             {/* Hero */}
-            <section className="relative pt-32 pb-16 bg-gradient-to-b from-white via-[#FAFCFB] to-brand-light-bg overflow-hidden">
+            <section className="relative pt-32 pb-16 bg-white overflow-hidden">
                 <div className="container mx-auto px-4 md:px-6 max-w-4xl text-center relative z-10">
                     <div className="mb-6">
                         <motion.div

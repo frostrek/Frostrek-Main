@@ -14,7 +14,7 @@ const ExperiencePage = () => {
     }, []);
 
     return (
-        <div className="min-h-screen relative overflow-hidden bg-white text-gray-900">
+        <div className="min-h-screen relative overflow-x-clip bg-white text-gray-900">
             <SEO
                 title="Experience AI in Action | Frostrek AI"
                 description="Try Frostrek AI solutions yourself. Test our autonomous voice agents, enterprise chatbots, and smart outreach tools live."
@@ -34,12 +34,12 @@ const ExperiencePage = () => {
 
                         <div className="flex flex-col items-center">
                             <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-black leading-[1.1] tracking-[-0.01em]">
-                                <SplitTextReveal as="span" type="chars" stagger={0.03} once={false}>
+                                <SplitTextReveal as="span" type="chars" stagger={0.03} once={true} blur={false} trigger="load">
                                     Experience
                                 </SplitTextReveal>
                                 {' '}
                                 <span className="relative inline-block text-[#2D6A4F]">
-                                    <SplitTextReveal as="span" type="chars" stagger={0.03} once={false} delay={0.3}>
+                                    <SplitTextReveal as="span" type="chars" stagger={0.03} once={true} blur={false} trigger="load" delay={0.3}>
                                         AI in Action
                                     </SplitTextReveal>
                                     <motion.span
@@ -57,7 +57,9 @@ const ExperiencePage = () => {
                             className="text-lg sm:text-xl max-w-2xl mx-auto text-slate-600 font-body leading-relaxed"
                             type="words"
                             stagger={0.015}
-                            once={false}
+                            once={true}
+                            blur={false}
+                            trigger="load"
                             delay={0.6}
                         >
                             Don't just read about our AI solutions - try them yourself. Test our voice AI and chatbot live, right here.
