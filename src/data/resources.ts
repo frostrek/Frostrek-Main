@@ -766,6 +766,8 @@ A data breach in an AI training pipeline doesn't just expose current data - it p
 
 Security is the foundation that makes everything else possible.
 
+Planning an annotation project in Delhi NCR? Explore our [LLM training data services](/solutions/llm-model-training) to see how we prepare and review datasets before fine-tuning.
+
 ---
 
 *Contact Frostrek AI via our [Contact Portal](/contact) to learn about our enterprise security protocols.*`,

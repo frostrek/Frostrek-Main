@@ -811,7 +811,7 @@ const LLMEvaluationRLHFPage = () => {
         <div className="relative min-h-screen bg-[#ffffff] text-[#2D6A4F] font-body selection:bg-[#E8F5EE]">
             <SEO
                 title="Human LLM Evaluation & RLHF Services | Frostrek AI"
-                description="Compare model responses against a support policy. See how human reviewers score accuracy, explain preferences and flag answers for correction."
+                description="Frostrek AI reviewers use your rubric to compare customer support responses, flag errors and verify LLM answers before training. Discuss an RLHF pilot."
                 keywords="LLM evaluation services, RLHF preference data, SFT data curation, Golden Response, Source Truth verification, AI data QA, model rubrics"
                 path="/solutions/llm-evaluation-rlhf"
                 schema={[serviceSchema, breadcrumbSchema, faqSchema]}

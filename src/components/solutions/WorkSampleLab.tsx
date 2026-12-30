@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import { Expand, RotateCcw, X } from 'lucide-react';
 import { scrollToFragment } from '../../utils/scrollToFragment';
+import { useModalFocusTrap } from '../../utils/useModalFocusTrap';
 
 export interface WorkSampleChoice {
     id: string;
@@ -39,9 +40,9 @@ export default function WorkSampleLab({ heading, intro, samples }: WorkSampleLab
     const [pythonRowsInput, setPythonRowsInput] = useState<string>('5000');
     const [lightboxSample, setLightboxSample] = useState<WorkSampleItem | null>(null);
     const [zoomFull, setZoomFull] = useState(false);
+    const dialogRef = useRef<HTMLDivElement>(null);
     const closeBtnRef = useRef<HTMLButtonElement>(null);
     const openerBtnRef = useRef<HTMLButtonElement | null>(null);
-    const wasLightboxOpenRef = useRef(false);
 
     // Sync active sample with URL hash (#sample-1 .. #sample-6) without exposing answers
     useEffect(() => {
@@ -56,30 +57,13 @@ export default function WorkSampleLab({ heading, intro, samples }: WorkSampleLab
         return () => window.clearTimeout(timerId);
     }, [hash, samples]);
 
-    useEffect(() => {
-        if (lightboxSample) {
-            wasLightboxOpenRef.current = true;
-            const prevOverflow = document.body.style.overflow;
-            document.body.style.overflow = 'hidden';
-            closeBtnRef.current?.focus();
-            const onKeyDown = (e: KeyboardEvent) => {
-                if (e.key === 'Escape') {
-                    setLightboxSample(null);
-                }
-            };
-            window.addEventListener('keydown', onKeyDown);
-            return () => {
-                document.body.style.overflow = prevOverflow;
-                window.removeEventListener('keydown', onKeyDown);
-            };
-        }
-        if (wasLightboxOpenRef.current) {
-            wasLightboxOpenRef.current = false;
-            const opener = openerBtnRef.current;
-            window.requestAnimationFrame(() => opener?.focus());
-        }
-        return undefined;
-    }, [lightboxSample]);
+    useModalFocusTrap({
+        isOpen: Boolean(lightboxSample),
+        dialogRef,
+        initialFocusRef: closeBtnRef,
+        restoreFocusRef: openerBtnRef,
+        onClose: () => setLightboxSample(null),
+    });
 
     const handleSelectSample = (id: string) => {
         setActiveSampleId(id);
@@ -355,6 +339,8 @@ export default function WorkSampleLab({ heading, intro, samples }: WorkSampleLab
             {/* Full-size keyboard-accessible image viewer */}
             {lightboxSample && typeof document !== 'undefined' && createPortal(
                 <div
+                    ref={dialogRef}
+                    tabIndex={-1}
                     role="dialog"
                     aria-modal="true"
                     aria-label={`${lightboxSample.title} full-size graphic`}

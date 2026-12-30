@@ -1,12 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import '../smart-enquiry/enquiry.js';
-import type { FrostrekEnquiryElement } from '../smart-enquiry/enquiry.js';
+import type {
+    FrostrekEnquiryElement,
+    FrostrekEnquirySubmitDetail,
+} from '../smart-enquiry/enquiry.js';
 import {
     normalizeSmartServiceId,
     servicesList,
     type SmartServiceId,
     type WebsiteBriefPrefill,
 } from '../smart-enquiry/serviceMap';
+import { trackEvent } from '../../utils/analytics';
+import { getSessionAttribution } from '../../utils/attribution';
+import { getStoredConsent } from '../../utils/consent';
+import {
+    createClientRequestId,
+    hasLeadEventFired,
+    markLeadEventFired,
+    postJsonWithTimeout,
+} from '../../utils/idempotentLead';
 
 export interface SmartEnquiryFormProps {
     initialService?: SmartServiceId;
@@ -37,9 +49,26 @@ export default function SmartEnquiryForm({
     const canonicalService = normalizeSmartServiceId(initialService) || 'website-development';
     const elementRef = useRef<FrostrekEnquiryElement | null>(null);
     const appliedBriefRef = useRef<string>('');
+    const activeRequestIdRef = useRef<string>('');
+    const submitEpochRef = useRef<number>(0);
+    const contextRef = useRef({
+        canonicalService,
+        initialPrompt,
+        initialWebsiteBrief,
+        originPage,
+        originButton,
+    });
 
     const [prevCanonical, setPrevCanonical] = useState<string>(canonicalService);
     const [activeServiceId, setActiveServiceId] = useState<string>(canonicalService);
+
+    contextRef.current = {
+        canonicalService,
+        initialPrompt,
+        initialWebsiteBrief,
+        originPage,
+        originButton,
+    };
 
     if (prevCanonical !== canonicalService) {
         setPrevCanonical(canonicalService);
@@ -117,7 +146,7 @@ export default function SmartEnquiryForm({
         }
     }, [canonicalService, initialWebsiteBrief]);
 
-    // Sync active service when user switches rail or mobile dropdown inside Shadow DOM
+    // Sync active service & handle Smart Enquiry submission via Resend (/api/contact.php)
     useEffect(() => {
         const el = elementRef.current;
         const shadow = el?.shadowRoot;
@@ -129,11 +158,139 @@ export default function SmartEnquiryForm({
             }
         };
 
+        const handleDraftChange = () => {
+            submitEpochRef.current += 1;
+            activeRequestIdRef.current = '';
+        };
+
+        const handleEnquirySubmit = async (evt: Event) => {
+            const customEvt = evt as CustomEvent<FrostrekEnquirySubmitDetail>;
+            const detail = customEvt.detail;
+            if (!detail) return;
+
+            const epoch = ++submitEpochRef.current;
+            if (!activeRequestIdRef.current) {
+                activeRequestIdRef.current = createClientRequestId();
+            }
+            const requestId = activeRequestIdRef.current;
+
+            el.setSubmissionState?.({ submitting: true, submitted: false, error: '' });
+
+            const ctx = contextRef.current;
+            const isAuditRoute =
+                typeof window !== 'undefined' &&
+                window.location.pathname.replace(/\/$/, '').endsWith('/audit');
+            const source =
+                isAuditRoute && detail.serviceId === 'ai-visibility'
+                    ? 'SEO_GEO_AEO_FREE_AUDIT'
+                    : 'smart_enquiry';
+
+            const reachType =
+                detail.project.for === 'A client'
+                    ? `Partnership · ${detail.serviceName}`
+                    : detail.serviceName;
+
+            const includeTopicPrompt =
+                Boolean(ctx.initialPrompt?.trim()) && detail.serviceId === ctx.canonicalService;
+            const includeWebsiteBrief =
+                detail.serviceId === 'website-development' && Boolean(ctx.initialWebsiteBrief);
+
+            const briefFields = Object.entries(detail.brief || {}).map(([label, value]) => ({
+                label,
+                value,
+            }));
+
+            const payload = {
+                requestId,
+                source,
+                serviceId: detail.serviceId,
+                serviceName: detail.serviceName,
+                contact_name: detail.contact.name || '',
+                workEmail: detail.contact.email || '',
+                company: detail.contact.company || '',
+                reachType,
+                enquiryScope:
+                    detail.project.for === 'A client'
+                        ? 'Partnership · Client project'
+                        : 'Project enquiry',
+                focus: detail.project.focus || '',
+                audience: detail.project.for || '',
+                serviceDetailValue: detail.project.field || '',
+                serviceSelectValue: detail.project.choice || '',
+                originPage: detail.originPage || ctx.originPage || '',
+                originButton: detail.originButton || ctx.originButton || '',
+                topicPrompt: includeTopicPrompt ? ctx.initialPrompt?.trim() || '' : '',
+                websiteBrief: includeWebsiteBrief ? ctx.initialWebsiteBrief : undefined,
+                briefFields,
+                projectDetails: detail.project.details || '',
+                ...(detail.serviceId === 'ai-visibility'
+                    ? {
+                          business_name: detail.contact.company || '',
+                          business_email: detail.contact.email || '',
+                          website_url: detail.project.website || '',
+                          business_type: detail.project.choice || '',
+                          top_priority: detail.project.focus || '',
+                          target_market: detail.project.field || '',
+                          audit_review_type: detail.project.review || '',
+                      }
+                    : {}),
+            };
+
+            try {
+                const { ok, data } = await postJsonWithTimeout<{
+                    success?: boolean;
+                    error?: string;
+                    requestId?: string;
+                    deduplicated?: boolean;
+                }>('/api/contact.php', payload, 15000);
+
+                if (epoch !== submitEpochRef.current) return;
+
+                if (!ok || !data.success) {
+                    throw new Error(data.error || 'Failed to send message.');
+                }
+
+                el.setSubmissionState?.({ submitting: false, submitted: true, error: '' });
+
+                if (!hasLeadEventFired(requestId)) {
+                    markLeadEventFired(requestId);
+                    trackEvent('generate_lead', {
+                        source,
+                        service_id: detail.serviceId,
+                        reach_type: reachType,
+                        request_id: requestId,
+                        consent_state: getStoredConsent(),
+                        ...getSessionAttribution(),
+                    });
+                }
+
+                activeRequestIdRef.current = '';
+            } catch (err) {
+                if (epoch !== submitEpochRef.current) return;
+                const errorMessage =
+                    err instanceof DOMException && err.name === 'AbortError'
+                        ? 'The request timed out. Click Send Message again to retry without duplicating your enquiry.'
+                        : err instanceof Error && err.message
+                          ? err.message
+                          : 'Failed to send message. Please try again.';
+                el.setSubmissionState?.({
+                    submitting: false,
+                    submitted: false,
+                    error: errorMessage,
+                });
+            }
+        };
+
         shadow.addEventListener('click', syncActive);
         shadow.addEventListener('change', syncActive);
+        el.addEventListener('frostrek-enquiry-change', handleDraftChange);
+        el.addEventListener('frostrek-enquiry-submit', handleEnquirySubmit);
+
         return () => {
             shadow.removeEventListener('click', syncActive);
             shadow.removeEventListener('change', syncActive);
+            el.removeEventListener('frostrek-enquiry-change', handleDraftChange);
+            el.removeEventListener('frostrek-enquiry-submit', handleEnquirySubmit);
         };
     }, []);
 

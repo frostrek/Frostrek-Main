@@ -200,7 +200,6 @@ const AIDevelopmentCostIndiaPage = () => {
                 description="Compare AI consulting, agents, document processing and LLM data costs in India. Estimate setup, rollout and monthly costs with six editable examples."
                 path="/resources/blog/ai-development-cost-in-india"
                 type="article"
-                noindex={true}
             />
 
             <style>{`

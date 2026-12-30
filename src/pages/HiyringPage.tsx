@@ -226,7 +226,7 @@ const softwareSchema = JSON.stringify({
                     </motion.div>
 
                     {/* Headline */}
-                    <div className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif mb-8 tracking-tight max-w-5xl mx-auto leading-tight text-[#2D6A4F]">
+                    <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif mb-8 tracking-tight max-w-5xl mx-auto leading-tight text-[#2D6A4F]">
                         <SplitTextReveal as="span" className="text-[#FF5722]" type="chars" stagger={0.02} once={false}>
                             Hiyring
                         </SplitTextReveal>
@@ -238,7 +238,7 @@ const softwareSchema = JSON.stringify({
                         <SplitTextReveal as="span" type="chars" stagger={0.02} once={false} delay={0.3}>
                             Interviews & Smarter Hiring
                         </SplitTextReveal>
-                    </div>
+                    </h1>
 
                     {/* Subtext */}
                     <SplitTextReveal

@@ -34,7 +34,6 @@ const WhyAIAgentsFailPage = () => {
                 description="Discover why AI agents fail in real businesses, with practical examples of CRM integration, customer support, e-commerce automation, guardrails and AI testing."
                 path="/resources/blog/why-ai-agents-fail-in-real-businesses"
                 type="article"
-                noindex={true}
             />
 
             <style>{`

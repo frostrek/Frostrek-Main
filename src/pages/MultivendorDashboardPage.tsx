@@ -179,7 +179,7 @@ const AUDIENCE_CARDS = [
 
 const TECH_STACK_MARQUEE = [
     { category: 'Frontend', name: 'Next.js', image: '/techstack/Next.js.svg' },
-    { category: 'Frontend', name: 'React', image: 'https://cdn.worldvectorlogo.com/logos/react-2.svg' },
+    { category: 'Frontend', name: 'React', image: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg' },
     { category: 'Frontend', name: 'Tailwind CSS', image: '/techstack/Tailwind CSS.svg' },
     { category: 'Backend', name: 'Node.js', image: '/techstack/Node.js.svg' },
     { category: 'Backend', name: 'FastAPI', image: '/techstack/FastAPI.svg' },
@@ -361,7 +361,7 @@ const MultivendorDashboardPage = () => {
                         </motion.div>
 
                         {/* Headline */}
-                        <div className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-serif mb-8 tracking-tight max-w-5xl mx-auto leading-tight text-[#2D6A4F]">
+                        <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-serif mb-8 tracking-tight max-w-5xl mx-auto leading-tight text-[#2D6A4F]">
                             <SplitTextReveal as="span" className="text-[#2D6A4F]" type="chars" stagger={0.02} once={false}>
                                 Multivendor Dashboard
                             </SplitTextReveal>
@@ -369,7 +369,7 @@ const MultivendorDashboardPage = () => {
                             <SplitTextReveal as="span" className="text-[#2D6A4F]" type="chars" stagger={0.02} once={false} delay={0.2}>
                                 One Command Center for Your Entire E-Commerce Empire
                             </SplitTextReveal>
-                        </div>
+                        </h1>
 
                         {/* Answer-First SEO Subtext */}
                         <p

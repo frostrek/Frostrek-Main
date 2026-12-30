@@ -98,7 +98,6 @@ const HowToChooseAICompanyIndiaPage = () => {
                 description="Compare AI development companies in India, understand project costs, evaluate AI solutions and choose the right development partner for your business."
                 path="/resources/blog/how-to-choose-ai-development-company-india"
                 type="article"
-                noindex={true}
             />
 
             <style>{`

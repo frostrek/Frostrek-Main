@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Maximize2, X } from 'lucide-react';
+import { useModalFocusTrap } from '../../utils/useModalFocusTrap';
 
 export interface ServiceVisualCardProps {
     src: string;
@@ -24,8 +25,8 @@ export default function ServiceVisualCard({
     const [lightboxOpen, setLightboxOpen] = useState(false);
     const [zoomFull, setZoomFull] = useState(false);
     const triggerBtnRef = useRef<HTMLButtonElement | null>(null);
+    const dialogRef = useRef<HTMLDivElement>(null);
     const closeBtnRef = useRef<HTMLButtonElement>(null);
-    const wasOpenRef = useRef(false);
     const headingId = useId();
 
     const openLightboxFrom = (btn: HTMLButtonElement) => {
@@ -34,30 +35,13 @@ export default function ServiceVisualCard({
         setLightboxOpen(true);
     };
 
-    useEffect(() => {
-        if (lightboxOpen) {
-            wasOpenRef.current = true;
-            const prevOverflow = document.body.style.overflow;
-            document.body.style.overflow = 'hidden';
-            closeBtnRef.current?.focus();
-            const handleKeyDown = (e: KeyboardEvent) => {
-                if (e.key === 'Escape') {
-                    setLightboxOpen(false);
-                }
-            };
-            window.addEventListener('keydown', handleKeyDown);
-            return () => {
-                document.body.style.overflow = prevOverflow;
-                window.removeEventListener('keydown', handleKeyDown);
-            };
-        }
-        if (wasOpenRef.current) {
-            wasOpenRef.current = false;
-            const target = triggerBtnRef.current;
-            window.requestAnimationFrame(() => target?.focus());
-        }
-        return undefined;
-    }, [lightboxOpen]);
+    useModalFocusTrap({
+        isOpen: lightboxOpen,
+        dialogRef,
+        initialFocusRef: closeBtnRef,
+        restoreFocusRef: triggerBtnRef,
+        onClose: () => setLightboxOpen(false),
+    });
 
     return (
         <div className="rounded-2xl border border-[#C8E6DA] bg-[#F4FAF7]/65 p-4 sm:p-5 space-y-3">
@@ -110,6 +94,8 @@ export default function ServiceVisualCard({
 
             {lightboxOpen && typeof document !== 'undefined' && createPortal(
                 <div
+                    ref={dialogRef}
+                    tabIndex={-1}
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby={headingId}

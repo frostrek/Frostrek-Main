@@ -272,7 +272,7 @@ const TECH_STACK_MARQUEE = [
     { category: 'AI & ML', name: 'Google OR-Tools', image: '/techstack/OR-tools.png' },
     { category: 'AI & ML', name: 'TensorFlow', image: 'https://cdn.worldvectorlogo.com/logos/tensorflow-2.svg' },
     { category: 'Frontend', name: 'Next.js', image: '/techstack/Next.js.svg' },
-    { category: 'Frontend', name: 'React', image: 'https://cdn.worldvectorlogo.com/logos/react-2.svg' },
+    { category: 'Frontend', name: 'React', image: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg' },
     { category: 'Frontend', name: 'Tailwind CSS', image: '/techstack/Tailwind CSS.svg' },
     { category: 'Alerting', name: 'Twilio', image: '/techstack/Twilio.png' },
     { category: 'Infrastructure', name: 'AWS', image: '/techstack/AWS.svg' },

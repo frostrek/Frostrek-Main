@@ -36,14 +36,19 @@ export class FrostrekEnquiry extends HTMLElement {
     this.drafts=new Map();
     this.contact={};
     this.step=0;
+    this.submitting=false;
+    this.submitted=false;
+    this.submitError='';
     this.root.addEventListener('click',e=>this.clickAction(e));
     this.root.addEventListener('submit',e=>{e.preventDefault();this.advance()});
     for(const event of ['input','change'])this.root.addEventListener(event,e=>{
       const el=e.target;
-      if(el.id==='service' && event==='change')this.switchTo(el.value);
+      if(el.id==='service' && event==='change')return this.switchTo(el.value);
       if(!el.name)return;
       (this.step===0?this.project:this.contact)[el.name]=el.value;
+      this.submitError='';
       this.clearError(el);
+      this.notifyChange();
     });
   }
   connectedCallback(){
@@ -52,12 +57,44 @@ export class FrostrekEnquiry extends HTMLElement {
     this.switchTo(this.getAttribute('service')||r.id,false);
     if(this.service.id==='ai-visibility'&&(this.getAttribute('review')==='shopify'||r.shopify))this.choose('review','Shopify store');
   }
+  notifyChange(){
+    this.dispatchEvent(new CustomEvent('frostrek-enquiry-change',{bubbles:true,composed:true}));
+  }
+  setSubmissionState({submitting=false,submitted=false,error=''}={}){
+    this.submitting=Boolean(submitting);
+    this.submitted=Boolean(submitted);
+    this.submitError=error?String(error):'';
+    if(this.step===2){
+      this.draw(false);
+      if(this.submitError){
+        const alertEl=this.root.querySelector('.alert');
+        if(alertEl)alertEl.focus({preventScroll:true});
+      }else if(this.submitted){
+        const h1=this.root.querySelector('h1');
+        if(h1)h1.focus({preventScroll:true});
+      }
+    }
+  }
+  resetEnquiry(){
+    this.drafts.clear();
+    this.contact={};
+    this.submitting=false;
+    this.submitted=false;
+    this.submitError='';
+    const currentId=this.service?.id||services[0].id;
+    this.switchTo(currentId,true);
+    this.notifyChange();
+  }
   switchTo(id,focus=true){
     this.service=services.find(s=>s.id===id)||services[0];
     if(!this.drafts.has(this.service.id))this.drafts.set(this.service.id,{});
     this.project=this.drafts.get(this.service.id);
     this.step=0;
+    this.submitting=false;
+    this.submitted=false;
+    this.submitError='';
     this.draw(focus);
+    this.notifyChange();
   }
   choose(k,value){
     const d=this.project;
@@ -67,22 +104,43 @@ export class FrostrekEnquiry extends HTMLElement {
       this.root.querySelector('#choice').value=d.choice||'';
     }
     d[k]=value;
+    this.submitError='';
     this.root.querySelectorAll('[data-key="'+k+'"]').forEach(b=>b.setAttribute('aria-pressed',String(b.value===value)));
+    this.notifyChange();
   }
   clickAction(e){
     const b=e.target.closest('button');
-    if(!b)return;
+    if(!b||b.disabled)return;
     const {key,service,action}=b.dataset;
+    if(this.submitting)return;
     if(service)return this.switchTo(service);
     if(key)return this.choose(key,this.project[key]===b.value?'':b.value);
-    if(action==='sample'){
-      Object.assign(this.contact,{name:'Alex Sharma',email:'alex@example.com',company:'Example Studio'});
-      this.draw(false);
-      this.root.querySelector('#name').focus();
+    if(action==='submit'){
+      if(this.submitted)return;
+      this.dispatchEvent(new CustomEvent('frostrek-enquiry-submit',{
+        bubbles:true,
+        composed:true,
+        detail:{
+          serviceId:this.service.id,
+          serviceName:this.service.name,
+          brief:this.brief,
+          project:{...this.project},
+          contact:{...this.contact},
+          originPage:this.originPage||'',
+          originButton:this.originButton||''
+        }
+      }));
+      return;
+    }
+    if(action==='reset'){
+      return this.resetEnquiry();
     }
     if(action==='back'||action==='edit'){
+      this.submitted=false;
+      this.submitError='';
       this.step=action==='edit'?0:this.step-1;
       this.draw();
+      this.notifyChange();
     }
   }
   clearError(el){
@@ -138,8 +196,14 @@ export class FrostrekEnquiry extends HTMLElement {
   }
   content(){
     const s=this.service,partner=this.project.for==='A client';
-    if(this.step===2)return '<h1 tabindex="-1">Review your enquiry</h1><p>This is how your project brief would look.</p><dl>'+Object.entries(this.brief).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl><div class="notice">✓ Preview complete. No message has been sent.</div>';
-    if(this.step===1)return '<h1 tabindex="-1">How can we reach you?</h1><p>'+esc(s.name)+' · '+(partner?'Partner':'Project')+' enquiry</p><div class="notice">Preview only. Use sample details to try this step.<button type="button" data-action="sample">Use sample contact details</button></div><div class="pair">'+this.field('name','Full name','Alex Sharma',true)+this.field('email','Work email','alex@example.com',true)+'</div>'+this.field('company','Company','Example Studio')+'<small>* Required fields</small>';
+    if(this.step===2){
+      const dl='<dl>'+Object.entries(this.brief).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>';
+      if(this.submitted){
+        return '<h1 tabindex="-1">Message Sent!</h1><p>Thank you, '+esc(this.contact.name||'there')+'. Your '+esc(s.name)+' enquiry has been delivered to our team.</p>'+dl+'<div class="notice-ok" role="status">✓ Your message has been delivered to Frostrek AI. We\'ll respond shortly.</div>';
+      }
+      return '<h1 tabindex="-1">Review &amp; send your enquiry</h1><p>Confirm your project brief below, then click Send Message to deliver it to our team.</p>'+dl+(this.submitError?'<div class="alert" role="alert" tabindex="-1">'+esc(this.submitError)+'</div>':'');
+    }
+    if(this.step===1)return '<h1 tabindex="-1">How can we reach you?</h1><p>'+esc(s.name)+' · '+(partner?'Partner':'Project')+' enquiry</p><div class="pair">'+this.field('name','Full name','Jane Doe',true)+this.field('email','Work email','jane@company.com',true)+'</div>'+this.field('company','Company','Acme Corp')+'<small>* Required fields</small>';
     return '<h1 tabindex="-1">'+esc(s.title)+'</h1><p>'+esc(s.intro)+'</p>'+
     (s.id==='ai-visibility'?this.chips('review','Which review do you need?',['Shopify store','General website'])+this.field('website','Website URL','https://example.com',true):'')+
     this.chips('focus',s.question,s.options)+this.chips('for','Who is this for?',['My business','A client'])+
@@ -149,10 +213,16 @@ export class FrostrekEnquiry extends HTMLElement {
   draw(focus=true){
     const active=s=>s===this.service;
     const panel=this.step===2?'section':'form';
-    this.root.innerHTML='<style>'+styles+'</style><div class="layout"><aside><div class="rail">Choose a service</div><nav aria-label="Choose a service">'+services.map((s,i)=>'<button type="button" data-service="'+s.id+'" aria-pressed="'+active(s)+'">'+svg(icons[i])+esc(s.name)+(active(s)?'<b aria-hidden="true">›</b>':'')+'</button>').join('')+'</nav><label for="service">Choose a service</label><select id="service">'+services.map(s=>'<option value="'+s.id+'" '+(active(s)?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select><div class="land"></div></aside><div class="panel"><ol>'+['Project','Contact','Review'].map((s,i)=>'<li '+(i===this.step?'aria-current="step"':'')+' class="'+(i<=this.step?'active':'')+'"><b>'+(i<this.step?'✓':i+1)+'</b>'+s+'</li>').join('')+'</ol><'+panel+' autocomplete="off" novalidate>'+this.content()+
-    '<footer>'+(this.step?'<button type="button" data-action="back">← Back</button>':'')+
-    (this.step!==1?'<small>Preview only · Nothing will be sent</small>':'')+
-    (this.step===2?'<button type="button" data-action="edit" class="primary">Edit project details</button>':'<button class="primary" type="submit">'+(this.step?'Review enquiry →':'Continue →')+'</button>')+'</footer></'+panel+'></div></div>';
+    const disabled=this.submitting?' disabled':'';
+    const footerHtml=this.step===2
+      ?(this.submitted
+        ?'<span></span><button type="button" data-action="reset" class="primary">Send another enquiry</button>'
+        :'<button type="button" data-action="back"'+disabled+'>← Back</button><div class="actions"><button type="button" data-action="edit" class="secondary"'+disabled+'>Edit details</button><button type="button" data-action="submit" class="primary"'+disabled+'>'+(this.submitting?'Sending...':'Send Message →')+'</button></div>')
+      :(this.step
+        ?'<button type="button" data-action="back">← Back</button><button class="primary" type="submit">Review &amp; send →</button>'
+        :'<small>Step 1 of 3 · Details reviewed before sending</small><button class="primary" type="submit">Continue →</button>');
+    this.root.innerHTML='<style>'+styles+'</style><div class="layout"><aside><div class="rail">Choose a service</div><nav aria-label="Choose a service">'+services.map((s,i)=>'<button type="button" data-service="'+s.id+'" aria-pressed="'+active(s)+'"'+disabled+'>'+svg(icons[i])+esc(s.name)+(active(s)?'<b aria-hidden="true">›</b>':'')+'</button>').join('')+'</nav><label for="service">Choose a service</label><select id="service"'+disabled+'>'+services.map(s=>'<option value="'+s.id+'" '+(active(s)?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select><div class="land"></div></aside><div class="panel"><ol>'+['Project','Contact','Review'].map((s,i)=>'<li '+(i===this.step?'aria-current="step"':'')+' class="'+(i<=this.step?'active':'')+'"><b>'+(i<this.step||(this.submitted&&i===2)?'✓':i+1)+'</b>'+s+'</li>').join('')+'</ol><'+panel+' autocomplete="off" novalidate>'+this.content()+
+    '<footer>'+footerHtml+'</footer></'+panel+'></div></div>';
     if(focus){
       this.root.querySelector('h1').focus({preventScroll:true});
       if(this.getBoundingClientRect().top<0)this.scrollIntoView({block:'start'});

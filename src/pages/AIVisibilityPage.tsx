@@ -439,8 +439,8 @@ export default function AIVisibilityPage() {
             itemType="https://schema.org/Service"
         >
             <SEO
-                title="SEO, GEO & AEO Services in Gurgaon | Frostrek AI"
-                description="Improve your Google and AI search visibility with Frostrek AI in Gurgaon. Explore SEO, GEO and AEO audits, implementation and AI citation tracking."
+                title="AEO for Service Businesses in Gurgaon | SEO & GEO | Frostrek"
+                description="Request a free initial audit from Frostrek AI. See how your service business appears in Google and AI answers and which website issues to fix first."
                 path="/solutions/ai-visibility"
                 keywords="SEO GEO AEO services, generative engine optimization services, answer engine optimization agency, AI visibility audit, technical SEO, React Next.js SEO"
                 schema={[graphSchema, faqSchema]}

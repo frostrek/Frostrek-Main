@@ -52,7 +52,11 @@ if (!$data) {
 }
 
 $source = trim($data['source'] ?? '');
+$serviceName = trim($data['serviceName'] ?? '');
+$serviceId = trim($data['serviceId'] ?? '');
+$rawBriefFields = is_array($data['briefFields'] ?? null) ? $data['briefFields'] : [];
 $isAudit = ($source === 'SEO_GEO_AEO_FREE_AUDIT') || !empty($data['website_url']) || !empty($data['target_market']);
+$isSmartEnquiry = ($source === 'smart_enquiry') || (!empty($serviceName) && !empty($rawBriefFields));
 
 // Extract common and audit-specific fields
 $contactName = trim($data['contact_name'] ?? '');
@@ -98,9 +102,15 @@ if ($isAudit) {
         echo json_encode(["success" => false, "error" => "Contact name is required."]);
         exit();
     }
-    if (empty($websiteUrl) && empty($businessName) && empty($projectDetails)) {
+    if (empty($websiteUrl) && empty($businessName) && empty($projectDetails) && empty($rawBriefFields)) {
         http_response_code(400);
         echo json_encode(["success" => false, "error" => "Website URL or Business Name is required."]);
+        exit();
+    }
+} elseif ($isSmartEnquiry) {
+    if ((empty($firstName) && empty($contactName)) || (empty($projectDetails) && empty($rawBriefFields))) {
+        http_response_code(400);
+        echo json_encode(["success" => false, "error" => "Name and project details are required."]);
         exit();
     }
 } else {
@@ -108,6 +118,91 @@ if ($isAudit) {
         http_response_code(400);
         echo json_encode(["success" => false, "error" => "Required fields are missing."]);
         exit();
+    }
+}
+
+function buildDetailRowHtml($label, $value) {
+    $labelStr = trim((string)$label);
+    $valStr = trim((string)$value);
+    if ($labelStr === '' || $valStr === '') {
+        return '';
+    }
+    $safeLabel = htmlspecialchars($labelStr, ENT_QUOTES, 'UTF-8');
+    $safeVal = nl2br(htmlspecialchars($valStr, ENT_QUOTES, 'UTF-8'));
+    if (filter_var($valStr, FILTER_VALIDATE_EMAIL)) {
+        $safeHref = htmlspecialchars($valStr, ENT_QUOTES, 'UTF-8');
+        $renderedVal = "<a href=\"mailto:{$safeHref}\" style=\"color: #2D6A4F; font-weight: 600; text-decoration: none;\">{$safeVal}</a>";
+    } elseif (preg_match('#^https?://#i', $valStr) && filter_var($valStr, FILTER_VALIDATE_URL)) {
+        $safeHref = htmlspecialchars($valStr, ENT_QUOTES, 'UTF-8');
+        $renderedVal = "<a href=\"{$safeHref}\" target=\"_blank\" style=\"color: #2D6A4F; font-weight: 600; text-decoration: underline;\">{$safeVal}</a>";
+    } else {
+        $renderedVal = "<span style=\"color: #0F172A; font-weight: 500;\">{$safeVal}</span>";
+    }
+    return "<tr><td width=\"165\" valign=\"top\" style=\"padding: 13px 12px 13px 0; color: #475569; font-weight: 700; border-bottom: 1px solid #F1F5F9;\">{$safeLabel}:</td><td style=\"padding: 13px 0; border-bottom: 1px solid #F1F5F9;\">{$renderedVal}</td></tr>";
+}
+
+// Collect optional structured rows (Smart Enquiry brief fields, prompt, website brief, consulting/dev context)
+$originPage = trim($data['originPage'] ?? '');
+$originButton = trim($data['originButton'] ?? '');
+$topicPrompt = trim($data['topicPrompt'] ?? '');
+$auditReviewType = trim($data['audit_review_type'] ?? '');
+$websiteBrief = is_array($data['websiteBrief'] ?? null) ? $data['websiteBrief'] : [];
+
+$extraContactRowsHtml = '';
+$extraPairs = [
+    ['Service Context', $data['serviceContext'] ?? ''],
+    ['AI Consulting Focus', $data['consultingOption'] ?? ''],
+    ['Website Type', $data['websiteType'] ?? ''],
+    ['Existing Website URL', $data['existingWebsiteUrl'] ?? ''],
+    ['Required Features', $data['requiredFeatures'] ?? ''],
+    ['Business Location', $data['businessLocation'] ?? ''],
+    ['Preferred Launch Period', $data['preferredLaunchPeriod'] ?? ''],
+];
+foreach ($extraPairs as [$lbl, $val]) {
+    $extraContactRowsHtml .= buildDetailRowHtml($lbl, $val);
+}
+
+$smartRowsHtml = '';
+$seenSmartLabels = [];
+foreach ($rawBriefFields as $item) {
+    if (!is_array($item)) continue;
+    $lbl = trim((string)($item['label'] ?? ''));
+    $val = trim((string)($item['value'] ?? ''));
+    if ($lbl === '' || $val === '' || strcasecmp($lbl, 'Project details') === 0) {
+        continue;
+    }
+    $seenSmartLabels[strtolower($lbl)] = true;
+    $smartRowsHtml .= buildDetailRowHtml($lbl, $val);
+}
+if ($topicPrompt !== '') {
+    $smartRowsHtml .= buildDetailRowHtml('Enquiry Focus Prompt', $topicPrompt);
+}
+if (!empty($websiteBrief)) {
+    $wbParts = [];
+    if (!empty($websiteBrief['websiteType'])) $wbParts[] = 'Type: ' . $websiteBrief['websiteType'];
+    if (!empty($websiteBrief['existingWebsite'])) $wbParts[] = 'Existing Website: ' . $websiteBrief['existingWebsite'];
+    if (!empty($websiteBrief['location'])) $wbParts[] = 'Location: ' . $websiteBrief['location'];
+    if (!empty($websiteBrief['features']) && is_array($websiteBrief['features'])) {
+        $wbParts[] = 'Features: ' . implode(', ', $websiteBrief['features']);
+    }
+    if (!empty($websiteBrief['preferredLaunchPeriod'])) $wbParts[] = 'Timeline: ' . $websiteBrief['preferredLaunchPeriod'];
+    if (!empty($wbParts)) {
+        $smartRowsHtml .= buildDetailRowHtml('Website Brief', implode("\n", $wbParts));
+    }
+}
+
+$auditExtraRowsHtml = '';
+if ($isAudit) {
+    $auditExtraPairs = [
+        ['Review Type', $auditReviewType],
+        ['Enquiry Scope', $data['enquiryScope'] ?? ''],
+        ['Audience', $data['audience'] ?? ''],
+        ['Original Page', $originPage],
+        ['Original CTA', $originButton],
+        ['Enquiry Focus Prompt', $topicPrompt],
+    ];
+    foreach ($auditExtraPairs as [$lbl, $val]) {
+        $auditExtraRowsHtml .= buildDetailRowHtml($lbl, $val);
     }
 }
 
@@ -125,10 +220,13 @@ $safeTopCompetitors = nl2br(htmlspecialchars($topCompetitors, ENT_QUOTES, 'UTF-8
 $safeJobTitle = htmlspecialchars($jobTitle, ENT_QUOTES, 'UTF-8');
 $safeWorkEmail = htmlspecialchars($workEmail, ENT_QUOTES, 'UTF-8');
 $safeReachType = htmlspecialchars($reachType, ENT_QUOTES, 'UTF-8');
-$safeProjectDetails = nl2br(htmlspecialchars($projectDetails, ENT_QUOTES, 'UTF-8'));
+$safeServiceName = htmlspecialchars($serviceName ?: $reachType, ENT_QUOTES, 'UTF-8');
+$safeOriginPage = htmlspecialchars($originPage ?: '/audit', ENT_QUOTES, 'UTF-8');
+$safeOriginUrl = ($originPage && $originPage[0] === '/') ? 'https://www.frostrek.com' . $safeOriginPage : 'https://www.frostrek.com/audit';
+$safeProjectDetails = nl2br(htmlspecialchars($projectDetails ?: 'Submitted via structured form fields.', ENT_QUOTES, 'UTF-8'));
 
 if ($isAudit) {
-    $emailSubject = "New Audit Request: " . ($businessName ?: $safeFullName) . (!empty($websiteUrl) ? " ({$websiteUrl})" : "");
+    $emailSubject = "New Audit Request: " . ($businessName ?: $fullName) . (!empty($websiteUrl) ? " ({$websiteUrl})" : "");
     $mailtoSubject = rawurlencode("Re: Free SEO & AI Visibility Audit - " . ($businessName ?: $fullName));
 
     $htmlTemplate = <<<HTML
@@ -153,7 +251,7 @@ if ($isAudit) {
         <tr>
             <td style="padding: 20px 0 16px; border-bottom: 1px solid #E2E8F0; width: 100%;">
                 <p style="margin: 0; font-size: 15px; color: #334155;">
-                    A prospect has requested a <strong>Free Preliminary SEO &amp; AI Visibility Audit</strong> from <a href="https://www.frostrek.com/audit" style="color: #2D6A4F; text-decoration: none;">/audit</a>.
+                    A prospect has requested a <strong>Free Preliminary SEO &amp; AI Visibility Audit</strong> via <a href="{$safeOriginUrl}" style="color: #2D6A4F; text-decoration: none;">{$safeOriginPage}</a>.
                 </p>
             </td>
         </tr>
@@ -206,6 +304,7 @@ if ($isAudit) {
                         <td width="150" valign="top" style="padding: 14px 0; color: #475569; font-weight: 700; border-bottom: 1px solid #F1F5F9;">Top Competitors:</td>
                         <td style="padding: 14px 0; color: #334155; border-bottom: 1px solid #F1F5F9;">{$safeTopCompetitors}</td>
                     </tr>
+                    {$auditExtraRowsHtml}
                     <!-- Full Summary -->
                     <tr>
                         <td width="150" valign="top" style="padding: 20px 0; color: #475569; font-weight: 700;">Audit Summary:</td>
@@ -216,6 +315,67 @@ if ($isAudit) {
                     <!-- Action Button -->
                     <tr>
                         <td colspan="2" align="center" style="padding: 30px 0 10px;">
+                            <a href="mailto:{$safeWorkEmail}?subject={$mailtoSubject}" style="display: inline-block; background-color: #2D6A4F; color: #FFFFFF; font-weight: 600; font-size: 15px; text-decoration: none; padding: 14px 32px; border-radius: 9999px; box-shadow: 0 4px 6px -1px rgba(45, 106, 79, 0.25);">
+                                Reply Directly to {$safeFirstName} &rarr;
+                            </a>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
+HTML;
+} elseif ($isSmartEnquiry) {
+    $emailSubject = "New Service Enquiry ({$safeServiceName}): {$safeFullName}" . ($company !== 'N/A' && $company !== '' ? " - {$safeCompany}" : "");
+    $mailtoSubject = rawurlencode("Re: {$serviceName} Enquiry - Frostrek AI");
+    $smartSubtitleSource = $originPage !== ''
+        ? "from <a href=\"{$safeOriginUrl}\" style=\"color: #2D6A4F; font-weight: 600; text-decoration: none;\">{$safeOriginPage}</a>"
+        : "via the Frostrek Smart Enquiry portal";
+
+    $htmlTemplate = <<<HTML
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>New {$safeServiceName} Enquiry</title>
+</head>
+<body style="margin: 0; padding: 28px 24px; background-color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1E293B;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #FFFFFF; width: 100%; max-width: 680px; margin: 0 auto;">
+        <!-- Header Title -->
+        <tr>
+            <td style="padding-bottom: 18px; border-bottom: 2px solid #2D6A4F; width: 100%;">
+                <h1 style="margin: 0; color: #2D6A4F; font-size: 24px; font-weight: 700; font-family: 'Playfair Display', Georgia, serif; letter-spacing: -0.01em;">
+                    New {$safeServiceName} Enquiry
+                </h1>
+            </td>
+        </tr>
+
+        <!-- Subtitle -->
+        <tr>
+            <td style="padding: 20px 0 16px; border-bottom: 1px solid #E2E8F0; width: 100%;">
+                <p style="margin: 0; font-size: 15px; color: #334155;">
+                    You have received a new structured <strong>{$safeServiceName}</strong> enquiry {$smartSubtitleSource}.
+                </p>
+            </td>
+        </tr>
+
+        <!-- Details Table -->
+        <tr>
+            <td style="padding: 0; width: 100%;">
+                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="font-size: 14px; line-height: 1.6; width: 100%;">
+                    {$smartRowsHtml}
+                    <!-- Project Details -->
+                    <tr>
+                        <td width="165" valign="top" style="padding: 20px 12px 20px 0; color: #475569; font-weight: 700;">Project Details:</td>
+                        <td style="padding: 20px 0;">
+                            <div style="background-color: #FAFCFB; border: 1px solid #E2E8F0; border-left: 4px solid #2D6A4F; border-radius: 8px; padding: 18px; color: #1E293B; font-size: 14px; line-height: 1.6; white-space: pre-wrap; width: 100%; box-sizing: border-box;">{$safeProjectDetails}</div>
+                        </td>
+                    </tr>
+                    <!-- Reply Directly To Button -->
+                    <tr>
+                        <td colspan="2" align="center" style="padding: 32px 0 16px;">
                             <a href="mailto:{$safeWorkEmail}?subject={$mailtoSubject}" style="display: inline-block; background-color: #2D6A4F; color: #FFFFFF; font-weight: 600; font-size: 15px; text-decoration: none; padding: 14px 32px; border-radius: 9999px; box-shadow: 0 4px 6px -1px rgba(45, 106, 79, 0.25);">
                                 Reply Directly to {$safeFirstName} &rarr;
                             </a>
@@ -290,6 +450,7 @@ HTML;
                         <td width="140" valign="top" style="padding: 16px 0; color: #475569; font-weight: 700; border-bottom: 1px solid #F1F5F9;">Subject:</td>
                         <td style="padding: 16px 0; color: #0F172A; border-bottom: 1px solid #F1F5F9;">New Contact Inquiry: {$safeReachType}</td>
                     </tr>
+                    {$extraContactRowsHtml}
                     <!-- Message -->
                     <tr>
                         <td width="140" valign="top" style="padding: 22px 0; color: #475569; font-weight: 700;">Message:</td>
@@ -301,7 +462,7 @@ HTML;
                     <tr>
                         <td colspan="2" align="center" style="padding: 36px 0 20px;">
                             <a href="mailto:{$safeWorkEmail}?subject={$mailtoSubject}" style="display: inline-block; background-color: #2D6A4F; color: #FFFFFF; font-weight: 600; font-size: 15px; text-decoration: none; padding: 14px 32px; border-radius: 9999px; box-shadow: 0 4px 6px -1px rgba(45, 106, 79, 0.25);">
-                                Reply Directly to &rarr;
+                                Reply Directly to {$safeFirstName} &rarr;
                             </a>
                         </td>
                     </tr>

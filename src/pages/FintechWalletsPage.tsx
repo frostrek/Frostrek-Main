@@ -209,7 +209,7 @@ const TECH_STACK_MARQUEE = [
     { category: 'Blockchain', name: 'Ethereum', image: '/techstack/blockchain.png' },
     { category: 'Payments', name: 'Razorpay', image: 'https://cdn.worldvectorlogo.com/logos/razorpay.svg' },
     { category: 'Payments', name: 'Stripe', image: 'https://cdn.worldvectorlogo.com/logos/stripe-4.svg' },
-    { category: 'Payments', name: 'PayPal', image: 'https://cdn.worldvectorlogo.com/logos/paypal-2.svg' },
+    { category: 'Payments', name: 'PayPal', image: 'https://cdn.worldvectorlogo.com/logos/paypal-3.svg' },
     { category: 'Crypto Wallets', name: 'MetaMask', image: 'https://cdn.worldvectorlogo.com/logos/metamask.svg' },
     { category: 'KYC / AML', name: 'Sumsub', image: '/icons/shield.png' },
     { category: 'Backend', name: 'Node.js', image: '/techstack/Node.js.svg' },
@@ -393,7 +393,7 @@ const FintechWalletsPage = () => {
                         </motion.div>
 
                         {/* Headline */}
-                        <div className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif mb-8 tracking-tight max-w-5xl mx-auto leading-tight text-[#2D6A4F]">
+                        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif mb-8 tracking-tight max-w-5xl mx-auto leading-tight text-[#2D6A4F]">
                             <SplitTextReveal as="span" className="text-[#2D6A4F]" type="chars" stagger={0.02} once={false}>
                                 Fintech & Custom Wallets
                             </SplitTextReveal>
@@ -401,7 +401,7 @@ const FintechWalletsPage = () => {
                             <SplitTextReveal as="span" className="text-[#2D6A4F]" type="chars" stagger={0.02} once={false} delay={0.2}>
                                 Built for Scale, Secured for Trust
                             </SplitTextReveal>
-                        </div>
+                        </h1>
 
                         {/* Answer-First SEO Subtext */}
                         <p
