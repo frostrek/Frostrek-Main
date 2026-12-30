@@ -44,7 +44,7 @@ jobs:
           server-dir: ./
 
           # Use a fresh state file to bypass 550 deletion errors for manually deleted server folders
-          state-name: .ftp-deploy-sync-state-v3.json
+          state-name: .ftp-deploy-sync-state-v4.json
 
           # Never touch these folders/files
           exclude: |
