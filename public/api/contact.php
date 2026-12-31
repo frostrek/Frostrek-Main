@@ -55,8 +55,8 @@ $source = trim($data['source'] ?? '');
 $serviceName = trim($data['serviceName'] ?? '');
 $serviceId = trim($data['serviceId'] ?? '');
 $rawBriefFields = is_array($data['briefFields'] ?? null) ? $data['briefFields'] : [];
-$isAudit = ($source === 'SEO_GEO_AEO_FREE_AUDIT') || !empty($data['website_url']) || !empty($data['target_market']);
-$isSmartEnquiry = ($source === 'smart_enquiry') || (!empty($serviceName) && !empty($rawBriefFields));
+$isAudit = ($source === 'SEO_GEO_AEO_FREE_AUDIT') || ($source !== 'smart_enquiry' && (!empty($data['website_url']) || !empty($data['target_market'])));
+$isSmartEnquiry = !$isAudit && (($source === 'smart_enquiry') || (!empty($serviceName) && !empty($rawBriefFields)));
 
 // Extract common and audit-specific fields
 $contactName = trim($data['contact_name'] ?? '');
@@ -328,8 +328,11 @@ if ($isAudit) {
 </html>
 HTML;
 } elseif ($isSmartEnquiry) {
-    $emailSubject = "New Service Enquiry ({$safeServiceName}): {$safeFullName}" . ($company !== 'N/A' && $company !== '' ? " - {$safeCompany}" : "");
-    $mailtoSubject = rawurlencode("Re: {$serviceName} Enquiry - Frostrek AI");
+    $rawSubjService = preg_replace('/[\r\n]+/', ' ', $serviceName ?: $reachType);
+    $rawSubjName = preg_replace('/[\r\n]+/', ' ', $fullName);
+    $rawSubjCompany = preg_replace('/[\r\n]+/', ' ', $company);
+    $emailSubject = "New Service Enquiry ({$rawSubjService}): {$rawSubjName}" . ($company !== 'N/A' && $company !== '' ? " - {$rawSubjCompany}" : "");
+    $mailtoSubject = rawurlencode("Re: {$rawSubjService} Enquiry - Frostrek AI");
     $smartSubtitleSource = $originPage !== ''
         ? "from <a href=\"{$safeOriginUrl}\" style=\"color: #2D6A4F; font-weight: 600; text-decoration: none;\">{$safeOriginPage}</a>"
         : "via the Frostrek Smart Enquiry portal";
@@ -389,7 +392,9 @@ HTML;
 </html>
 HTML;
 } else {
-    $emailSubject = "New Contact Inquiry: {$safeReachType} - {$safeFullName}";
+    $rawSubjReach = preg_replace('/[\r\n]+/', ' ', $reachType);
+    $rawSubjName = preg_replace('/[\r\n]+/', ' ', $fullName);
+    $emailSubject = "New Contact Inquiry: {$rawSubjReach} - {$rawSubjName}";
     $mailtoSubject = rawurlencode("Re: New Contact Inquiry: " . $reachType);
 
     $htmlTemplate = <<<HTML

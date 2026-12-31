@@ -28,7 +28,7 @@ import SpotlightCard from '../components/ui/SpotlightCard';
 import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
 import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
-import { BatchExpiryDemo } from '../components/solutions/Stage3BatchTwoDemos';
+import { BatchExpiryDemo, BatchTraceabilityDemo } from '../components/solutions/Stage3BatchTwoDemos';
 import { InventoryReconciliationDemo } from '../components/solutions/Stage4InternationalDemos';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -2050,8 +2050,9 @@ export default function CustomSoftwarePage() {
                                     </div>
                                 </div>
 
-                                {/* SVC-03 — Stage 3 Batch Expiry Demo (after stock reconciliation, before CTA) */}
+                                {/* SVC-03 — Stage 3 Batch Expiry & Batch Traceability Demos (before CTA) */}
                                 <BatchExpiryDemo />
+                                <BatchTraceabilityDemo />
 
                                 <div>
                                     <Link

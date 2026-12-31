@@ -11,6 +11,7 @@ import SEO from '../components/seo/SEO';
 import WorkSampleLab, { type WorkSampleItem } from '../components/solutions/WorkSampleLab';
 import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
 import { ProcurementAnnotationDemo } from '../components/solutions/Stage3BatchTwoDemos';
+import { InvoiceOcrNewSupplierDemo } from '../components/solutions/Stage5ResearchDemos';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -1133,6 +1134,8 @@ const LLMModelTrainingPage = () => {
                                             {ocrRowOutcome.detail}
                                         </span>
                                     </output>
+
+                                    <InvoiceOcrNewSupplierDemo />
 
                                     <div>
                                         <Link

@@ -35,6 +35,14 @@ export function B2BJourneyDemo() {
     const body = `${flowParts[who]} → ${destParts[goal]}`;
     const detail = `Ask for ${askParts[who]}. ${followParts[goal]}`;
 
+    const [dealerService, setDealerService] = useState(2); // Default Repair (Dealer C · 6 km)
+    const [dealerCUnavailable, setDealerCUnavailable] = useState(false);
+
+    const dealerOptions = ['Sales', 'Installation', 'Repair'] as const;
+    const selectedDealerName = `Dealer ${'ABC'[dealerService]}`;
+    const selectedDealerDistance = `${(dealerService + 1) * 2} km`;
+    const selectedDealerAvailable = dealerService !== 2 || !dealerCUnavailable;
+
     const handleReset = () => {
         setWho(0);
         setGoal(0);
@@ -116,6 +124,110 @@ export function B2BJourneyDemo() {
                     {detail}
                 </p>
             </output>
+
+            {/* SVC-01 Dealer Locator Demo (inserted after journey result, before CTA) */}
+            <div
+                id="svc01-dealer-locator"
+                className="rounded-2xl border border-[#C8E6DA] bg-white p-5 sm:p-6 space-y-4"
+            >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="space-y-1 max-w-2xl">
+                        <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                            Illustrative example · Fictional dealers and distances
+                        </span>
+                        <h4 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                            Which dealer can help with a repair?
+                        </h4>
+                        <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                            A manufacturer in Noida may have several dealers across Delhi NCR. The closest one might only sell products. Try this dealer locator to see which Gurugram outlet offers the service you need.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setDealerService(2);
+                            setDealerCUnavailable(false);
+                        }}
+                        className="px-3 py-1 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                    >
+                        Reset
+                    </button>
+                </div>
+
+                <div className="space-y-2.5">
+                    <div className="text-xs font-bold text-gray-800">
+                        Gurugram · Choose a service
+                    </div>
+                    <div className="flex flex-wrap gap-2" role="group" aria-label="Choose a dealer service">
+                        {dealerOptions.map((opt, idx) => (
+                            <button
+                                key={opt}
+                                type="button"
+                                aria-pressed={dealerService === idx}
+                                onClick={() => setDealerService(idx)}
+                                className={`px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F] ${
+                                    dealerService === idx
+                                        ? 'bg-[#2D6A4F] text-white border-[#2D6A4F]'
+                                        : 'bg-[#FAFCFB] text-gray-800 border-gray-200 hover:border-[#2D6A4F]/50'
+                                }`}
+                            >
+                                {opt}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="divide-y divide-gray-200 border-t border-b border-gray-200">
+                    {dealerOptions.map((opt, idx) => {
+                        const name = `Dealer ${'ABC'[idx]}`;
+                        const distance = `${(idx + 1) * 2} km`;
+                        const available = idx !== 2 || !dealerCUnavailable;
+                        const active = dealerService === idx && available;
+                        return (
+                            <div
+                                key={name}
+                                className="py-2.5 flex items-center justify-between gap-2 text-xs sm:text-sm"
+                            >
+                                <strong className={active ? 'text-[#2D6A4F]' : 'text-gray-800'}>
+                                    {active ? `✓ ${name}` : name}
+                                </strong>
+                                <span className="text-gray-600">
+                                    {available ? opt : 'Unavailable'}
+                                </span>
+                                <span className="font-semibold text-gray-900">{distance}</span>
+                            </div>
+                        );
+                    })}
+                </div>
+
+                <output aria-live="polite" className="block rounded-xl bg-[#103F35] text-white p-4 space-y-0.5">
+                    <strong className="block font-serif text-base sm:text-lg text-[#D8FD87]">
+                        {selectedDealerAvailable
+                            ? `${selectedDealerName} · ${selectedDealerDistance}`
+                            : 'No confirmed repair location'}
+                    </strong>
+                    <span className="text-xs sm:text-sm text-emerald-50/90">
+                        {selectedDealerAvailable
+                            ? `${dealerOptions[dealerService]} available in this example. Confirm before visiting.`
+                            : 'Ask the manufacturer to confirm a repair centre before travelling.'}
+                    </span>
+                </output>
+
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <label className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-gray-700 cursor-pointer">
+                        <input
+                            type="checkbox"
+                            checked={dealerCUnavailable}
+                            onChange={(e) => setDealerCUnavailable(e.target.checked)}
+                            className="w-4 h-4 accent-[#2D6A4F] rounded"
+                        />
+                        <span>Make Dealer C unavailable</span>
+                    </label>
+                    <small className="text-xs text-gray-500">
+                        Illustrative example. All dealers and distances are fictional. No location access or live availability checks.
+                    </small>
+                </div>
+            </div>
 
             <div className="flex flex-wrap items-center gap-3">
                 <button

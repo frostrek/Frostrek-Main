@@ -33,6 +33,7 @@ import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
 import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
 import { MigrationAuditDemo } from '../components/solutions/Stage3BatchOneDemos';
+import { CatalogueSeoExamplesDemo } from '../components/solutions/Stage5ResearchDemos';
 import { CitationReviewDemo } from '../components/solutions/Stage4InternationalDemos';
 import { 
     PILLARS_OVERVIEW, 
@@ -1376,6 +1377,8 @@ export default function AIVisibilityPage() {
                             </Link>
                         </div>
                     </div>
+
+                    <CatalogueSeoExamplesDemo />
                 </div>
             </section>
 

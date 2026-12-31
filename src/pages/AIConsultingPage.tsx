@@ -30,6 +30,7 @@ import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
 import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
 import { PilotReviewDemo } from '../components/solutions/Stage3BatchOneDemos';
+import { ShadowAiAssessmentDemo } from '../components/solutions/Stage5ResearchDemos';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -1941,6 +1942,8 @@ export default function AIConsultingPage() {
                                                     : 'A reviewer checks every proposed output before use.'}
                                     </p>
                                 </div>
+
+                                <ShadowAiAssessmentDemo />
 
                                 <p className="text-xs text-gray-500">
                                     Example decision rules for planning. This is not a compliance certification.

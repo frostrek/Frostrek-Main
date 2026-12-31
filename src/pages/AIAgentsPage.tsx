@@ -609,14 +609,59 @@ const IT_SAAS_SCENARIOS: ChatScenario[] = [
     },
 ];
 
-const WHATSAPP_QUOTATION_BUBBLES = [
-    { speaker: 'Customer', text: 'I need a quotation for 500 steel brackets.' },
-    { speaker: 'AI Agent', text: 'Could you share the required dimensions, material grade and delivery location?' },
-    { speaker: 'Customer', text: 'Stainless steel, 50 mm, delivery in Faridabad.' },
-    { speaker: 'AI Agent', text: 'Thank you. Do you have a drawing or specification document for the brackets?' },
-    { speaker: 'Customer', text: 'Yes, I can share the drawing.' },
-    { speaker: 'AI Agent', text: 'Please share it through the approved channel. Your sales team can then review the specifications and confirm pricing.' },
-];
+const WHATSAPP_QUOTATION_SCENARIOS = [
+    {
+        id: 'annual-50',
+        label: 'Annual estimate · 50 now',
+        buyerReply: '500 is our annual estimate. We need 50 now.',
+        firstDelivery: '50 units',
+        annualDemand: '500 units',
+        agentAck: 'I’ll record 50 for the first delivery and 500 as the annual estimate.',
+        nextStep: 'Review the request for 50 units. Keep the forecast separate.',
+    },
+    {
+        id: 'first-500',
+        label: 'First delivery · 500 now',
+        buyerReply: 'We need all 500 in the first delivery.',
+        firstDelivery: '500 units',
+        annualDemand: 'Not provided',
+        agentAck: 'I’ll record 500 for the first delivery and leave annual demand open.',
+        nextStep: 'Review the request for 500 units. No annual forecast was provided.',
+    },
+    {
+        id: 'annual-unknown-first',
+        label: 'Annual estimate · first lot unknown',
+        buyerReply: '500 is our annual estimate. We haven’t decided the first quantity.',
+        firstDelivery: 'Unconfirmed',
+        annualDemand: '500 units',
+        agentAck: 'I’ll keep 500 as the forecast only. Please confirm the first quantity before pricing.',
+        nextStep: 'Hold the quote. Ask for the first delivery quantity.',
+    },
+] as const;
+
+function getWhatsappQuotationBubbles(scenarioIdx: number) {
+    const s = WHATSAPP_QUOTATION_SCENARIOS[scenarioIdx] || WHATSAPP_QUOTATION_SCENARIOS[0];
+    return [
+        { speaker: 'Buyer', text: 'I need a quotation for 500 steel brackets.' },
+        {
+            speaker: 'AI Agent',
+            text: 'Are the 500 brackets for the first delivery or the full year? If that’s your annual estimate, how many do you need in the first delivery? Please also share the size, material grade and delivery location.',
+        },
+        {
+            speaker: 'Buyer',
+            text: `${s.buyerReply} 50 mm, grade 304 stainless steel, for delivery to Faridabad.`,
+        },
+        {
+            speaker: 'AI Agent',
+            text: `${s.agentAck} Do you have a drawing or specification sheet for the brackets?`,
+        },
+        { speaker: 'Buyer', text: 'Yes, I can share the drawing.' },
+        {
+            speaker: 'AI Agent',
+            text: 'Please share it through the approved channel. Our sales team will review the specifications and confirm pricing.',
+        },
+    ];
+}
 
 const CRM_WORKFLOW_STEPS = [
     { step: '01', title: 'Capture Enquiry', activity: 'Collect the customer\'s business requirement.' },
@@ -648,7 +693,11 @@ const LOCAL_FAQS = [
 
 export default function AIAgentsPage() {
     const [openFaq, setOpenFaq] = useState<number | null>(null);
-    const [waStep, setWaStep] = useState<number>(1);
+    const [waScenarioIdx, setWaScenarioIdx] = useState<number>(0);
+    const [waStep, setWaStep] = useState<number>(4);
+    const [waTranscriptOpen, setWaTranscriptOpen] = useState<boolean>(false);
+    const activeWaScenario = WHATSAPP_QUOTATION_SCENARIOS[waScenarioIdx] || WHATSAPP_QUOTATION_SCENARIOS[0];
+    const activeWaBubbles = getWhatsappQuotationBubbles(waScenarioIdx);
     const [crmStepIdx, setCrmStepIdx] = useState<number>(0);
     const [crmMatchMode, setCrmMatchMode] = useState<'clear' | 'uncertain'>('clear');
     const [openRealEstateDemo, setOpenRealEstateDemo] = useState<boolean>(false);
@@ -2478,93 +2527,156 @@ export default function AIAgentsPage() {
                         These are illustrative applications. Actual capabilities depend on approved integrations, data access and business rules.
                     </p>
 
-                    {/* SVC-06 22 Dec 1A — Can an AI Agent Handle WhatsApp Quotation Requests? */}
-                    <div className="mt-10 rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-6 sm:p-10 space-y-6">
+                    {/* SVC-06 22 Dec 1A + 30 Dec Annual vs First Delivery Update — Can an AI Agent Handle WhatsApp Quotation Requests? */}
+                    <div id="svc06-whatsapp-quotation" className="mt-10 rounded-3xl border border-[#C8E6DA] bg-[#F4FAF7]/60 p-6 sm:p-10 space-y-6">
                         <div className="space-y-3">
                             <span className="inline-flex px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
-                                Illustrative conversation — synthetic example
+                                Illustrative conversation · No messages, uploads or CRM updates
                             </span>
                             <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2D6A4F]">
                                 Can an AI Agent Handle WhatsApp Quotation Requests?
                             </h3>
                             <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-                                A WhatsApp AI agent can help collect product requirements, identify missing information and prepare a structured enquiry for your sales team.
+                                An AI agent can ask whether a quantity is for the first delivery or the full year, then pass both figures to sales for review.
                             </p>
                         </div>
 
-                        <div className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 space-y-4">
-                            <div className="flex items-center justify-between gap-2 pb-3 border-b border-gray-100">
-                                <span className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
-                                    WhatsApp Quotation Transcript
-                                </span>
-                                <span aria-live="polite" className="text-xs font-semibold text-gray-600">
-                                    Message {waStep} of {WHATSAPP_QUOTATION_BUBBLES.length}
-                                </span>
-                            </div>
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                            <div className="lg:col-span-7 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 space-y-4 min-w-0">
+                                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-100">
+                                    <span className="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">
+                                        WhatsApp Quotation Transcript
+                                    </span>
+                                    <span aria-live="polite" className="text-xs font-semibold text-gray-600">
+                                        Message {waStep} of {activeWaBubbles.length}
+                                    </span>
+                                </div>
 
-                            <div className="space-y-3">
-                                {WHATSAPP_QUOTATION_BUBBLES.slice(0, waStep).map((bubble, idx) => {
-                                    const isAgent = bubble.speaker === 'AI Agent';
-                                    return (
-                                        <div
-                                            key={idx}
-                                            className={`flex ${isAgent ? 'justify-end' : 'justify-start'}`}
-                                        >
+                                <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                    <span>What does the buyer mean by 500?</span>
+                                    <select
+                                        value={waScenarioIdx}
+                                        onChange={(e) => {
+                                            setWaScenarioIdx(Number(e.target.value));
+                                            setWaStep((prev) => Math.max(4, prev));
+                                        }}
+                                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                    >
+                                        {WHATSAPP_QUOTATION_SCENARIOS.map((sc, idx) => (
+                                            <option key={sc.id} value={idx}>
+                                                {sc.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+
+                                <div className="space-y-3" aria-live="polite">
+                                    {activeWaBubbles.slice(0, waStep).map((bubble, idx) => {
+                                        const isAgent = bubble.speaker === 'AI Agent';
+                                        return (
                                             <div
-                                                className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs sm:text-sm ${
-                                                    isAgent
-                                                        ? 'bg-[#E8F5EE] border border-[#C8E6DA] text-[#1B4332]'
-                                                        : 'bg-gray-100 border border-gray-200 text-gray-800'
-                                                }`}
+                                                key={idx}
+                                                className={`flex ${isAgent ? 'justify-end' : 'justify-start'}`}
                                             >
-                                                <div className="text-[11px] font-bold uppercase tracking-wider opacity-75 mb-1">
-                                                    {bubble.speaker}
+                                                <div
+                                                    className={`max-w-[90%] rounded-2xl px-4 py-3 text-xs sm:text-sm ${
+                                                        isAgent
+                                                            ? 'bg-[#E8F5EE] border border-[#C8E6DA] text-[#1B4332]'
+                                                            : 'bg-gray-100 border border-gray-200 text-gray-800'
+                                                    }`}
+                                                >
+                                                    <div className="text-[11px] font-bold uppercase tracking-wider opacity-75 mb-1">
+                                                        {bubble.speaker}
+                                                    </div>
+                                                    <p>{bubble.text}</p>
                                                 </div>
-                                                <p>{bubble.text}</p>
                                             </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
+                                        );
+                                    })}
+                                </div>
 
-                            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gray-100">
-                                <div className="flex gap-2">
+                                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gray-100">
+                                    <div className="flex gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => setWaStep((prev) => Math.max(1, prev - 1))}
+                                            disabled={waStep === 1}
+                                            className="px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-50 cursor-pointer"
+                                        >
+                                            Previous
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setWaStep((prev) => Math.min(activeWaBubbles.length, prev + 1))}
+                                            disabled={waStep === activeWaBubbles.length}
+                                            className="px-3.5 py-2 rounded-lg bg-[#2D6A4F] text-white text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#1B4332] cursor-pointer"
+                                        >
+                                            Next
+                                        </button>
+                                    </div>
                                     <button
                                         type="button"
-                                        onClick={() => setWaStep((prev) => Math.max(1, prev - 1))}
-                                        disabled={waStep === 1}
-                                        className="px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-50"
+                                        onClick={() => {
+                                            setWaScenarioIdx(0);
+                                            setWaStep(1);
+                                            setWaTranscriptOpen(false);
+                                        }}
+                                        className="px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
                                     >
-                                        Previous
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setWaStep((prev) => Math.min(WHATSAPP_QUOTATION_BUBBLES.length, prev + 1))}
-                                        disabled={waStep === WHATSAPP_QUOTATION_BUBBLES.length}
-                                        className="px-3.5 py-2 rounded-lg bg-[#2D6A4F] text-white text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#1B4332]"
-                                    >
-                                        Next
+                                        Restart
                                     </button>
                                 </div>
-                                <button
-                                    type="button"
-                                    onClick={() => setWaStep(1)}
-                                    className="px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50"
+
+                                <details
+                                    open={waTranscriptOpen}
+                                    onToggle={(e) => setWaTranscriptOpen(e.currentTarget.open)}
+                                    className="rounded-xl border border-gray-200 bg-[#FAFCFB] p-3.5"
                                 >
-                                    Restart
-                                </button>
+                                    <summary className="text-xs font-semibold text-[#2D6A4F] cursor-pointer">
+                                        Full transcript · 3 exchanges
+                                    </summary>
+                                    <div className="mt-2.5 space-y-1.5 text-xs text-gray-700">
+                                        {activeWaBubbles.map((b, i) => (
+                                            <p key={i}><strong>{b.speaker}:</strong> {b.text}</p>
+                                        ))}
+                                    </div>
+                                </details>
                             </div>
 
-                            <details className="rounded-xl border border-gray-200 bg-[#FAFCFB] p-3.5">
-                                <summary className="text-xs font-semibold text-[#2D6A4F] cursor-pointer">
-                                    Full transcript fallback (3 exchanges)
-                                </summary>
-                                <div className="mt-2.5 space-y-1.5 text-xs text-gray-700">
-                                    {WHATSAPP_QUOTATION_BUBBLES.map((b, i) => (
-                                        <p key={i}><strong>{b.speaker}:</strong> {b.text}</p>
-                                    ))}
+                            <aside
+                                aria-live="polite"
+                                className="lg:col-span-5 rounded-2xl bg-[#103F35] text-white p-5 sm:p-6 space-y-4 min-w-0 flex flex-col justify-between shadow-sm"
+                            >
+                                <div className="space-y-3">
+                                    <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-200/90">
+                                        SALES REVIEW · SAMPLE ONLY
+                                    </div>
+                                    <div className="font-serif text-lg sm:text-xl font-bold text-[#D8FD87]">
+                                        Steel brackets · Faridabad
+                                    </div>
+                                    <dl className="divide-y divide-white/15 text-xs sm:text-sm">
+                                        <div className="py-2 flex justify-between gap-2">
+                                            <dt className="text-emerald-100/85">First delivery</dt>
+                                            <dd className="font-semibold text-white">{activeWaScenario.firstDelivery}</dd>
+                                        </div>
+                                        <div className="py-2 flex justify-between gap-2">
+                                            <dt className="text-emerald-100/85">Estimated annual demand</dt>
+                                            <dd className="font-semibold text-white">{activeWaScenario.annualDemand}</dd>
+                                        </div>
+                                        <div className="py-2 flex justify-between gap-2">
+                                            <dt className="text-emerald-100/85">Specification</dt>
+                                            <dd className="font-semibold text-white">50 mm · Stainless steel 304</dd>
+                                        </div>
+                                        <div className="py-2 flex justify-between gap-2">
+                                            <dt className="text-emerald-100/85">Price</dt>
+                                            <dd className="font-semibold text-white">Awaiting sales review</dd>
+                                        </div>
+                                    </dl>
                                 </div>
-                            </details>
+                                <p className="text-xs sm:text-sm text-emerald-50/90 leading-relaxed border-t border-white/15 pt-3">
+                                    {activeWaScenario.nextStep}
+                                </p>
+                            </aside>
                         </div>
 
                         <p className="text-xs sm:text-sm text-gray-600 italic">

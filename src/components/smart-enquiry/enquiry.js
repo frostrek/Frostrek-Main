@@ -87,6 +87,10 @@ export class FrostrekEnquiry extends HTMLElement {
   }
   switchTo(id,focus=true){
     this.service=services.find(s=>s.id===id)||services[0];
+    if(this.originPage && this.originPage!=='/solutions/'+this.service.id){
+      this.originPage='';
+      this.originButton='';
+    }
     if(!this.drafts.has(this.service.id))this.drafts.set(this.service.id,{});
     this.project=this.drafts.get(this.service.id);
     this.step=0;

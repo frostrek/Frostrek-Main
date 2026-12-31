@@ -94,13 +94,25 @@ export default function SmartEnquiryForm({
                 // ignore storage errors
             }
         }
-        if (resolvedOriginPage && servicesList.some((s) => `/solutions/${s}` === resolvedOriginPage)) {
-            el.originPage = resolvedOriginPage;
-            el.originButton = resolvedOriginButton ? resolvedOriginButton.slice(0, 120) : '';
-        }
-
         if (el.service?.id !== canonicalService && typeof el.switchTo === 'function') {
             el.switchTo(canonicalService, false);
+        }
+
+        const isAuditPath =
+            typeof window !== 'undefined' &&
+            window.location.pathname.replace(/\/$/, '').endsWith('/audit');
+
+        if (
+            !isAuditPath &&
+            resolvedOriginPage &&
+            servicesList.some((s) => `/solutions/${s}` === resolvedOriginPage) &&
+            resolvedOriginPage === `/solutions/${canonicalService}`
+        ) {
+            el.originPage = resolvedOriginPage;
+            el.originButton = resolvedOriginButton ? resolvedOriginButton.slice(0, 120) : '';
+        } else {
+            el.originPage = '';
+            el.originButton = '';
         }
 
         if (canonicalService === 'ai-visibility' && initialAuditReviewType && typeof el.choose === 'function') {
@@ -195,7 +207,20 @@ export default function SmartEnquiryForm({
             const includeWebsiteBrief =
                 detail.serviceId === 'website-development' && Boolean(ctx.initialWebsiteBrief);
 
-            const briefFields = Object.entries(detail.brief || {}).map(([label, value]) => ({
+            const matchingOrigin =
+                !isAuditRoute &&
+                (detail.originPage || ctx.originPage || '') === `/solutions/${detail.serviceId}`;
+            const safeOriginPage = matchingOrigin ? detail.originPage || ctx.originPage || '' : '';
+            const safeOriginButton = matchingOrigin
+                ? detail.originButton || ctx.originButton || ''
+                : '';
+
+            const briefFields = Object.entries(detail.brief || {}).filter(([label]) => {
+                if ((label === 'Original page' || label === 'Original CTA') && !matchingOrigin) {
+                    return false;
+                }
+                return true;
+            }).map(([label, value]) => ({
                 label,
                 value,
             }));
@@ -217,8 +242,8 @@ export default function SmartEnquiryForm({
                 audience: detail.project.for || '',
                 serviceDetailValue: detail.project.field || '',
                 serviceSelectValue: detail.project.choice || '',
-                originPage: detail.originPage || ctx.originPage || '',
-                originButton: detail.originButton || ctx.originButton || '',
+                originPage: safeOriginPage,
+                originButton: safeOriginButton,
                 topicPrompt: includeTopicPrompt ? ctx.initialPrompt?.trim() || '' : '',
                 websiteBrief: includeWebsiteBrief ? ctx.initialWebsiteBrief : undefined,
                 briefFields,

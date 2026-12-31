@@ -215,6 +215,131 @@ export function BatchExpiryDemo() {
     );
 }
 
+const TRACEABILITY_ROWS = [
+    ['L17', 'R1', 'D41', 20],
+    ['L17', 'R1', 'D42', 10],
+    ['L17', 'R2', 'D43', 15],
+    ['L18', 'R3', 'D44', 25],
+    ['Unknown', 'R4', 'D45', 8],
+] as const;
+
+export function BatchTraceabilityDemo() {
+    const [selectedLot, setSelectedLot] = useState<'L17' | 'L18' | 'L19'>('L17');
+
+    const matched = TRACEABILITY_ROWS.filter(([lot]) => lot === selectedLot);
+    const unresolved = TRACEABILITY_ROWS.filter(([lot]) => lot === 'Unknown');
+    const matchedDispatches = matched.map(([, , dispatch]) => dispatch).join(', ') || 'No confirmed match';
+    const matchedUnits = matched.reduce((sum, [, , , units]) => sum + units, 0);
+    const unresolvedDispatches = unresolved.map(([, , dispatch]) => dispatch).join(', ');
+    const unresolvedUnits = unresolved.reduce((sum, [, , , units]) => sum + units, 0);
+
+    return (
+        <div
+            id="svc03-batch-traceability"
+            className="rounded-2xl border border-[#C8E6DA] bg-white p-5 sm:p-6 space-y-4"
+        >
+            <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="space-y-1.5 max-w-3xl">
+                    <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                        Illustrative example · Batch traceability
+                    </span>
+                    <h4 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                        Which dispatches need review if a supplier flags a lot?
+                    </h4>
+                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                        A Manesar factory receives an alert about supplier lot L17. In this fictional example, material issue records link L17 to two production runs, R1 and R2. Their dispatch records show 45 units across three shipments.
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    onClick={() => setSelectedLot('L17')}
+                    className="px-3 py-1 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                >
+                    Reset example
+                </button>
+            </div>
+
+            <div className="rounded-xl border border-gray-200 bg-[#FAFCFB] p-3.5 sm:p-4 space-y-1 text-xs sm:text-sm text-gray-700">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#2D6A4F] mb-1">
+                    Worked example · Supplier lot L17
+                </div>
+                <div>D41 and D42 | Run R1 | 20 + 10 units</div>
+                <div>D43 | Run R2 | 15 units</div>
+                <div>D45 | Run R4 | 8 units, supplier lot unknown</div>
+                <p className="pt-1.5 text-xs text-gray-600 leading-relaxed">
+                    Keep D45 separate until the team checks the material issue slip for R4. A link to L17 tells the team which shipments to investigate. It does not establish that any unit is defective.
+                </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                    <span>Supplier lot</span>
+                    <select
+                        value={selectedLot}
+                        onChange={(e) => setSelectedLot(e.target.value as 'L17' | 'L18' | 'L19')}
+                        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                    >
+                        <option value="L17">L17</option>
+                        <option value="L18">L18</option>
+                        <option value="L19">L19</option>
+                    </select>
+                </label>
+            </div>
+
+            <output aria-live="polite" className="block rounded-2xl bg-[#103F35] text-white p-5 space-y-2.5 shadow-sm">
+                <div>
+                    <strong className="block font-serif text-base sm:text-lg text-[#D8FD87]">
+                        Linked to {selectedLot} · {matchedUnits} units
+                    </strong>
+                    <div className="text-xs sm:text-sm text-emerald-50/95">
+                        {matchedDispatches}
+                    </div>
+                </div>
+                <div className="border-t border-white/15 pt-2.5">
+                    <strong className="block font-serif text-sm sm:text-base text-amber-200">
+                        Unresolved · {unresolvedUnits} units
+                    </strong>
+                    <div className="text-xs sm:text-sm text-emerald-50/90">
+                        {unresolvedDispatches} has no recorded input lot. Keep it open for review.
+                    </div>
+                </div>
+            </output>
+
+            <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr className="border-b border-gray-200 text-gray-600">
+                            <th className="py-2 pr-3 font-semibold">Input lot</th>
+                            <th className="py-2 px-3 font-semibold">Run</th>
+                            <th className="py-2 px-3 font-semibold">Dispatch</th>
+                            <th className="py-2 pl-3 font-semibold">Units</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {TRACEABILITY_ROWS.map(([lot, run, dispatch, units]) => (
+                            <tr key={dispatch} className="border-b border-gray-100 text-gray-800">
+                                <td className="py-2 pr-3 font-medium">{lot}</td>
+                                <td className="py-2 px-3">{run}</td>
+                                <td className="py-2 px-3">{dispatch}</td>
+                                <td className="py-2 pl-3">{units}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+
+            <div className="space-y-1 text-xs sm:text-sm text-gray-700">
+                <p>
+                    <strong>Review question</strong> · Which record could resolve the missing lot for run R4? Check its material issue slip before deciding whether to include or exclude that dispatch.
+                </p>
+                <p className="text-xs text-gray-500">
+                    Illustrative exercise only. A match identifies records for review. It does not establish a defect. No customer records or live ERP connection.
+                </p>
+            </div>
+        </div>
+    );
+}
+
 export function ProcurementAnnotationDemo() {
     const [line, setLine] = useState(0); // 0=Line 01, 1=Line 02, 2=Unclear
     const [status, setStatus] = useState(0); // 0=Approved, 1=Pending or unknown, 2=Rejected
@@ -437,6 +562,26 @@ export function SessionResetCheckDemo() {
                     {freshPass ? 'New chat: asks for a reference.' : 'New chat: assumes an order without permission.'}
                 </p>
             </output>
+
+            <div className="rounded-2xl bg-white border border-gray-200 p-4 sm:p-5 space-y-4">
+                <div className="space-y-1">
+                    <h4 className="font-serif text-base sm:text-lg font-bold text-[#2D6A4F]">
+                        Does the chatbot use a corrected order number?
+                    </h4>
+                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                        A customer writes, “Track order 418.” Then they add, “Sorry, I meant 481.” A reviewer checks whether the next reply uses 481 and leaves out details from 418. If the chatbot cannot verify the new order, it should ask for the missing information.
+                    </p>
+                </div>
+
+                <div className="border-t border-gray-100 pt-3.5 space-y-1">
+                    <h4 className="font-serif text-base sm:text-lg font-bold text-[#2D6A4F]">
+                        Did the reply answer both questions?
+                    </h4>
+                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                        A customer asks, “Can I return this item, and who pays for shipping?” The policy confirms that the item is eligible but says nothing about shipping costs. A complete reply explains how to start the return and tells the customer where to confirm the fee. A reply that promises free shipping or skips the second question fails this check.
+                    </p>
+                </div>
+            </div>
 
             <div>
                 <Link
