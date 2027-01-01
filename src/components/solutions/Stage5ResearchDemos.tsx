@@ -569,3 +569,398 @@ export function CatalogueSeoExamplesDemo() {
         </div>
     );
 }
+
+const CARTON_CONDITIONS = [
+    {
+        label: 'Crease only',
+        markPath: 'M95 58L119 73L144 79',
+        markFill: 'none',
+        expected: 'Not damaged',
+        decisionText: 'Not damaged. Only a crease is visible.',
+    },
+    {
+        label: 'Visible tear',
+        markPath: 'M95 51L127 62L114 66L150 85L112 77L119 68L95 62Z',
+        markFill: '#432c1c',
+        expected: 'Damaged',
+        decisionText: 'Damaged. A tear is visible.',
+    },
+    {
+        label: 'Obstructed view',
+        markPath: 'M82 42H200V97H82Z',
+        markFill: '#577065',
+        expected: '',
+        decisionText: 'Hold for another view. No final label.',
+    },
+] as const;
+
+/** SVC-04 (31 Dec ZIP) — Image Annotation Quality Review */
+export function ImageAnnotationQualityDemo() {
+    const [conditionIdx, setConditionIdx] = useState(0);
+    const [reviewerA, setReviewerA] = useState<'Damaged' | 'Not damaged'>('Damaged');
+    const [reviewerB, setReviewerB] = useState<'Not damaged' | 'Damaged'>('Not damaged');
+
+    const cond = CARTON_CONDITIONS[conditionIdx];
+    const agree = reviewerA === reviewerB;
+    const prefix = agree ? 'Reviewers agree. ' : 'Reviewers disagree. ';
+    const resultText =
+        conditionIdx === 2
+            ? `${prefix}${cond.decisionText}`
+            : `${prefix}${agree && reviewerA !== cond.expected ? 'Escalate the rule conflict. ' : ''}Sample decision: ${cond.decisionText}`;
+
+    const handleReset = () => {
+        setConditionIdx(0);
+        setReviewerA('Damaged');
+        setReviewerB('Not damaged');
+    };
+
+    return (
+        <div
+            id="svc04-image-annotation-review"
+            className="pt-5 border-t border-gray-200 space-y-4"
+        >
+            <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="space-y-1.5 max-w-3xl">
+                    <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                        Illustrative example · Sample rule, not a measured accuracy rate
+                    </span>
+                    <h3 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                        What happens when two image labels disagree?
+                    </h3>
+                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                        Before the first batch, agree on what qualifies for each label. Here, a carton counts as damaged only when a tear is visible. A crease alone does not qualify.
+                    </p>
+                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                        When reviewers disagree, keep both labels and record the final decision with the rule that resolved it. If the image is unclear, flag it for another review.
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    onClick={handleReset}
+                    className="min-h-[44px] px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                >
+                    Reset
+                </button>
+            </div>
+
+            <div className="rounded-2xl border border-[#C8E6DA] bg-white p-4 sm:p-5 space-y-4">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                    <div className="lg:col-span-5 space-y-2 min-w-0">
+                        <div className="font-serif text-base font-bold text-gray-900">
+                            Review a sample image
+                        </div>
+                        <svg
+                            viewBox="0 0 320 106"
+                            role="img"
+                            aria-label={`Carton illustration: ${cond.label}`}
+                            className="w-full rounded-xl border border-gray-200 block"
+                        >
+                            <rect width="320" height="106" fill="#d5e4da" />
+                            <rect x="94" y="15" width="132" height="78" rx="4" fill="#c69664" stroke="#633d20" />
+                            <path d="M94 34H226M160 15V34" stroke="#704428" />
+                            <rect x="149" y="15" width="22" height="37" fill="#efd09d" />
+                            <path
+                                d={cond.markPath}
+                                stroke="#895832"
+                                strokeWidth="2"
+                                fill={cond.markFill}
+                            />
+                        </svg>
+                    </div>
+
+                    <div className="lg:col-span-7 space-y-3 min-w-0">
+                        <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                            <span>Image condition</span>
+                            <select
+                                value={conditionIdx}
+                                onChange={(e) => setConditionIdx(Number(e.target.value))}
+                                className="w-full min-h-[44px] rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                            >
+                                {CARTON_CONDITIONS.map((item, idx) => (
+                                    <option key={item.label} value={idx}>
+                                        {item.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                <span>Reviewer A</span>
+                                <select
+                                    value={reviewerA}
+                                    onChange={(e) => setReviewerA(e.target.value as 'Damaged' | 'Not damaged')}
+                                    className="w-full min-h-[44px] rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    <option value="Damaged">Damaged</option>
+                                    <option value="Not damaged">Not damaged</option>
+                                </select>
+                            </label>
+
+                            <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                                <span>Reviewer B</span>
+                                <select
+                                    value={reviewerB}
+                                    onChange={(e) => setReviewerB(e.target.value as 'Not damaged' | 'Damaged')}
+                                    className="w-full min-h-[44px] rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    <option value="Not damaged">Not damaged</option>
+                                    <option value="Damaged">Damaged</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <output
+                            aria-live="polite"
+                            className="block rounded-xl bg-[#103F35] text-white p-4 text-xs sm:text-sm font-semibold leading-relaxed"
+                        >
+                            {resultText}
+                        </output>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+const PILOT_ACCESS_DECISIONS = [
+    'CRM · Enquiry type and region. ',
+    'ERP · Invoice reference and total. ',
+    'Helpdesk · Topic and urgency. ',
+] as const;
+
+/** SVC-05 (31 Dec ZIP) — AI Pilot Access Assessment */
+export function PilotAccessAssessmentDemo() {
+    const [decisionIdx, setDecisionIdx] = useState(0);
+    const [dataSourceIdx, setDataSourceIdx] = useState(0);
+    const [approvalIdx, setApprovalIdx] = useState(0);
+
+    const outcomeText =
+        PILOT_ACCESS_DECISIONS[decisionIdx] +
+        (dataSourceIdx === 0
+            ? 'Dry run only. No business data required.'
+            : approvalIdx === 0
+                ? 'Hold. Request written scope from the system owner.'
+                : `${dataSourceIdx === 1 ? 'Check redaction and deletion date.' : 'Verify read-only permissions and logging.'} Confirm retention before testing.`);
+
+    const handleReset = () => {
+        setDecisionIdx(0);
+        setDataSourceIdx(0);
+        setApprovalIdx(0);
+    };
+
+    return (
+        <div
+            id="svc05-pilot-access"
+            className="rounded-3xl border border-[#C8E6DA] bg-white p-5 sm:p-7 shadow-xs space-y-5 min-w-0"
+        >
+            <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="space-y-1.5 max-w-2xl">
+                    <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                        Illustrative example · This brief grants no access
+                    </span>
+                    <h3 className="font-serif text-lg sm:text-xl font-bold text-[#2D6A4F]">
+                        What access does your AI pilot actually need?
+                    </h3>
+                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                        Start with one decision the pilot should help someone make. Identify the system that holds the data, the smallest useful sample and the person who can approve access.
+                    </p>
+                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                        Use fictional records for a dry run. Before introducing business data, confirm the permitted fields, retention period and owner in writing.
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    onClick={handleReset}
+                    className="min-h-[44px] px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                >
+                    Reset
+                </button>
+            </div>
+
+            <div className="rounded-2xl border border-gray-200 bg-[#F4FAF7]/65 p-4 sm:p-5 space-y-3.5">
+                <div className="font-serif text-base font-bold text-gray-900">
+                    Build a pilot access brief
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                        <span>Decision</span>
+                        <select
+                            value={decisionIdx}
+                            onChange={(e) => setDecisionIdx(Number(e.target.value))}
+                            className="w-full min-h-[44px] rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                        >
+                            <option value={0}>Route a sales enquiry</option>
+                            <option value={1}>Check an invoice</option>
+                            <option value={2}>Prioritise a ticket</option>
+                        </select>
+                    </label>
+
+                    <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                        <span>Data source</span>
+                        <select
+                            value={dataSourceIdx}
+                            onChange={(e) => setDataSourceIdx(Number(e.target.value))}
+                            className="w-full min-h-[44px] rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                        >
+                            <option value={0}>Fictional records</option>
+                            <option value={1}>Redacted export</option>
+                            <option value={2}>Read-only connection</option>
+                        </select>
+                    </label>
+
+                    <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                        <span>Owner approval</span>
+                        <select
+                            value={approvalIdx}
+                            onChange={(e) => setApprovalIdx(Number(e.target.value))}
+                            className="w-full min-h-[44px] rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                        >
+                            <option value={0}>Pending</option>
+                            <option value={1}>Documented for this scope</option>
+                        </select>
+                    </label>
+                </div>
+
+                <output
+                    aria-live="polite"
+                    className="block rounded-xl bg-[#103F35] text-white p-4 text-xs sm:text-sm font-semibold leading-relaxed"
+                >
+                    {outcomeText}
+                </output>
+            </div>
+
+            <div>
+                <Link
+                    to="/contact?service=ai-consulting"
+                    state={{
+                        smartEnquiryService: 'ai-consulting',
+                        smartEnquiryPrompt: 'What access does an AI pilot actually need?',
+                        originPage: '/solutions/ai-consulting',
+                        originButton: 'Plan my AI pilot',
+                    }}
+                    className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                >
+                    Plan my AI pilot <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+            </div>
+        </div>
+    );
+}
+
+const CHAT_CRM_NOTES = [
+    'Keep answers in the chat. ',
+    'Check consent and duplicate email handling. ',
+    'Verify the record ID and permitted status values. ',
+] as const;
+
+const CHAT_HANDOVER_NOTES = [
+    'Route to the support queue on request.',
+    'Send exceptions to sales without quoting.',
+    'Pass the unresolved question to support.',
+] as const;
+
+/** SVC-06 (31 Dec ZIP) — Chatbot Integration Checklist */
+export function ChatbotIntegrationChecklistDemo() {
+    const [channelIdx, setChannelIdx] = useState(0);
+    const [crmIdx, setCrmIdx] = useState(0);
+    const [handoverIdx, setHandoverIdx] = useState(0);
+
+    const checklistResult =
+        (channelIdx === 1
+            ? 'Verify messaging consent and channel access. '
+            : 'Test the website widget on mobile. ') +
+        CHAT_CRM_NOTES[crmIdx] +
+        CHAT_HANDOVER_NOTES[handoverIdx];
+
+    const handleReset = () => {
+        setChannelIdx(0);
+        setCrmIdx(0);
+        setHandoverIdx(0);
+    };
+
+    return (
+        <div
+            id="svc06-chatbot-checklist"
+            className="rounded-3xl border border-[#C8E6DA] bg-white p-6 sm:p-8 shadow-xs space-y-5 text-left"
+        >
+            <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="space-y-2 max-w-3xl">
+                    <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                        Illustrative example · No messages, CRM writes or delivery promises
+                    </span>
+                    <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2D6A4F]">
+                        What determines a chatbot integration timeline?
+                    </h3>
+                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                        Pick the first channel, the CRM fields the bot may update and the point where a person takes over. A website FAQ and a WhatsApp enquiry that updates an existing customer record need different checks.
+                    </p>
+                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                        Use the checklist below to scope a delivery estimate with your team.
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    onClick={handleReset}
+                    className="min-h-[44px] px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                >
+                    Reset
+                </button>
+            </div>
+
+            <div className="rounded-2xl border border-gray-200 bg-[#F4FAF7]/65 p-4 sm:p-5 space-y-4">
+                <div className="font-serif text-base font-bold text-gray-900">
+                    Prepare a handover checklist
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                    <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                        <span>First channel</span>
+                        <select
+                            value={channelIdx}
+                            onChange={(e) => setChannelIdx(Number(e.target.value))}
+                            className="w-full min-h-[44px] rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                        >
+                            <option value={0}>Website</option>
+                            <option value={1}>WhatsApp</option>
+                        </select>
+                    </label>
+
+                    <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                        <span>CRM action</span>
+                        <select
+                            value={crmIdx}
+                            onChange={(e) => setCrmIdx(Number(e.target.value))}
+                            className="w-full min-h-[44px] rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                        >
+                            <option value={0}>No CRM update</option>
+                            <option value={1}>Create lead with name and email</option>
+                            <option value={2}>Update an existing lead status</option>
+                        </select>
+                    </label>
+
+                    <label className="block space-y-1 text-xs font-semibold text-gray-700">
+                        <span>Human handover</span>
+                        <select
+                            value={handoverIdx}
+                            onChange={(e) => setHandoverIdx(Number(e.target.value))}
+                            className="w-full min-h-[44px] rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                        >
+                            <option value={0}>Customer requests a person</option>
+                            <option value={1}>Pricing exception</option>
+                            <option value={2}>Unknown answer</option>
+                        </select>
+                    </label>
+                </div>
+
+                <output
+                    aria-live="polite"
+                    className="block rounded-xl bg-[#103F35] text-white p-4 text-xs sm:text-sm font-semibold leading-relaxed"
+                >
+                    {checklistResult}
+                </output>
+            </div>
+        </div>
+    );
+}

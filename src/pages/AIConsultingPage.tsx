@@ -30,7 +30,7 @@ import SplitTextReveal from '../components/ui/SplitTextReveal';
 import SEO from '../components/seo/SEO';
 import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
 import { PilotReviewDemo } from '../components/solutions/Stage3BatchOneDemos';
-import { ShadowAiAssessmentDemo } from '../components/solutions/Stage5ResearchDemos';
+import { ShadowAiAssessmentDemo, PilotAccessAssessmentDemo } from '../components/solutions/Stage5ResearchDemos';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -1222,10 +1222,12 @@ export default function AIConsultingPage() {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {ROADMAP_DELIVERABLES.map((d, i) => (
+                        {ROADMAP_DELIVERABLES.slice(0, 5).map((d, i) => (
                             <div
                                 key={i}
-                                className="flex gap-4 p-5 rounded-2xl bg-[#F8FAF9] border border-[#E6EFE6] hover:border-[#2D6A4F]/30 transition-all"
+                                className={`flex gap-4 p-5 rounded-2xl bg-[#F8FAF9] border border-[#E6EFE6] hover:border-[#2D6A4F]/30 transition-all ${
+                                    i === 4 ? 'md:col-span-2' : ''
+                                }`}
                             >
                                 <CheckCircle2 className="w-5 h-5 text-[#2D6A4F] flex-shrink-0 mt-0.5" />
                                 <div>
@@ -1238,6 +1240,25 @@ export default function AIConsultingPage() {
                                 </div>
                             </div>
                         ))}
+                    </div>
+
+                    {/* SVC-05 (31 Dec ZIP) — Place beside Pilot Measurement Framework on desktop and below it on mobile */}
+                    <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                        <div className="lg:col-span-4 flex gap-4 p-5 rounded-2xl bg-[#F8FAF9] border border-[#E6EFE6] hover:border-[#2D6A4F]/30 transition-all">
+                            <CheckCircle2 className="w-5 h-5 text-[#2D6A4F] flex-shrink-0 mt-0.5" />
+                            <div>
+                                <h3 className="font-serif text-base font-bold text-gray-900 mb-1">
+                                    {ROADMAP_DELIVERABLES[5].title}
+                                </h3>
+                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                    {ROADMAP_DELIVERABLES[5].desc}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="lg:col-span-8 min-w-0">
+                            <PilotAccessAssessmentDemo />
+                        </div>
                     </div>
 
                     {/* Disclaimers & Clarifications */}

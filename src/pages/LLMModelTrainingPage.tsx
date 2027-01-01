@@ -11,7 +11,7 @@ import SEO from '../components/seo/SEO';
 import WorkSampleLab, { type WorkSampleItem } from '../components/solutions/WorkSampleLab';
 import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
 import { ProcurementAnnotationDemo } from '../components/solutions/Stage3BatchTwoDemos';
-import { InvoiceOcrNewSupplierDemo } from '../components/solutions/Stage5ResearchDemos';
+import { InvoiceOcrNewSupplierDemo, ImageAnnotationQualityDemo } from '../components/solutions/Stage5ResearchDemos';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -1236,16 +1236,20 @@ const LLMModelTrainingPage = () => {
                                             {BATCH_DISPUTE_RESULTS[batchDisputeChoice]}
                                         </div>
                                     )}
-                                    <div>
-                                        <Link
-                                            to="/contact?service=llm-model-training"
-                                            state={{ smartEnquiryService: 'llm-training' }}
-                                            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#2D6A4F] underline underline-offset-4 hover:text-[#1B4332]"
-                                        >
-                                            Discuss an annotation pilot <ArrowRight className="w-3.5 h-3.5" />
-                                        </Link>
-                                    </div>
                                 </div>
+                            </div>
+
+                            {/* SVC-04 (31 Dec ZIP) — Image Annotation Quality Review before pilot CTA */}
+                            <ImageAnnotationQualityDemo />
+
+                            <div>
+                                <Link
+                                    to="/contact?service=llm-model-training"
+                                    state={{ smartEnquiryService: 'llm-training' }}
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] text-white text-xs sm:text-sm font-semibold hover:bg-[#1B4332] transition-colors shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                >
+                                    Discuss an annotation pilot <ArrowRight className="w-3.5 h-3.5" />
+                                </Link>
                             </div>
                         </div>
                     </div>

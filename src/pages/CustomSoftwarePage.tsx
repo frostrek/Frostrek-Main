@@ -441,25 +441,39 @@ export default function CustomSoftwarePage() {
         setDealerCreditNoteApplied(false);
     };
 
-    // SVC-03 NCR evening buyer gap 3A — Inventory Reconciliation
+    // SVC-03 NCR evening buyer gap 3A — Inventory Reconciliation + 31 Dec Stage Investigation
     const [physicalStockInput, setPhysicalStockInput] = useState<string>('820');
+    const [stockStepIdx, setStockStepIdx] = useState<number>(0);
     const [inventoryReviewed, setInventoryReviewed] = useState<boolean>(false);
     const [inventoryApprovalQueued, setInventoryApprovalQueued] = useState<boolean>(false);
 
     const physicalStockNum = Number(physicalStockInput);
     const isPhysicalStockValid =
-        physicalStockInput.trim() !== '' && Number.isSafeInteger(physicalStockNum) && physicalStockNum >= 0;
+        physicalStockInput.trim() !== '' &&
+        Number.isSafeInteger(physicalStockNum) &&
+        physicalStockNum >= 0 &&
+        physicalStockNum <= 999999;
     const stockVariance = isPhysicalStockValid ? physicalStockNum - 850 : null;
     const inventoryOutputText = inventoryApprovalQueued
         ? 'Sample request queued for human approval. No stock changed.'
         : !isPhysicalStockValid
-            ? 'Enter a non-negative whole count.'
+            ? 'Enter whole quantities from 0 to 999,999.'
             : stockVariance === 0
                 ? 'Variance 0. No adjustment required.'
                 : `Variance ${stockVariance! > 0 ? `+${stockVariance}` : stockVariance} units. Check receipts, transfers and consumption.${inventoryReviewed ? ' Review the count before requesting approval.' : ''}`;
+    const stockStepCheckText = !isPhysicalStockValid
+        ? 'Enter whole quantities from 0 to 999,999.'
+        : stockVariance === 0
+            ? 'Counts match for this step. No adjustment suggested.'
+            : `${Math.abs(stockVariance!)} ${Math.abs(stockVariance!) === 1 ? 'unit' : 'units'} ${stockVariance! < 0 ? 'short' : 'over'}. ${[
+                  'Check the receiving note and destination bin scan.',
+                  'Compare the pick list with the dispatch scan.',
+                  'Request a blind recount and check pending transfers.',
+              ][stockStepIdx]} Hold adjustment.`;
     const canReviewDiscrepancy = Boolean(isPhysicalStockValid && stockVariance !== 0);
     const resetInventoryReconciliation = () => {
         setPhysicalStockInput('820');
+        setStockStepIdx(0);
         setInventoryReviewed(false);
         setInventoryApprovalQueued(false);
     };
@@ -1929,6 +1943,7 @@ export default function CustomSoftwarePage() {
                                             <input
                                                 type="number"
                                                 min={0}
+                                                max={999999}
                                                 step={1}
                                                 value={physicalStockInput}
                                                 onChange={(e) => {
@@ -1936,7 +1951,7 @@ export default function CustomSoftwarePage() {
                                                     setInventoryReviewed(false);
                                                     setInventoryApprovalQueued(false);
                                                 }}
-                                                className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                                className="w-full min-h-[44px] rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
                                             />
                                         </label>
 
@@ -1968,6 +1983,47 @@ export default function CustomSoftwarePage() {
                                         >
                                             {inventoryOutputText}
                                         </output>
+
+                                        {/* SVC-03 (31 Dec ZIP) — Extend Inventory Reconciliation directly after result */}
+                                        <div
+                                            id="svc03-warehouse-stock"
+                                            className="rounded-xl border border-[#C8E6DA] bg-white p-4 space-y-3"
+                                        >
+                                            <div className="space-y-1">
+                                                <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+                                                    Trace one carton · Bin B12
+                                                </span>
+                                                <h4 className="font-serif text-base sm:text-lg font-bold text-[#2D6A4F]">
+                                                    Where did the stock count change?
+                                                </h4>
+                                                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                                    Choose one item and one bin. Compare the last recorded quantity (850) with the physical count at put-away, picking or a cycle count. The point where the numbers diverge tells your team which record to check first.
+                                                </p>
+                                                <p className="text-xs text-gray-600">
+                                                    Keep the adjustment on hold until someone verifies the movement.
+                                                </p>
+                                            </div>
+
+                                            <label className="block space-y-1 text-xs font-semibold text-gray-700 max-w-sm">
+                                                <span>Warehouse step</span>
+                                                <select
+                                                    value={stockStepIdx}
+                                                    onChange={(e) => setStockStepIdx(Number(e.target.value))}
+                                                    className="w-full min-h-[44px] rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6A4F]"
+                                                >
+                                                    <option value={0}>Put-away</option>
+                                                    <option value={1}>Picking</option>
+                                                    <option value={2}>Cycle count</option>
+                                                </select>
+                                            </label>
+
+                                            <output
+                                                aria-live="polite"
+                                                className="block rounded-xl bg-[#103F35] text-white px-4 py-3 text-xs sm:text-sm font-semibold leading-relaxed"
+                                            >
+                                                {stockStepCheckText}
+                                            </output>
+                                        </div>
                                     </div>
 
                                     {/* SVC-03 Staging Visual beside Inventory Reconciliation on desktop, below on mobile */}

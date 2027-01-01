@@ -13,6 +13,7 @@ import SEO from '../components/seo/SEO';
 import ServiceVisualCard from '../components/solutions/ServiceVisualCard';
 import { DeliveryDisputeDemo } from '../components/solutions/Stage3BatchOneDemos';
 import { ResolveCrmMatchDemo } from '../components/solutions/Stage4InternationalDemos';
+import { ChatbotIntegrationChecklistDemo } from '../components/solutions/Stage5ResearchDemos';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -1222,6 +1223,9 @@ export default function AIAgentsPage() {
                     <p className="text-xs sm:text-sm text-gray-600">
                         Frostrek reviews your existing process, business rules, systems and approval requirements before recommending an approach.
                     </p>
+
+                    {/* SVC-06 (31 Dec ZIP) — Chatbot Integration Checklist below table, before existing CRM CTA */}
+                    <ChatbotIntegrationChecklistDemo />
 
                     <div>
                         <Link
