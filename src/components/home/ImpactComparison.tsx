@@ -157,7 +157,7 @@ const ImpactComparison = () => {
                     </SplitTextReveal>
                 </div>
 
-                <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 md:gap-6 lg:gap-8">
+                <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-6 lg:gap-8">
                     {COMPARISONS.map((item, i) => {
                         const theme = themes[i % themes.length];
 
@@ -171,10 +171,10 @@ const ImpactComparison = () => {
                                 className="flex flex-col group cursor-default"
                             >
                                 {/* Before Card */}
-                                <div className={`p-4 md:p-6 lg:p-8 rounded-t-2xl md:rounded-t-3xl border border-b-0 relative overflow-hidden flex-1 min-h-[140px] md:min-h-[180px] transition-all duration-300 ${theme.beforeBg} ${theme.beforeBorder}`}>
-                                    <div className={`absolute top-0 left-0 w-full h-1 ${theme.topLine}`} />
+                                <div className={`p-3.5 pb-5 sm:p-5 md:p-6 lg:p-8 rounded-t-2xl md:rounded-t-3xl border border-b-0 relative flex-1 transition-all duration-300 ${theme.beforeBg} ${theme.beforeBorder}`}>
+                                    <div className={`absolute top-0 left-0 w-full h-1 rounded-t-2xl md:rounded-t-3xl ${theme.topLine}`} />
 
-                                    <div className="mb-4">
+                                    <div className="mb-3 md:mb-4">
                                         <h3 className="text-sm md:text-base lg:text-lg font-bold font-serif mb-1 leading-snug tracking-[-0.025em] text-black">
                                             {item.title}
                                         </h3>
@@ -197,7 +197,7 @@ const ImpactComparison = () => {
                                 </div>
 
                                 {/* After Card */}
-                                <div className={`p-4 md:p-6 lg:p-8 rounded-b-2xl md:rounded-b-3xl border relative overflow-hidden flex-1 min-h-[130px] md:min-h-[190px] transition-all duration-500 -translate-y-2 lg:translate-y-0 lg:group-hover:-translate-y-2 ${theme.afterBg} ${theme.afterBorder} ${theme.afterShadow}`}>
+                                <div className={`p-4 sm:p-5 md:p-6 lg:p-8 rounded-b-2xl md:rounded-b-3xl border relative overflow-hidden flex-1 transition-all duration-500 lg:group-hover:-translate-y-2 ${theme.afterBg} ${theme.afterBorder} ${theme.afterShadow}`}>
                                     {/* Decorative background glow */}
                                     <div className={`absolute top-0 right-0 w-40 h-40 rounded-full blur-[40px] -mr-12 -mt-12 transition-colors duration-500 ${theme.glowColor}`} />
 
